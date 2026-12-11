@@ -1479,6 +1479,54 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
 @keyframes introHint { to { opacity: 0.9; } }
 @media (prefers-reduced-motion: reduce) { .intro-hint { animation: none; opacity: 0.9; } }
 
+/* Sprungbuch (seit 0.67): Trainer, Trefferbild des Absprungs, Verlauf, Übungsserien */
+/* Knopf am Start: unter der oberen Leiste, rechts (die Leiste selbst ist mit langem Namen und Code voll) */
+.book-chip { position: absolute; right: 24px; top: 74px; }
+.book-chip.dot::after { content: ""; position: absolute; right: -5px; top: -5px; width: 12px; height: 12px; border-radius: 6px; background: var(--red); border: 2px solid var(--paper); }
+.book .set-head-btns { align-items: center; }
+.bk-pane { display: flex; flex-direction: column; gap: 8px; }
+.bk-lead { margin: 0; font-family: var(--font-body); font-size: 13px; line-height: 17px; color: var(--text-2); }
+.bk-empty { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border: 2px solid var(--line); border-radius: 4px; }
+.bk-empty b { font-family: var(--font-display); font-size: 20px; line-height: 24px; letter-spacing: 0.02em; color: var(--text); }
+.bk-empty p { margin: 0; font-family: var(--font-body); font-size: 13.5px; line-height: 18px; color: var(--text-2); }
+.bk-cards, .bk-drills { display: flex; flex-direction: column; gap: 6px; }
+.bk-card, .bk-drow, .bk-sum { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 7px 10px 8px 12px; border: 2px solid var(--line); border-radius: 4px; }
+.bk-card.top, .bk-sum { border-color: var(--hi-line); background: var(--hi-soft); }
+.bk-ct { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.bk-ct b { font-family: var(--font-display); font-size: 19px; line-height: 22px; letter-spacing: 0.02em; color: var(--text); }
+.bk-ct b em { margin-left: 10px; font-family: var(--font-label); font-style: normal; font-weight: 700; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.bk-ct p { margin: 0; font-family: var(--font-body); font-size: 13px; line-height: 17px; color: var(--text-2); }
+.bk-drow { padding-top: 3px; padding-bottom: 4px; }
+.bk-drow .bk-go { height: 36px; }
+.bk-drills.tight .bk-drow { padding-top: 2px; padding-bottom: 3px; }
+.bk-drills.tight .bk-go { height: 32px; font-size: 15px; }
+.bk-sum { padding-top: 5px; padding-bottom: 6px; }
+.bk-drow .bk-ct p { font-size: 12.5px; line-height: 15px; color: var(--muted); }
+.bk-go { flex: none; height: 40px; font-size: 17px; }
+.bk-dots { display: flex; gap: 4px; margin: 3px 0 2px; }
+.bk-dot { width: 14px; height: 8px; border-radius: 1px; background: var(--warn); }
+.bk-dot.p { background: var(--hi); }
+.bk-dot.g { background: var(--text-2); }
+.bk-hit { display: block; width: 100%; height: auto; }
+.bk-good { fill: var(--row-2); }
+.bk-perf { fill: var(--hi-soft); stroke: var(--hi-line); stroke-width: 1; }
+.bk-mid { stroke: var(--line-2); stroke-width: 1.5; stroke-dasharray: 3 4; }
+.bk-tick { stroke: var(--line-2); stroke-width: 1.5; }
+.bk-num { font-family: var(--font-display); font-weight: 700; font-size: 13px; fill: var(--muted); }
+.bk-lbl { font-family: var(--font-label); font-weight: 700; font-size: 10px; letter-spacing: 0.18em; fill: var(--muted); }
+.bk-pt { fill: var(--warn); stroke: var(--ink-deep); stroke-width: 1; }
+.bk-pt.p { fill: var(--hi); }
+.bk-pt.g { fill: var(--text); }
+.bk-mean { fill: var(--text); stroke: var(--ink-deep); stroke-width: 1; }
+.bk-trend { display: flex; flex-direction: column; gap: 6px; }
+.bk-trow { display: grid; grid-template-columns: 196px 220px minmax(0, 1fr) 84px; align-items: center; gap: 14px; padding: 6px 12px; border: 2px solid var(--line); border-radius: 4px; }
+.bk-tn { font-family: var(--font-display); font-weight: 700; font-size: 17px; letter-spacing: 0.02em; color: var(--text); white-space: nowrap; }
+.bk-sp { width: 220px; height: 31px; color: var(--hi); }
+.bk-tv { font-family: var(--font-display); font-size: 17px; letter-spacing: 0.02em; color: var(--text); white-space: nowrap; }
+.bk-tc { font-family: var(--font-label); font-weight: 700; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); text-align: right; white-space: nowrap; }
+.bk-tc.up { color: #7FD49B; }
+.bk-tc.dn { color: #FF9A7A; }
+
 /* Cold Medal Games · Fenster „Deine Figur“ (pass/pass.css)
    Aussehen wie die Menüs des Skispringens: Papier mit Doppelrahmen, Knöpfe wie Druckmarken, Futura für Titel und Knöpfe,
    Buchschrift für Lesetext. Farben und Schriften kommen aus den Variablen des Spiels (alle Spiele der Reihe haben sie),
@@ -1863,6 +1911,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   </div>
   <button type="button" id="btnInfo" class="title-note"><span id="verTxt">Version</span> · Fanspiel · <u>Info &amp; Datenschutz</u></button>
   <button type="button" id="btnFb" class="chip-btn code-btn fb-chip" aria-label="Fragebogen zum Spiel, bitte ausfüllen" hidden><span class="ico" data-icon="chat" data-size="20"></span><span class="fbq"><span class="fbq-k">BITTE AUSFÜLLEN</span><span class="fbq-t">Fragebogen zum Spiel</span></span></button>
+  <button type="button" id="btnBook" class="chip-btn book-chip" aria-label="Sprungbuch: Trainer, Trefferbild, Übungen"><span class="ico" data-icon="book" data-size="20"></span><span>Sprungbuch</span></button>
   <div class="title-top">
     <button type="button" id="btnJumper" class="chip-btn" aria-label="Deine Figur bearbeiten"><span id="tjFlag" class="flag"></span><span id="tjName">MAT</span><span class="ico ico-muted" data-icon="pencil" data-size="16"></span></button>
     <button type="button" id="btnCode" class="chip-btn code-btn" aria-label="Dein Code" hidden><span class="ico" data-icon="key" data-size="20"></span><span>Code</span></button>
@@ -2207,6 +2256,18 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     <div class="jt-head rc-grid"><span>SCHANZE</span><span class="ta-r">BESTWEITE</span><span class="ta-r">WETTKAMPF</span><span class="ta-r">SCHANZENREKORD</span></div>
     <div id="rcList" class="jt-list"></div>
     <p id="rcNote" class="note"></p>
+  </div>
+</section>
+
+<!-- ============ Sprungbuch: Trainer, Absprung, Verlauf, Übungen (seit 0.67) ============ -->
+<section id="scrBook" class="screen screen-dim2 center" hidden>
+  <div class="dialog settings book panel-strong" role="dialog" aria-labelledby="bkTitle">
+    <div class="set-head">
+      <div class="set-titles"><h2 id="bkTitle" class="kicker">SPRUNGBUCH</h2>
+        <div id="segBookTab" class="seg set-tabs" role="tablist" aria-label="Bereich"><button type="button" data-v="find">Trainer</button><button type="button" data-v="take">Absprung</button><button type="button" data-v="trend">Verlauf</button><button type="button" data-v="drill">Übungen</button></div></div>
+      <div class="set-head-btns"><button type="button" id="btnBkDone" class="btn btn-primary btn-s"><span>Fertig</span></button></div>
+    </div>
+    <div id="bkPane" class="sh-pane bk-pane"></div>
   </div>
 </section>
 
@@ -3682,6 +3743,161 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     partyNew, partyHot, partyStandings, partyFinish };
   if (node) module.exports = api;
   else root.TMComp = api;
+})(typeof window !== "undefined" ? window : globalThis);
+
+/* TELEMARK – Sprungbuch (ohne DOM, in Node testbar).
+ *
+ * Je Sprung wenige Kennwerte; über viele Sprünge sucht das Buch, was sich wiederholt (Schieflage oder Streuung im Absprung,
+ * Fluglage je Abschnitt, Balance, Landung) und nennt die passende Übungsserie. Es bewertet nur, was der Spieler steuert.
+ *
+ * Eintrag: { t Tag (Tage seit 1970), h Schanze, m Modus, d Weite, k Landung "t" Telemark | "2" ohne | "f" Sturz,
+ *   z Zone "p" perfekt | "g" gut | "e" früh | "l" spät | "n" kein Absprung, e ms daneben (+ = zu früh) oder null,
+ *   f/l/r Fluglage, Vorlage, Balance in % der Flugzeit (oder null), s Abschnitte [nach dem Absprung, Flugmitte, vor der Landung]
+ *   je "" | "u" zu aufrecht | "f" zu viel Vorlage | "r" schräg, y warum kein Telemark "h" hart | "l" spät | "r" schräg | "n" nicht getippt | "",
+ *   w Wind "o" aus | "r" ruhig | "b" böig, lt/lf verlorene Meter in Absprung und Flug (nur mit Analyse) }
+ */
+(function (root) {
+  const MAX = 200, MIN = 10, WIN = 30;
+  const SEG = ["direkt nach dem Absprung", "in der Flugmitte", "vor der Landung"];
+  const num = (v) => typeof v === "number" && isFinite(v);
+  const mean = (a) => (a.length ? a.reduce((s, v) => s + v, 0) / a.length : 0);
+  const sd = (a) => { if (a.length < 2) return 0; const m = mean(a); return Math.sqrt(a.reduce((s, v) => s + (v - m) * (v - m), 0) / (a.length - 1)); };
+  const pct = (x) => Math.round(x * 100);
+
+  // nur brauchbare Einträge, höchstens MAX (die neuesten stehen hinten)
+  function clean(list) {
+    if (!Array.isArray(list)) return [];
+    const ok = (e) => !!e && typeof e === "object" && num(e.t) && typeof e.h === "string" && num(e.d) && "t2f".includes(e.k) && e.k.length === 1 &&
+      typeof e.z === "string" && "pgeln".includes(e.z) && e.z.length === 1 && (e.e === null || num(e.e)) && Array.isArray(e.s) && e.s.length === 3;
+    const out = list.filter(ok);
+    return out.length > MAX ? out.slice(out.length - MAX) : out;
+  }
+  function add(list, e) { list.push(e); if (list.length > MAX) list.splice(0, list.length - MAX); return list; }
+
+  // ungefähre Meter, die ein Zeitfehler am Tisch kostet (±20 ms ≈ 1 m, ±40 ms ≈ 4 m, ±60 ms ≈ 9 m); nur zum Ordnen der Befunde
+  const takeCost = (ms) => Math.min(15, (Math.abs(ms) / 20) * (Math.abs(ms) / 20));
+
+  function stats(list, win) {
+    const L = list.slice(-(win || WIN)), n = L.length;
+    const taps = L.filter((e) => e.e !== null).map((e) => e.e);
+    const fl = L.filter((e) => num(e.f));
+    const seg = [0, 1, 2].map((i) => { const c = { u: 0, f: 0, r: 0 }; for (const e of fl) if (c[e.s[i]] != null) c[e.s[i]]++; return c; });
+    const stood = L.filter((e) => e.k !== "f");
+    const why = { h: 0, l: 0, r: 0, n: 0 };
+    for (const e of stood) if (e.k === "2" && why[e.y] != null) why[e.y]++;
+    const windy = fl.filter((e) => e.w === "b").map((e) => e.f), calm = fl.filter((e) => e.w !== "b").map((e) => e.f);
+    return {
+      n, taps: taps.length, mean: mean(taps), sd: sd(taps), abs: mean(taps.map(Math.abs)),
+      early: taps.filter((v) => v > 0).length, late: taps.filter((v) => v < 0).length,
+      perfect: L.filter((e) => e.z === "p").length, none: L.filter((e) => e.z === "n").length,
+      fN: fl.length, f: mean(fl.map((e) => e.f)), lean: mean(fl.filter((e) => num(e.l)).map((e) => e.l)), roll: mean(fl.filter((e) => num(e.r)).map((e) => e.r)), seg,
+      stood: stood.length, tele: stood.filter((e) => e.k === "t").length, falls: n - stood.length, why,
+      windyN: windy.length, windy: mean(windy), calmN: calm.length, calm: mean(calm),
+    };
+  }
+
+  // Befunde, der teuerste zuerst. Jeder: { id, area "take" | "flight" | "land", sev (ungefähre Meter je Sprung), head, text, fix, drill | null }
+  function findings(list) {
+    const s = stats(list), out = [];
+    if (s.n < MIN) return out;
+    const of = (k, n) => `${k} von ${n} Sprüngen`;
+    // ---- Absprung
+    if (s.none / s.n >= 0.2) out.push({ id: "none", area: "take", sev: 15 * s.none / s.n, head: "Absprung verpasst", drill: "take",
+      text: `In ${of(s.none, s.n)} bist du gar nicht abgesprungen.`, fix: "Tippe kurz vor der Kante, wenn die Markierung im hellen Feld ist." });
+    if (s.taps >= MIN) {
+      const m = Math.round(s.mean), side = Math.max(s.early, s.late) / s.taps;
+      if (Math.abs(m) >= 15 && side >= 0.65) out.push({ id: m > 0 ? "early" : "late", area: "take", sev: takeCost(m) + 0.5, drill: "take",
+        head: m > 0 ? "Absprung zu früh" : "Absprung zu spät",
+        text: `Du springst im Schnitt ${Math.abs(m)} ms zu ${m > 0 ? "früh" : "spät"} ab, in ${of(m > 0 ? s.early : s.late, s.taps)}.`,
+        fix: m > 0 ? "Das ist eine Schieflage, kein Zufall: Tippe bewusst einen Hauch später, näher an der Kante." : "Das ist eine Schieflage, kein Zufall: Tippe bewusst einen Hauch früher, vor der Kante." });
+      else if (s.sd >= 28) out.push({ id: "scatter", area: "take", sev: takeCost(s.abs), drill: "take", head: "Absprung streut",
+        text: `Dein Absprung liegt mal zu früh, mal zu spät: im Mittel ${Math.round(s.abs)} ms daneben, ${s.early} früh, ${s.late} spät.`,
+        fix: "Hier hilft kein Vorhalten, sondern Rhythmus: immer am selben Zeichen der Spur tippen." });
+    }
+    // ---- Flug
+    if (s.fN >= MIN) {
+      let b = null;
+      s.seg.forEach((c, i) => { for (const k of ["u", "f", "r"]) if (!b || c[k] > b.c) b = { i, k, c: c[k] }; });
+      const sh = b ? b.c / s.fN : 0;
+      const loss = Math.max(0, 75 - s.f) * 0.12;
+      if (b && sh >= 0.4) {
+        const what = b.k === "u" ? "zu aufrecht" : b.k === "f" ? "mit zu viel Vorlage" : "schräg";
+        out.push({ id: "seg" + b.i + b.k, area: "flight", sev: Math.max(loss, sh * 3), drill: "flight", head: `Fluglage ${SEG[b.i]}`,
+          text: `In ${of(b.c, s.fN)} liegst du ${SEG[b.i]} ${what}.`,
+          fix: b.k === "u" ? "Schieb den Daumen früher und weiter nach oben, bis der Springer flach liegt." : b.k === "f" ? "Nimm den Daumen etwas zurück, sobald die Luftlinien rot werden." : "Halte seitlich dagegen, bis die Ski wieder parallel liegen." });
+      } else if (s.f < 60) out.push({ id: "field", area: "flight", sev: loss, drill: "flight", head: "Zu wenig Zeit auf dem Luftpolster",
+        text: `Im Schnitt liegst du nur ${Math.round(s.f)} % der Flugzeit in der idealen Fluglage.`, fix: "Ruhiger steuern: kleine Bewegungen, die goldenen Linien halten." });
+      if (s.windyN >= 5 && s.calmN >= 5 && s.windy < s.calm - 12) out.push({ id: "wind", area: "flight", sev: (s.calm - s.windy) * 0.12, drill: "wind", head: "Böen bringen dich aus der Lage",
+        text: `Bei böigem Wind hältst du die Fluglage ${Math.round(s.windy)} % der Flugzeit, sonst ${Math.round(s.calm)} %.`, fix: "Böen sofort ausgleichen: Der Daumen folgt der Luft, nicht umgekehrt." });
+    }
+    // ---- Landung
+    if (s.falls / s.n >= 0.15) out.push({ id: "falls", area: "land", sev: 20 * s.falls / s.n, drill: null, head: "Zu viele Stürze",
+      text: `${of(s.falls, s.n)} enden im Sturz.`, fix: "Meist ist die Landung zu hart oder zu schräg: eine Luke tiefer und die Balance bis zum Boden halten." });
+    if (s.stood >= MIN && s.tele / s.stood < 0.7) {
+      const no = s.stood - s.tele, w = s.why, top = ["l", "n", "h", "r"].sort((a, b) => w[b] - w[a])[0];
+      const fix = top === "l" ? "Meist kommt der Tipp knapp zu spät: tippen, sobald der Ring das goldene Band erreicht."
+        : top === "n" ? "Meist fehlt der zweite Tipp: kurz vor dem Boden tippen, wenn sich der Ring schließt."
+        : top === "h" ? "Meist ist die Landung zu hart: Über HS gelingt der Telemark kaum, eine Luke tiefer."
+        : "Meist setzt du zu schräg auf: die Balance vor der Landung in die Mitte bringen.";
+      out.push({ id: "tele" + top, area: "land", sev: 3.3 * no / s.stood, drill: top === "h" ? null : top === "r" ? "flight" : "land", head: "Telemark fehlt",
+        text: `In ${of(no, s.stood)} landest du ohne Telemark. Das kostet je Richter rund 2 Punkte.`, fix });
+    }
+    out.sort((a, b) => b.sev - a.sev);
+    return out;
+  }
+
+  // Was schon gut ist (eine Zeile), damit das Buch nicht nur Fehler zeigt
+  function strength(list) {
+    const s = stats(list);
+    if (s.n < MIN) return null;
+    const c = [];
+    if (s.taps >= MIN) c.push([s.perfect / s.n, `Absprung: ${pct(s.perfect / s.n)} % im perfekten Fenster`]);
+    if (s.fN >= MIN) c.push([s.f / 100, `Flug: ${Math.round(s.f)} % der Flugzeit in der idealen Lage`]);
+    if (s.stood >= MIN) c.push([s.tele / s.stood, `Landung: ${pct(s.tele / s.stood)} % Telemark`]);
+    c.sort((a, b) => b[0] - a[0]);
+    return c.length && c[0][0] >= 0.75 ? c[0][1] : null;
+  }
+
+  // Verlauf in Zehnerblöcken (ältester zuerst): mittlerer Zeitfehler am Tisch, Fluglage, Telemark-Anteil
+  function trend(list, size) {
+    const k = size || 10, out = [];
+    for (let i = list.length % k; i + k <= list.length; i += k) {
+      const s = stats(list.slice(i, i + k), k);
+      out.push({ abs: s.taps ? s.abs : null, f: s.fN ? s.f : null, tele: s.stood ? s.tele / s.stood : null });
+    }
+    return out.slice(-8);
+  }
+
+  // Übungsserien: was zählt und wie viele Versuche
+  const DRILLS = {
+    take: { name: "Absprungserie", n: 10, goal: "Nur der Absprung zählt. Flug und Landung übernimmt der Springer. Übungen zählen nicht für Bestweiten und Taler." },
+    flight: { name: "Flugserie", n: 5, goal: "Der Absprung sitzt von selbst. Halte die goldenen Linien bis zur Landung." },
+    wind: { name: "Windserie", n: 5, goal: "Wie die Flugserie, aber mit Böen. Gleich jede Böe sofort aus." },
+    land: { name: "Landeserie", n: 8, goal: "Absprung und Flug laufen von selbst. Tippe für den Telemark, wenn der Ring das goldene Band erreicht." },
+  };
+  // Auswertung einer Serie. res: [{ e, z, f, k, dl }]; base: stats() aus dem Buch (oder null). Liefert { val, unit, text, lines, better }
+  function drillSummary(kind, res, base) {
+    if (kind === "take") {
+      const taps = res.filter((x) => x.e !== null).map((x) => x.e), abs = mean(taps.map(Math.abs)), m = Math.round(mean(taps));
+      const perf = res.filter((x) => x.z === "p").length, none = res.length - taps.length;
+      const was = base && base.taps >= MIN ? base.abs : null;
+      return { val: taps.length ? Math.round(abs) : null, unit: "ms", was: was == null ? null : Math.round(was), better: was != null && taps.length ? abs < was - 2 : null,
+        lines: [`${perf} von ${res.length} im perfekten Fenster`, taps.length ? (Math.abs(m) >= 8 ? `im Schnitt ${Math.abs(m)} ms zu ${m > 0 ? "früh" : "spät"}` : "weder zu früh noch zu spät") : "kein Absprung", none ? `${none}-mal nicht abgesprungen` : `Streuung ±${Math.round(sd(taps))} ms`] };
+    }
+    if (kind === "land") {
+      const tele = res.filter((x) => x.k === "t").length, was = base && base.stood >= MIN ? pct(base.tele / base.stood) : null, val = pct(tele / Math.max(1, res.length));
+      return { val, unit: "%", was, better: was != null ? val > was + 2 : null,
+        lines: [`${tele} von ${res.length} mit Telemark`, res.some((x) => x.k === "f") ? `${res.filter((x) => x.k === "f").length}-mal gestürzt` : "kein Sturz"] };
+    }
+    const fs = res.filter((x) => num(x.f)).map((x) => x.f), val = fs.length ? Math.round(mean(fs)) : null;
+    const was = base ? (kind === "wind" ? (base.windyN >= 5 ? base.windy : null) : base.fN >= MIN ? base.f : null) : null;
+    return { val, unit: "%", was: was == null ? null : Math.round(was), better: was != null && val != null ? val > was + 2 : null,
+      lines: [`bester Flug ${fs.length ? Math.round(Math.max.apply(null, fs)) : 0} %`, `schwächster ${fs.length ? Math.round(Math.min.apply(null, fs)) : 0} %`] };
+  }
+
+  const api = { MAX, MIN, WIN, SEG, DRILLS, clean, add, stats, findings, strength, trend, drillSummary, takeCost };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.TMBook = api;
 })(typeof window !== "undefined" ? window : globalThis);
 
 /* COLD MEDAL – Plakat-Landschaft im Stil von 1928: gemeinsame Druckfarben, Berge aus natürlichen Gratlinien, Ortskerne, Wald,
@@ -12702,8 +12918,8 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
 /* TELEMARK – Spielablauf, Kamera, Steuerung, HUD, Wertung, Wettkampf, Partymodus (Hot-Seat), Herausforderung per Link, Wiederholung, Einstellungen. */
 (function () {
   "use strict";
-  const Hill = window.TMHill, Ph = window.TMPhys, RM = window.TMRender, CP = window.TMComp, FIG = window.CMFigur, PASS = window.CMPass;
-  const VERSION = "0.66";
+  const Hill = window.TMHill, Ph = window.TMPhys, RM = window.TMRender, CP = window.TMComp, FIG = window.CMFigur, PASS = window.CMPass, Bk = window.TMBook;
+  const VERSION = "0.67";
   // Seiten-Einstellungen aus dem Build (eigenes Hosting: Adresse, Impressum); im claude.ai-Artefakt leer
   const SITE = Object.assign({ web: false, url: "", impressum: null }, {"web": true, "url": "https://matpeins-debug.github.io/TELEMARK/", "hoster": "GitHub Pages (GitHub Inc., USA)", "drittland": "GitHub ist nach dem EU-US Data Privacy Framework zertifiziert; die Übermittlung in die USA stützt sich auf den Angemessenheitsbeschluss der EU-Kommission dazu.", "impressum": {"name": "", "adresse": "", "mail": ""}, "sb": {"url": "https://pqpvgkslozsekjywpdrf.supabase.co", "key": "sb_publishable_KkKe9jchmXYp_-OEmB8WLQ_gZLXrRhF"}} || {});
   // Online (Supabase): Gruppen mit Live-Rangliste und Spielstand per Code. Nur auf der eigenen Seite eingerichtet, im Artefakt aus.
@@ -12758,6 +12974,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   const ICONS = {
     sliders: '<path d="M4 6h9"/><path d="M19 6h1"/><circle cx="16" cy="6" r="2.5"/><path d="M4 12h1"/><path d="M11 12h9"/><circle cx="8" cy="12" r="2.5"/><path d="M4 18h11"/><circle cx="18" cy="18" r="2.5"/>',
     share: '<path d="M12 3.5v11"/><path d="M7.8 7.6L12 3.5l4.2 4.1"/><path d="M5.5 12.5v6a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-6"/>',
+    book: '<path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v15H7.5A2.5 2.5 0 0 0 5 20.5z"/><path d="M5 20.5A2.5 2.5 0 0 0 7.5 21H19v-3"/><path d="M9 8h6M9 11.5h4"/>',
     lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
     key: '<circle cx="8" cy="15.5" r="4"/><path d="M10.9 12.6L19.5 4"/><path d="M15.5 8l2.6 2.6"/><path d="M13.3 10.2l2 2"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/>',
@@ -13567,6 +13784,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     vis($("scrPause"), name === "pause");
     vis($("scrSettings"), name === "settings");
     vis($("scrRecords"), name === "records");
+    vis($("scrBook"), name === "book");
     vis($("scrHill"), name === "hill");
     vis($("scrJumper"), name === "jumper");
     vis($("scrInfo"), name === "info");
@@ -13585,6 +13803,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     if (name === "online") fillOnline();
     if (name === "info") fillInfo();
     if (name === "records") fillRecords();
+    if (name === "book") fillBook();
     if (name === "hill") fillHillInfo();
   }
   function bestText(Hh) {
@@ -13642,6 +13861,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     vis($("trBadge"), !!S.beginner && !S.expert);
     const sc = $("shopCoin"); if (!sc.firstChild) sc.innerHTML = coin(20);
     txt($("shopBal"), fmtT(S.taler || 0)); vis($("shopNew"), !!S.ecoNew);
+    $("btnBook").classList.toggle("dot", book.j.length >= Bk.MIN && !book.seen);
     $("btnShop").setAttribute("aria-label", `Shop: ${fmtT(S.taler || 0)} Taler`);
   }
   function setHill(key) {
@@ -13664,7 +13884,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     introHill = null; hud.classList.remove("intro", "intro-out");
     leaveArcadeJump();
     chalPending = false;
-    mode = "title"; J = null; jc = null; comp = null; hot = null; bd = null; particles = []; ctxMode = "training"; setOverlay(null);
+    mode = "title"; J = null; jc = null; comp = null; hot = null; bd = null; drill = null; particles = []; ctxMode = "training"; setOverlay(null);
     vis(hud, false); showScreen("title"); refreshTitle(); applyColor();
     Snd.silence(); Snd.ambience(1);
     demo = null; demoWait = 0.4;
@@ -13716,14 +13936,14 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       // gleiche Bedingungen wie beim Gegner: Luke, Windfolge und Zufallswert aus dem Link
       gate = chal.g; refGate = H.refGate; wind = Ph.makeWind(chal.w, chal.s); jseed = chal.s;
     } else {
-      gate = gateFor(H); refGate = H.refGate; wind = Ph.makeWind(practice ? "off" : grpNew ? "var" : S.wind, seed);
+      gate = gateFor(H); refGate = H.refGate; wind = Ph.makeWind(ctxMode === "drill" ? drill.wind : practice ? "off" : grpNew ? "var" : S.wind, seed);
       // dritter Übungssprung: nur Seitenwind, damit die Balance einmal geübt ist
       if (practice && practiceLeft === 1) wind = Object.assign(wind, { mode: "side", side: (seed & 1 ? 1 : -1) * 0.42, gustR: 0.06 });
     }
-    const expert = !!S.expert && ctxMode !== "hot" && !practice;
+    const expert = !!S.expert && ctxMode !== "hot" && !practice && !(ctxMode === "drill" && drill.auto.take);
     // Anfängerhilfen in allen Modi für einen allein (auch Wettkampf, Meisterschaft, Arcade, Party). Online, in der Tageschallenge und
     // beim Anlegen einer Gruppe springen alle unter gleichen Bedingungen; eine Mission „Ohne Hilfen“ bleibt ohne.
-    const fair = ctxMode === "chal" || ctxMode === "daily" || grpNew;
+    const fair = ctxMode === "chal" || ctxMode === "daily" || ctxMode === "drill" || grpNew;
     // Nostalgie (alte Schanze, Wochenschau): während des Sprungs keine Einblendungen; ohne Text gäbe es auch kein Anhalten für Anfänger
     const beginner = !!S.beginner && !expert && !fair && !(ctxMode === "mission" && ms.m.noAssist) && !H.era;
     // Tageszeit und Schnee des Tages; Material aus dem Shop (Einheitsmaterial online, in der Tageschallenge, in der Party, 1928, im Übungssprung)
@@ -13740,6 +13960,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       prevBest: S.bests[H.key] ? S.bests[H.key].d : null, gear, tod, wx };
     vis($("ppMode"), expert || beginner); txt($("ppMode"), expert ? "EXPERTENMODUS" : beginner ? "ANFÄNGERMODUS" : "");
     $("ppMode").classList.toggle("beg", beginner);
+    if (ctxMode === "drill") { jc.tLight = 0.45; vis($("ppMode"), true); txt($("ppMode"), `${Bk.DRILLS[drill.kind].name.toUpperCase()} ${drill.res.length + 1}/${drill.n}`); }
     jc.toLead = toLeadDist();
     jc.duel = ctxMode === "comp" && comp.ko && comp.round === 1 && comp.duelOf("me") && comp.res[comp.duelOf("me")].r1 ? comp.byId[comp.duelOf("me")].name : null;
     renderer.setTheme(tod); setWx(wx, wind.mean || 0);
@@ -13760,7 +13981,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     // Eröffnungsfahrt: erster Sprung der Serie an dieser Schanze (nicht im Übungssprung); später in diesem Besuch die kurze Fassung
     const firstHere = introHill !== H.key;
     introHill = H.key;
-    if (INTRO[H.key] && firstHere && !practice && !window.__tmNoIntro) { jc.intro = { t: introSeen[H.key] ? INTRO_T.short : 0, skip: null }; introSeen[H.key] = 1; }
+    if (INTRO[H.key] && firstHere && !practice && ctxMode !== "drill" && !window.__tmNoIntro) { jc.intro = { t: introSeen[H.key] ? INTRO_T.short : 0, skip: null }; introSeen[H.key] = 1; }
     mode = "jump"; particles = []; acc = 0; setOverlay(null); showScreen(null);
     if (jc.intro) introCam(snap(J)); else updateCam(camTarget(snap(J)), 0, true);   // Startbild sofort, dann der Zoom zum Springer
     hud.classList.toggle("intro", !!jc.intro); hud.classList.remove("intro-out"); vis($("introHint"), !!jc.intro);
@@ -13935,6 +14156,161 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     if (tD) { c.textAlign = "right"; c.fillStyle = farIdeal ? ink : "#B07A16"; c.fillText(farIdeal ? tD : tP, nEnd, ch - 2); }
   }
 
+  // ------------------------------------------------------------------ Sprungbuch und Übungsserien (seit 0.67)
+  // Das Sprungbuch merkt sich je Sprung wenige Kennwerte (nur am Gerät, eigener Schlüssel im Browser-Speicher) und sucht mit book.js,
+  // was sich wiederholt. Zu jedem Befund gibt es eine Übungsserie; dort übernimmt der Springer alles, was gerade nicht geübt wird.
+  const BOOK_KEY = "telemark.book.v1";
+  const book = (() => {
+    let o = null;
+    try { o = JSON.parse(localStorage.getItem(BOOK_KEY) || "null"); } catch (e) { o = null; }
+    const ok = !!o && typeof o === "object" && !Array.isArray(o);
+    return { j: Bk.clean(ok ? o.j : []), d: ok && Array.isArray(o.d) ? o.d.filter((x) => !!x && typeof x.k === "string" && !!Bk.DRILLS[x.k] && typeof x.t === "number").slice(-40) : [], seen: ok && o.seen ? 1 : 0 };
+  })();
+  let drill = null, bookTab = "find", bookSum = null;
+  function bookSave() { try { localStorage.setItem(BOOK_KEY, JSON.stringify(book)); } catch (e) { /* voll oder gesperrt */ } }
+  const dayNow = () => Math.floor(Date.now() / 864e5);
+  const ZONE_C = { perfect: "p", good: "g", early: "e", late: "l", none: "n" };
+  // Fluglage je Abschnitt (wie in der Analyse): "" in Ordnung, "u" zu aufrecht, "f" zu viel Vorlage, "r" schräg
+  function flightSegs(rec) {
+    const fl = rec.filter((s) => s.phase === "flight" && !(s.prepF > 0.05));
+    return [[0, 0.9], [0.9, 2.4], [2.4, 99]].map(([a, z]) => {
+      const S0 = fl.filter((s) => s.tf >= a && s.tf < z);
+      if (S0.length < 6) return "";
+      const up = S0.filter((s) => s.p - s.pOpt < -0.16).length / S0.length, fw = S0.filter((s) => s.p - s.pOpt > 0.16).length / S0.length;
+      const rl = S0.filter((s) => Math.abs(s.r || 0) > 0.2).length / S0.length, worst = Math.max(up, fw, rl);
+      return worst <= 0.25 ? "" : worst === rl ? "r" : worst === up ? "u" : "f";
+    });
+  }
+  function jumpKey(sc) {
+    const z = sc.takeErr == null ? "n" : ZONE_C[sc.zone] || "n";
+    return { z, e: z === "n" ? null : clamp(sc.takeErr, -150, 150), k: sc.kind === "telemark" ? "t" : sc.kind === "fall" ? "f" : "2" };
+  }
+  function bookEntry(sc) {
+    const a = jumpKey(sc), wm = J.wind.mode;
+    return { t: dayNow(), h: H.key, m: ctxMode, d: sc.dist, k: a.k, z: a.z, e: a.e, f: sc.inField, l: sc.inLean, r: sc.inRoll, s: flightSegs(jc.rec),
+      y: sc.kind === "twofoot" ? ({ hard: "h", late: "l", roll: "r" }[J.landing.why] || "n") : "", w: wm === "off" ? "o" : wm === "strong" ? "b" : "r" };
+  }
+  function bookAdd(sc) {
+    try { Bk.add(book.j, bookEntry(sc)); if (book.j.length === Bk.MIN) book.seen = 0; bookSave(); } catch (e) { /* das Buch darf keinen Sprung aufhalten */ }
+  }
+
+  // ---- Übungsserien: take (nur Absprung), flight (nur Flug), wind (Flug mit Böen), land (nur Landung)
+  function startDrill(kind) {
+    const D = Bk.DRILLS[kind];
+    if (!D) return;
+    drill = { kind, n: D.n, res: [], wind: kind === "wind" ? "strong" : "off", auto: { take: kind !== "take", fly: kind === "take" || kind === "land", land: kind !== "land" } };
+    bookSum = null; ctxMode = "drill"; setOverlay(null); newJump();
+    showToast(D.name.toUpperCase(), `${D.n} Versuche · ${kind === "take" ? "nur der Absprung zählt" : kind === "land" ? "nur die Landung zählt" : "nur die Fluglage zählt"}`, "cyan", 2.6, false);
+  }
+  // was der Springer selbst macht, läuft schneller: Anfahrt bis kurz vor die Kante, Flug ohne Aufgabe
+  function drillFast() {
+    const a = drill.auto;
+    if (J.phase === "inrun") return a.take && J.s / Math.max(1, J.v) > 1.2;
+    if (J.phase === "flight") return a.fly && (a.land ? J.tf > 0.6 : !(J.tau != null && J.tau < 1.5));
+    return false;
+  }
+  function drillAuto() {
+    const a = drill.auto;
+    if (a.take && J.phase === "inrun" && J.tapTime == null && J.s / Math.max(1, J.v) <= Ph.P.tauIdeal) takeoffTap();
+    if (J.phase !== "flight") return;
+    if (a.fly) { J.u = (J.pOpt || 0) - (J.dist == null ? -0.45 : J.dist); J.ur = -(J.distR || 0); }
+    if (a.land && J.tapTime != null && J.prepTime == null && J.tau != null && J.tau <= Ph.P.teleBest && J.tap() === "landing") { Snd.prep(); jc.ringTap = J.tau; jc.ringT = J.t; }
+  }
+  function drillRecord() {
+    const sc = J.score(jc.seed), a = jumpKey(sc), k = drill.kind;
+    drill.res.push({ e: a.e, z: a.z, k: a.k, f: sc.inField, d: sc.dist });
+    if (drill.res.length >= drill.n) { drillEnd(); return; }
+    newJump();
+    if (k === "take") showToast(a.z === "p" ? "PERFEKT" : a.z === "n" ? "KEIN ABSPRUNG" : `${Math.abs(a.e)} ms ZU ${a.e > 0 ? "FRÜH" : "SPÄT"}`, `${fmt1(sc.dist)} m`, a.z === "p" || a.z === "g" ? "cyan" : "warn", 1.9, false);
+    else if (k === "land") showToast(a.k === "t" ? "TELEMARK" : a.k === "f" ? "STURZ" : "OHNE TELEMARK", `${fmt1(sc.dist)} m`, a.k === "t" ? "cyan" : "warn", 1.9, false);
+    else showToast(sc.inField == null ? "KEIN FLUG" : `FLUGLAGE ${sc.inField} %`, `${fmt1(sc.dist)} m`, sc.inField >= 70 ? "cyan" : "warn", 1.9, false);
+  }
+  function drillEnd() {
+    const k = drill.kind, res = drill.res, sum = Bk.drillSummary(k, res, book.j.length >= Bk.MIN ? Bk.stats(book.j) : null);
+    book.d.push({ t: dayNow(), k, v: sum.val });
+    if (book.d.length > 40) book.d.splice(0, book.d.length - 40);
+    bookSave();
+    goTitle();
+    bookSum = { k, sum, res }; bookTab = "drill"; setOverlay("book");
+  }
+
+  // ---- Fenster „Sprungbuch“: Trainer (Befunde), Absprung (Trefferbild), Verlauf, Übungen
+  const BK_AREA = { take: "ABSPRUNG", flight: "FLUG", land: "LANDUNG" };
+  const bkGo = (k, label) => `<button type="button" class="btn btn-secondary btn-s bk-go" data-drill="${k}"><span>${label || Bk.DRILLS[k].name}</span></button>`;
+  const bkEmpty = (head, text) => `<div class="bk-empty"><b>${esc(nb(head))}</b><p>${esc(nb(text))}</p></div>`;
+  function bookFindHtml() {
+    const n = book.j.length, left = Bk.MIN - n;
+    if (left > 0) return bkEmpty(`Noch ${left} ${left === 1 ? "Sprung" : "Sprünge"}, dann hat der Trainer genug gesehen.`,
+      "Das Sprungbuch merkt sich von jedem Sprung Absprung, Fluglage und Landung und sucht, was sich wiederholt. Es zählt jeder Sprung ohne Anfängerhilfen, in allen Modi außer der Party.");
+    const F = Bk.findings(book.j), st = Bk.stats(book.j), good = Bk.strength(book.j);
+    const lead = `<p class="bk-lead">Aus deinen letzten ${st.n} Sprüngen.${good ? ` Deine Stärke: ${esc(nb(good))}.` : ""}</p>`;
+    if (!F.length) return lead + bkEmpty("Kein Fehler, der sich wiederholt.", "Der Trainer findet im Moment nichts, das immer wieder Weite kostet. Halte die Form mit einer Übungsserie oder stell im Training böigen Wind ein.");
+    return lead + `<div class="bk-cards">` + F.slice(0, 2).map((f, i) => `<div class="bk-card${i ? "" : " top"}"><div class="bk-ct"><span class="kicker">${i ? "AUSSERDEM" : "GRÖSSTE BAUSTELLE"} · ${BK_AREA[f.area]}</span>` +
+      `<b>${esc(f.head)}</b><p>${esc(nb(f.text))} ${esc(nb(f.fix))}</p></div>${f.drill ? bkGo(f.drill) : ""}</div>`).join("") + `</div>`;
+  }
+  // Trefferbild: jeder Sprung ein Punkt auf der Zeitachse um den idealen Moment; links zu früh, rechts zu spät (wie der Balken im Sprung)
+  function bookTakeHtml() {
+    const L = book.j.slice(-Bk.WIN), taps = L.filter((e) => e.e !== null), none = L.length - taps.length;
+    if (taps.length < 3) return bkEmpty("Noch zu wenige Absprünge.", "Ab drei Sprüngen zeigt das Trefferbild, wo dein Absprung liegt: jeder Sprung ein Punkt, links zu früh, rechts zu spät.");
+    const W = 700, Hh = 146, R = 110, x = (ms) => W / 2 - (clamp(ms, -R, R) / R) * (W / 2 - 16), n = taps.length;
+    const st = Bk.stats(book.j), m = Math.round(st.mean), f1 = (v) => v.toFixed(1);
+    let s = `<svg class="bk-hit" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Trefferbild des Absprungs: ${n} Sprünge um den idealen Moment">`;
+    s += `<rect class="bk-good" x="${f1(x(60))}" y="14" width="${f1(x(-60) - x(60))}" height="92"/><rect class="bk-perf" x="${f1(x(20))}" y="14" width="${f1(x(-20) - x(20))}" height="92"/>`;
+    s += `<line class="bk-mid" x1="${W / 2}" y1="8" x2="${W / 2}" y2="110"/>`;
+    for (const t of [-100, -60, -20, 20, 60, 100]) s += `<line class="bk-tick" x1="${f1(x(t))}" y1="106" x2="${f1(x(t))}" y2="112"/><text class="bk-num" x="${f1(x(t))}" y="126" text-anchor="middle">${Math.abs(t)}</text>`;
+    taps.forEach((e, i) => { s += `<circle class="bk-pt ${e.z === "p" ? "p" : e.z === "g" ? "g" : "x"}" cx="${f1(x(e.e))}" cy="${f1(22 + (n > 1 ? i / (n - 1) : 0.5) * 76)}" r="5" opacity="${(0.4 + 0.6 * (n > 1 ? i / (n - 1) : 1)).toFixed(2)}"/>`; });
+    s += `<path class="bk-mean" d="M${f1(x(m))} 108l-6 -10h12z"/>`;
+    s += `<text class="bk-lbl" x="16" y="11">ZU FRÜH</text><text class="bk-lbl" x="${W - 16}" y="11" text-anchor="end">ZU SPÄT</text><text class="bk-lbl" x="${W / 2}" y="${Hh - 1}" text-anchor="middle">MILLISEKUNDEN NEBEN DEM IDEALEN MOMENT</text></svg>`;
+    const line = [Math.abs(m) < 8 ? "im Mittel genau" : `im Mittel ${Math.abs(m)} ms zu ${m > 0 ? "früh" : "spät"}`, `Streuung ±${Math.round(st.sd)} ms`, `${st.perfect} von ${st.n} im perfekten Fenster`];
+    if (none) line.push(`${none}-mal nicht abgesprungen`);
+    return s + `<p class="bk-lead">${esc(nb(line.join(" · ")))}</p><p class="sh-foot">Jeder Punkt ist ein Sprung, die neuesten liegen unten. Das goldene Band ist das perfekte Fenster (±20 ms), der Pfeil dein Mittel.</p>`;
+  }
+  function bkSpark(v, span) {
+    /* Mindestspanne der Achse: kleine Schwankungen sollen nicht wie ein Trend aussehen */
+    const W = 240, Hh = 34, n = v.length, ok = v.filter((p) => p != null), mid = (Math.min.apply(null, ok) + Math.max.apply(null, ok)) / 2;
+    const half = Math.max(span / 2, (Math.max.apply(null, ok) - Math.min.apply(null, ok)) / 2), lo = mid - half, hi = mid + half;
+    const X = (i) => 5 + (i * (W - 10)) / Math.max(1, n - 1), Y = (p) => (hi > lo ? 5 + (1 - (p - lo) / (hi - lo)) * (Hh - 10) : Hh / 2);
+    const pts = v.map((p, i) => (p == null ? null : [X(i), Y(p)])).filter(Boolean);
+    return `<svg class="bk-sp" viewBox="0 0 ${W} ${Hh}" aria-hidden="true"><polyline points="${pts.map((q) => `${q[0].toFixed(1)},${q[1].toFixed(1)}`).join(" ")}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>` +
+      pts.map((q, i) => `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${i === pts.length - 1 ? 3.6 : 2.2}" fill="currentColor"/>`).join("") + `</svg>`;
+  }
+  function bookTrendHtml() {
+    const T = Bk.trend(book.j), n = book.j.length;
+    if (T.length < 2) return bkEmpty(`Der Verlauf braucht 20 Sprünge, im Buch stehen ${n}.`, "Dann zeigt er in Zehnerblöcken, wie sich dein Absprung, deine Fluglage und deine Landung entwickeln.");
+    const rows = [["Zeitfehler am Tisch", T.map((b) => b.abs), "ms", -1], ["Ideale Fluglage", T.map((b) => b.f), "%", 1], ["Telemark", T.map((b) => (b.tele == null ? null : b.tele * 100)), "%", 1]];
+    return `<div class="bk-trend">` + rows.map(([name, v, unit, dir]) => {
+      const ok = v.filter((p) => p != null);
+      if (ok.length < 2) return "";
+      const a = Math.round(ok[0]), z = Math.round(ok[ok.length - 1]), d = (z - a) * dir, tol = unit === "ms" ? 3 : 4;
+      return `<div class="bk-trow"><span class="bk-tn">${name}</span>${bkSpark(v, unit === "ms" ? 30 : 40)}<b class="bk-tv">${esc(nb(`${a} ${unit}`))} → ${esc(nb(`${z} ${unit}`))}</b><span class="bk-tc ${d > tol ? "up" : d < -tol ? "dn" : ""}">${d > tol ? "besser" : d < -tol ? "schwächer" : "gleich"}</span></div>`;
+    }).join("") + `</div><p class="sh-foot">${esc(nb(`Jeder Punkt fasst zehn Sprünge zusammen, links die ältesten. Im Buch stehen ${n} Sprünge, es behält die letzten ${Bk.MAX}.`))}</p>`;
+  }
+  function bookDrillHtml() {
+    let h = "";
+    const unit = { take: "ms daneben", flight: "% Fluglage", wind: "% Fluglage", land: "% Telemark" };
+    if (bookSum) {
+      const k = bookSum.k, s = bookSum.sum, D = Bk.DRILLS[k];
+      const val = s.val == null ? "ohne Wertung" : k === "take" ? `im Mittel ${s.val} ms daneben` : k === "land" ? `${s.val} % Telemark` : `${s.val} % der Flugzeit in der idealen Lage`;
+      const cmp = s.was == null ? "" : ` · im Sprungbuch ${s.was} ${s.unit}${s.better === true ? ": besser als sonst" : ""}`;
+      const dots = bookSum.res.map((x) => `<i class="bk-dot ${k === "take" ? (x.z === "p" ? "p" : x.z === "g" ? "g" : "x") : k === "land" ? (x.k === "t" ? "p" : "x") : x.f >= 70 ? "p" : x.f >= 45 ? "g" : "x"}"></i>`).join("");
+      h += `<div class="bk-sum"><div class="bk-ct"><span class="kicker">${D.name.toUpperCase()} BEENDET</span><b>${esc(nb(val))}</b><span class="bk-dots" aria-hidden="true">${dots}</span><p>${esc(nb(s.lines.join(" · ") + cmp))}</p></div>${bkGo(k, "Nochmal")}</div>`;
+    }
+    h += `<div class="bk-drills${bookSum ? " tight" : ""}">` + Object.keys(Bk.DRILLS).filter((k) => !bookSum || k !== bookSum.k).map((k) => {
+      const D = Bk.DRILLS[k], last = book.d.filter((x) => x.k === k).slice(-1)[0];
+      return `<div class="bk-drow"><div class="bk-ct"><b>${D.name}<em>${esc(nb(`${D.n} Versuche${last && last.v != null ? ` · zuletzt ${last.v} ${unit[k]}` : ""}`))}</em></b>${bookSum ? "" : `<p>${esc(D.goal)}</p>`}</div>${bkGo(k, "Starten")}</div>`;
+    }).join("") + `</div>`;
+    return h;
+  }
+  function fillBook() {
+    segSet("segBookTab", bookTab);
+    $("segBookTab").querySelectorAll("button").forEach((b) => { b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(b.dataset.v === bookTab)); });
+    $("bkPane").innerHTML = bookTab === "take" ? bookTakeHtml() : bookTab === "trend" ? bookTrendHtml() : bookTab === "drill" ? bookDrillHtml() : bookFindHtml();
+    $("bkPane").scrollTop = 0;
+    if (!book.seen && book.j.length >= Bk.MIN) { book.seen = 1; bookSave(); }
+    $("btnBook").classList.toggle("dot", false);
+  }
+  function openBook(tab) { bookSum = null; bookTab = tab || "find"; setOverlay("book"); }
+
   // Luke verstellen: Fehltipps neben die Knöpfe starten den Sprung nicht (Schutzzone um den Kasten, kurz nach dem Verstellen kein Start)
   let gateTapT = 0;
   function nearGateBox(e) {
@@ -13993,6 +14369,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       return false;
     }
     if (J.phase === "flight") {
+      if (ctxMode === "drill" && drill.auto.land && J.tapTime != null) return true;   /* die Landung übernimmt der Springer */
       const r = J.tap();
       if (r === "landing") { vib(15); Snd.prep(); jc.ringTap = J.tau; jc.ringT = J.t; return true; }
       if (r === "takeoff") { jc.timing = { pos: 1, zone: "late" }; return true; }
@@ -14087,7 +14464,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   }
   function stepJump(dtReal) {
     // Anfänger im Flug in Zeitlupe (mit Finger 70 %, ohne 35 %); das Tempo gleitet über, statt zu springen (sonst stockt der Springer)
-    const tsGoal = jc.beginner && J.phase === "flight" ? Math.min(jc.slow, (drag && drag.flight) || keys.up || keys.down || keys.left || keys.right ? 0.7 : 0.35) : jc.slow;
+    const tsGoal = ctxMode === "drill" && drillFast() ? 1.8 : jc.beginner && J.phase === "flight" ? Math.min(jc.slow, (drag && drag.flight) || keys.up || keys.down || keys.left || keys.right ? 0.7 : 0.35) : jc.slow;
     jc.ts = jc.ts == null ? tsGoal : jc.ts + (tsGoal - jc.ts) * (1 - Math.exp(-dtReal / 0.18));
     const dt = dtReal * jc.ts;
     if (J.phase === "gate") { jc.gt = (jc.gt || 0) + dtReal; if (jc.light === "green") jc.gg = (jc.gg || 0) + dtReal; }
@@ -14096,6 +14473,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       jc.tLight -= dtReal;
       if (jc.tLight <= 0) { jc.light = "green"; Snd.green(); vib(15); }
     }
+    if (ctxMode === "drill" && J.phase === "gate" && jc.light === "green" && !jc.expert) startInrun();   /* Übungsserie: los ohne Tipp, der Rhythmus bleibt */
     if (J.phase === "gate" && jc.light === "green" && jc.countdown != null && !jc.finished) {
       const before = Math.ceil(jc.countdown);
       jc.countdown -= dtReal;
@@ -14109,7 +14487,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     if (J.phase === "flight" && (keys.up || keys.down)) J.u = clamp(J.u + (keys.up ? 1 : -1) * 1.5 * S.sens * dt, -1.6, 1.6);
     if (J.phase === "flight" && (keys.left || keys.right)) J.ur = clamp(J.ur + (keys.right ? 1 : -1) * 1.2 * S.sens * dt, -1.6, 1.6);
     // Maus/Touchpad: im Flug lenkt die Bewegung ohne gedrückte Taste; die Mitte liegt dort, wo die Maus beim Abheben stand
-    if (J.phase === "flight" && !drag && desk() && hoverPos && !J.noseDive) drag = { id: "hover", hover: true, x: hoverPos.x, y: hoverPos.y, y0: hoverPos.y, flight: false };
+    if (J.phase === "flight" && !drag && desk() && hoverPos && !J.noseDive && !(ctxMode === "drill" && drill.auto.fly)) drag = { id: "hover", hover: true, x: hoverPos.x, y: hoverPos.y, y0: hoverPos.y, flight: false };
     if (drag && drag.hover && J.phase !== "flight") drag = null;
     if (J.phase === "flight" && drag && !drag.flight) padAnchor(drag.x, drag.y);
     // Halt im Flug: weiter, sobald der Punkt gut eine halbe Sekunde im gelben Kreis liegt (Finger auf dem Schirm oder Pfeiltasten)
@@ -14128,6 +14506,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
         if (J.phase === "inrun" && J.tapTime == null) takeoffTap();
         else if (J.phase === "flight" && J.tap() === "takeoff") jc.timing = { pos: 1, zone: "late" };
       }
+      if (ctxMode === "drill") drillAuto();
       J.step(STEP); acc -= STEP; n++;
       if (J.events.length) handleEvents();
       if (J.t - jc.recT >= 1 / 60 && J.phase !== "gate") { jc.rec.push(snap(J)); jc.recT = J.t; }
@@ -14150,7 +14529,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     }
     // Ergebnis nicht erst nach dem ganzen Auslauf: der Springer bremst im Hintergrund weiter
     // nach einem großen Sprung etwas länger: der Jubel gehört dazu
-    const hold = H.era && jc.mood === "fall" ? 6.4 : jc.mood === "great" ? 4.2 : jc.mood === "good" ? 3.8 : 3.4;
+    const hold = ctxMode === "drill" ? 1.2 : H.era && jc.mood === "fall" ? 6.4 : jc.mood === "great" ? 4.2 : jc.mood === "good" ? 3.8 : 3.4;
     if ((J.phase === "outrun" || J.phase === "crash") && J.touchT != null && J.t - J.touchT > hold && !jc.finished) finishJump();
     // Ton folgt der Physik: Spur im Anlauf, Luft im Flug (Tempo, Haltung, Seitenlage), Schnee und Bremsen im Auslauf, Publikum nach Weite
     const fly = J.phase === "flight";
@@ -14457,6 +14836,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   function finishJump() {
     if (!J || !J.landing || (jc && jc.finished)) return;
     jc.finished = true;
+    if (ctxMode === "drill") { drillRecord(); return; }
     const sc = J.score(jc.seed);
     const mine = ctxMode !== "hot";
     let newBest = false;
@@ -14483,6 +14863,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       if (!pg.includes(key)) { pg.unshift(key); if (pg.length > 60) pg.length = 60; credit(50, chal.club && chal.club.leg > 1 ? `Gruppe: Runde ${chal.club.leg} gesprungen` : "Online-Gruppe: mitgesprungen", entry); }
     }
     if (ctxMode === "training" && !jc.practice) { try { entry.ana = analyseJump(entry); } catch (e) { entry.ana = null; } }
+    if (mine && !jc.practice && !jc.beginner && !H.era) bookAdd(sc);
     if (mine && !jc.practice && !jc.beginner) {
       const t = S.st || (S.st = {});
       if (sc.kind === "fall") t.falls = (t.falls || 0) + 1; if (sc.zone === "perfect") t.perfect = (t.perfect || 0) + 1; t.n = (t.n || 0) + 1; t.pts = (t.pts || 0) + sc.total;
@@ -18168,6 +18549,10 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   on("btnFnAgain", () => { if (ctxMode === "hot") { startHot(); } else startComp(); });
   on("btnRecords", () => { rcOpen = null; setOverlay("records"); });
   on("btnRcDone", () => setOverlay(null));
+  on("btnBook", () => openBook("find"));
+  on("btnBkDone", () => setOverlay(null));
+  seg("segBookTab", (v) => { bookTab = v; fillBook(); });
+  $("bkPane").addEventListener("click", (e) => { const b = e.target.closest("[data-drill]"); if (b) { Snd.ensure(); startDrill(b.dataset.drill); } });
   on("btnTutSkip", () => { S.tutorialDone = true; S.physicsNew = false; S.flightNew = false; save(); practiceLeft = 0; ctxMode = "training"; if (chalPending) startChal(); else newJump(); });
   on("btnTutGo", () => { practiceLeft = 3; ctxMode = "training"; newJump(); });
   on("btnSettings", () => openSettings("title"));
@@ -18396,7 +18781,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       return;
     }
     if (e.key === "Escape" || e.key === "p" || e.key === "P") {
-      if (overlay === "jcard") closeJcard(); else if (overlay === "add") { addCtx = null; setOverlay(null); } else if (overlay === "settings") closeSettings(); else if (overlay === "shop") closeShop(); else if (overlay === "jumper") closeJumper(); else if (overlay === "pause" || overlay === "records" || overlay === "hill") setOverlay(null); else if (overlay === "info") closeInfo(); else if (overlay === "pic") setOverlay(null); else if (overlay === "fb") { if (fb) fb.close(); else setOverlay(null); } else if (mode === "club") { clearTimeout(clubT); openMulti(); } else if (mode === "arcade" || mode === "chal" || mode === "multi") goTitle(); else pause();
+      if (overlay === "jcard") closeJcard(); else if (overlay === "add") { addCtx = null; setOverlay(null); } else if (overlay === "settings") closeSettings(); else if (overlay === "shop") closeShop(); else if (overlay === "jumper") closeJumper(); else if (overlay === "pause" || overlay === "records" || overlay === "hill" || overlay === "book") setOverlay(null); else if (overlay === "info") closeInfo(); else if (overlay === "pic") setOverlay(null); else if (overlay === "fb") { if (fb) fb.close(); else setOverlay(null); } else if (mode === "club") { clearTimeout(clubT); openMulti(); } else if (mode === "arcade" || mode === "chal" || mode === "multi") goTitle(); else pause();
       return;
     }
     if (overlay) return;
@@ -18775,6 +19160,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   on("btnReset", () => {
     const b = $("btnReset");
     if (Date.now() - resetArm > 4000) { resetArm = Date.now(); txt(b.querySelector("span"), "Nochmal tippen"); b.classList.add("warn"); setTimeout(() => { if (Date.now() - resetArm >= 3900) { txt(b.querySelector("span"), "Zurücksetzen"); b.classList.remove("warn"); } }, 4000); return; }
+    try { localStorage.removeItem(BOOK_KEY); } catch (e) { /* kein Speicher */ }
     resetSave(); location.reload();
   });
   if (!S.eco) {
@@ -18799,7 +19185,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   requestAnimationFrame((t) => { last = t; frame(t); });
 
   // für Tests
-  window.__tm = { get J() { return J; }, get mode() { return mode; }, get comp() { return comp; }, get hot() { return hot; }, get bd() { return bd; },
+  window.__tm = { get J() { return J; }, get book() { return book; }, get drill() { return drill; }, startDrill, bookSet(l) { book.j = Bk.clean(l); book.seen = 0; bookSave(); refreshTitle(); }, get mode() { return mode; }, get comp() { return comp; }, get hot() { return hot; }, get bd() { return bd; },
     onAction, newJump, get H() { return H; }, S, finishJump, setWx, wxFor, get wx() { return wxNow; }, get drag() { return drag; }, padScale: () => padK() * uiS, get chal() { return chal; }, get club() { return club; }, openClub, openGroup: openClub, get lastResult() { return lastResult; }, chalUrl, chalDecode, Hap, setHill, get online() { return { on: !!ON, oc: S.oc, osave: S.osave, clubs: S.clubs, cseen: S.cseen, opend: S.opend }; }, cloudNow, get cam() { return cam; }, get st() { return lastSt; }, get Q() { return Q; }, get jc() { return jc; }, renderer, Snd, startWatch, ghostPack2, ghostUnpack2, get rp() { return rp; }, talkPost, openFb, fbCheck: (n) => { fbRun = n; fbMaybe(); }, get overlay() { return overlay; }, INTRO, INTRO_T };
 })();
 
