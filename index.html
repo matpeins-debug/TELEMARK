@@ -131,6 +131,8 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .hud-tr { position: absolute; right: 24px; top: 18px; display: flex; align-items: flex-start; gap: 8px; }
 .wind-panel { display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; min-width: 128px; }
 .wind-flag { display: block; flex: none; width: 44px; height: 46px; }
+.wind-zones { display: block; flex: none; width: 60px; height: 46px; margin: 0 -6px 0 -2px; }
+.wind-zones[hidden] { display: none; }
 .wind-text { display: flex; flex-direction: column; }
 .wind-val { font-weight: 700; font-size: 20px; line-height: 22px; white-space: nowrap; }
 .wind-lbl { font-size: 12px; line-height: 16px; color: var(--ice); white-space: nowrap; }
@@ -1789,6 +1791,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     <div id="windPanel" class="panel wind-panel">
       <canvas id="windFlag" class="wind-flag" width="44" height="46" aria-hidden="true"></canvas>
       <div class="wind-text"><span id="windVal" class="num wind-val">0,0 m/s</span><span id="windLbl" class="wind-lbl">Windstill</span><span id="windSide" class="wind-side" hidden></span></div>
+      <canvas id="windZones" class="wind-zones" width="60" height="46" aria-hidden="true" hidden></canvas>
     </div>
     <button type="button" id="btnPause" class="icon-btn" aria-label="Pause"></button>
   </div>
@@ -2913,6 +2916,9 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     // Balance (Seitenlage r): Seitenwind und Böen, Abweichung kostet Auftrieb; zu schief -> Sturz
     rollL: 0.12, rollD: 0.2, gustTauR: 1.0, rollDanger: 0.8, rollCrash: 1.15, rollTele: 0.4, rollFallLand: 0.8,
     windEff: 0.75,
+    // Wind an der Schanze (seit 0.68): am Vorbau geschützt (wz0), zur Landezone hin stärker (wz1); je Schanze abgeglichen (zoneCal), damit gleichmäßiger
+    // Nennwind gleich weit trägt wie ohne Stufen und die Windpunkte weiter stimmen. Böen auf Haltung und Balance: am Vorbau schwächer (gz0), unten stärker (gz1).
+    wz0: 0.55, wz1: 1.25, gz0: 0.7, gz1: 1.3,
     windAng: 30,
     // Haltung
     bias: -0.45, startDist: -0.35, startDecay: 0.55, gustTau: 0.55,
@@ -2973,7 +2979,11 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     return { LA, DA };
   }
 
-  /* Wind: wind(x, t) liefert m/s (positiv = Aufwind). */
+  // Anteil des Nennwinds an der Stelle u (0 = Schanzentisch, 1 = K-Punkt)
+  const windZone = (u) => P.wz0 + (P.wz1 - P.wz0) * smooth((u - 0.1) / 0.8);
+  const gustZone = (u) => P.gz0 + (P.gz1 - P.gz0) * smooth(u);
+
+  /* Wind: wind(x, t) liefert den Nennwind in m/s (positiv = Aufwind); die Schanze formt ihn (Jump.windAt). */
   function makeWind(mode, seed) {
     const r = rng(seed * 7919 + 13);
     const rs = rng(seed * 104723 + 977);
@@ -2990,6 +3000,29 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     return { mode, mean, at, gust: strong ? 0.26 : 0.17, side, gustR: strong ? 0.22 : 0.15, display: (t) => mean + amp * 0.6 * Math.sin(t * 0.37 + ph1) };
   }
 
+  // Abgleich des Schanzenprofils je Schanze: idealer Sprung bei ±1 m/s gleichmäßigem Nennwind, einmal ohne und einmal mit Profil;
+  // der Faktor (Aufwind h, Rückenwind t) stellt die Weite ohne Profil wieder her. Einmal je Schanze, dann gemerkt.
+  function zoneCal(hill) {
+    if (hill._wz) return hill._wz;
+    const fly = (w, wz) => {
+      const j = new Jump(hill, { gate: hill.refGate, refGate: hill.refGate, seed: 5, wz, wind: { mode: "fixed", mean: w, at: () => w, gust: 0, side: 0, gustR: 0, display: () => w } });
+      j.start();
+      for (let i = 0; i < 120 * 40 && !j.landing; i++) {
+        if (j.phase === "inrun" && j.tapTime == null && j.s / Math.max(1, j.v) <= P.tauIdeal) j.tap();
+        if (j.phase === "flight") { j.ur = -(j.distR || 0); j.u = (j.pOpt || 0) - (j.dist != null ? j.dist : 0); if (j.prepTime == null && j.tau != null && j.tau <= P.teleBest) j.tap(); }
+        j.step(1 / 120);
+      }
+      return j.x;
+    };
+    const x0 = fly(0, null), k = { h: 1, t: 1 };
+    for (const [key, w] of [["h", 1], ["t", -1]]) {
+      const goal = fly(w, null) - x0;
+      for (let i = 0; i < 2; i++) { const got = fly(w, k) - x0; if (Math.abs(got) < 0.05) break; k[key] = Math.max(0.5, Math.min(1.5, k[key] * goal / got)); }
+    }
+    hill._wz = k;
+    return k;
+  }
+
   class Jump {
     constructor(hill, opts) {
       opts = opts || {};
@@ -2997,6 +3030,8 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       this.gate = opts.gate || 15;
       this.refGate = opts.refGate || this.gate;
       this.wind = opts.wind || makeWind("off", 1);
+      this.xK = Math.max(1, Hill.landAtD(hill, hill.K).x);
+      this.wz = opts.wz !== undefined ? opts.wz : zoneCal(hill);   /* null = ohne Schanzenprofil (nur für den Abgleich) */
       this.power = opts.power || 1;   // Absprungkraft (KI-Springer < 1)
       // Mitgehen: die Mitte des Daumenfelds ist in jedem Moment die beste Fluglage.
       // Ohne (follow: false) muss man die Rücklage nach dem Absprung selbst ausgleichen.
@@ -3067,11 +3102,14 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
 
     inLandingZone() { return this.phase === "flight" && this.prepTime == null && this.tau != null && this.tau <= P.tauZone; }
 
+    // Wind an der Stelle x: Nennwind mal Schanzenprofil
+    windAt(x) { const xx = Math.max(0, x), wn = this.wind.at(xx, this.t); return wn * this.zoneK(xx, wn); }
+    zoneK(x, wn) { return this.wz ? windZone(x / this.xK) * (wn >= 0 ? this.wz.h : this.wz.t) : 1; }
     windVec(x) {
-      const w = this.wind.at(x, this.t);
+      const wn = this.wind.at(x, this.t), w = wn * this.zoneK(Math.max(0, x), wn);
       // windKH/windKT: Wirkung je Schanze für Auf- und Rückenwind, so geeicht, dass die Windpunkte den Wind fair ausgleichen
       const a = P.windAng * DEG, e = P.windEff * (w >= 0 ? (this.hill.windKH || 1) : (this.hill.windKT || 1));
-      return { w, wx: -Math.cos(a) * w * e, wy: Math.sin(a) * w * e };
+      return { w, wn, wx: -Math.cos(a) * w * e, wy: Math.sin(a) * w * e };
     }
 
     accFlight(x, y, vx, vy, p, tf, prepF, crashF) {
@@ -3137,7 +3175,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       if (this.phase === "flight") {
         this.tf += dt;
         // Haltung = Eingabe + Störung
-        const gs = this.wind.gust * this.gustK.p;
+        const gz = gustZone(Math.max(0, this.x) / this.xK), gs = this.wind.gust * this.gustK.p * gz;
         this.gust += (-this.gust / P.gustTau) * dt + gs * Math.sqrt(2 * dt / P.gustTau) * this.rand.gauss();
         this.pOpt = P.optEarly * (1 - smooth(this.tf / P.optT));
         const startD = this.follow ? this.pOpt : P.startDist * Math.exp(-this.tf / P.startDecay);
@@ -3145,7 +3183,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
         if (this.kick) this.kick *= Math.exp(-dt / 0.35);
         this.p = clamp(this.u + this.dist, -1.6, 1.6);
         // Balance: Seitenwind (baut sich nach dem Absprung auf) + Böen; die Seitenlage ist rollstabil und kehrt langsam zur Mitte zurück
-        const gR = (this.wind.gustR != null ? this.wind.gustR : 0.1) * this.gustK.r * this.rollK;
+        const gR = (this.wind.gustR != null ? this.wind.gustR : 0.1) * this.gustK.r * this.rollK * gz;
         this.gustR += (-this.gustR / P.gustTauR) * dt + gR * Math.sqrt(2 * dt / P.gustTauR) * this.rand.gauss();
         this.distR = (this.wind.side || 0) * smooth(this.tf / 0.8) + this.gustR + (this.kickR || 0);
         if (this.kickR) this.kickR *= Math.exp(-dt / 0.5);
@@ -3187,7 +3225,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
         }
         if (this.p > 0.6) this.stats.dangerT += dt;
         const W = this.windVec(this.x);
-        this.stats.windSum += W.w * dt; this.stats.windN += dt;
+        this.stats.windSum += W.wn * dt; this.stats.windN += dt;   /* Windpunkte rechnen mit dem Nennwind */
         if ((this._predN = (this._predN || 0) + 1) % 4 === 0 || this.tau == null) this.tau = this.predictTau();
         else this.tau = Math.max(0, this.tau - dt);
         if (hAbove <= 0) this.touchdown(gr);
@@ -11202,10 +11240,10 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     windFlags(Hh, S, cam, k, v) {
       const ctx = this.ctx;
       if (cam.ppm < 5) return;
-      const w = v.windNow || 0;
       for (const f of [0.29, 0.62, 0.93, 1.2]) {
         const d = Math.round(f * Hh.K);
         const p = Hill.landAtD(Hh, d);
+        const w = v.windAt ? v.windAt(p.x) : v.windNow || 0;   /* seit 0.68: jede Fahne zeigt den Wind an ihrer Stelle */
         // Windfahne am Rand des Hangs, rund 2,3 m hoch: der Springer fliegt sichtbar darüber hinweg
         const base = S(p.x - 1.2, p.y + 0.2);
         const hgt = Math.max(18 * k, 2.3 * cam.ppm);
@@ -12919,7 +12957,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
 (function () {
   "use strict";
   const Hill = window.TMHill, Ph = window.TMPhys, RM = window.TMRender, CP = window.TMComp, FIG = window.CMFigur, PASS = window.CMPass, Bk = window.TMBook;
-  const VERSION = "0.67";
+  const VERSION = "0.68";
   // Seiten-Einstellungen aus dem Build (eigenes Hosting: Adresse, Impressum); im claude.ai-Artefakt leer
   const SITE = Object.assign({ web: false, url: "", impressum: null }, {"web": true, "url": "https://matpeins-debug.github.io/TELEMARK/", "hoster": "GitHub Pages (GitHub Inc., USA)", "drittland": "GitHub ist nach dem EU-US Data Privacy Framework zertifiziert; die Übermittlung in die USA stützt sich auf den Angemessenheitsbeschluss der EU-Kommission dazu.", "impressum": {"name": "", "adresse": "", "mail": ""}, "sb": {"url": "https://pqpvgkslozsekjywpdrf.supabase.co", "key": "sb_publishable_KkKe9jchmXYp_-OEmB8WLQ_gZLXrRhF"}} || {});
   // Online (Supabase): Gruppen mit Live-Rangliste und Spielstand per Code. Nur auf der eigenen Seite eingerichtet, im Artefakt aus.
@@ -13381,7 +13419,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   $("btnPause").innerHTML = icon("pause");
   const hud = $("hud");
   const el = {};
-  ["playerPanel", "ppFlag", "ppName", "ppNation", "ppSub", "windPanel", "windSide", "windVal", "windLbl", "windFlag", "distBox", "distVal", "distChip",
+  ["playerPanel", "ppFlag", "ppName", "ppNation", "ppSub", "windPanel", "windSide", "windVal", "windLbl", "windFlag", "windZones", "distBox", "distVal", "distChip",
     "startBox", "goalBox", "goalKicker", "goalTitle", "goalText", "goalStars", "lightR", "lightG", "startTitle", "startSub", "gateBox", "gateVal", "gateMinus", "gatePlus", "speedBox", "speedVal", "speedLbl", "tachoFill",
     "timingBox", "timingLbl", "timingMark", "landBox", "landMark", "gauge", "flTop", "flL", "flR", "flTarget", "flTrail", "flDot", "pad", "padDot", "padGoal", "tapPill", "tapPillText", "hint", "hintIcon", "hintText",
     "hintSub", "toast", "toastTitle", "toastSub", "replayBadge", "replayHint", "btnPause", "hillStats", "tjFlag", "tjName"].forEach((id) => { el[id] = $(id); });
@@ -14575,6 +14613,29 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     c.fillStyle = "#E3AE45"; c.beginPath(); c.arc(px, top - 4, 2.3, 0, 6.283); c.fill();
     const col = a < 0.05 ? [185, 174, 150] : w > 0 ? [112, 200, 140] : [236, 122, 62];
     RM.flagCloth(c, px + dir, top, 20, 13, dir, Math.min(1, Math.sqrt(a / 2.2)), t, col, 0);
+    drawWindZones(t);
+  }
+  // Drei kleine Fahnen daneben (seit 0.68): Wind am Vorbau, in der Flugmitte und in der Landezone, von links nach rechts wie der Flug.
+  // Im Flug markiert ein Punkt die Zone, in der der Springer gerade ist.
+  const WZ_U = [0.2, 0.6, 1.0];
+  let hudZones = null, hudZoneNow = -1;
+  function drawWindZones(t) {
+    const cv = el.windZones;
+    if (!cv || !hudZones) return;
+    const dpr = Math.min(3, window.devicePixelRatio || 1), Wc = 60, Hc = 46;
+    if (cv.width !== Math.round(Wc * dpr)) { cv.width = Math.round(Wc * dpr); cv.height = Math.round(Hc * dpr); }
+    const c = cv.getContext("2d");
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, Wc, Hc);
+    c.lineCap = "round";
+    hudZones.forEach((w, i) => {
+      const a = Math.abs(w), dir = w > 0 ? -1 : 1, px = 10 + i * 20, top = 12 + i * 5, bot = top + 19;   /* Stufen wie der Hang: links oben, rechts unten */
+      c.strokeStyle = "#CFC5AC"; c.lineWidth = 1.5;
+      c.beginPath(); c.moveTo(px, top - 2); c.lineTo(px, bot); c.stroke();
+      const col = a < 0.05 ? [185, 174, 150] : w > 0 ? [112, 200, 140] : [236, 122, 62];
+      RM.flagCloth(c, px + dir * 0.5, top, 11, 8, dir, Math.min(1, Math.sqrt(a / 2.2)), t, col, i * 1.7);
+      c.fillStyle = i === hudZoneNow ? "#E3AE45" : "rgba(207,197,172,0.45)";
+      c.beginPath(); c.arc(px, bot + 4, i === hudZoneNow ? 2.6 : 1.5, 0, 6.283); c.fill();
+    });
   }
   function windInfo(w) {
     const a = Math.abs(w);
@@ -14617,7 +14678,12 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     const assist = (S.assist || (jc && (jc.practice || jc.beginner))) && !(jc && jc.noAssist);   // noAssist: Mission ohne Hilfen oder Expertenmodus
     const ph = st.phase;
     txt(el.ppSub, subLine(st));
-    const w = J.wind.mode === "off" ? 0 : (ph === "flight" ? J.windVec(Math.max(0, J.x)).w : J.wind.display(J.t));
+    // vor dem Absprung gilt der Wind am Vorbau (dort kommt der Springer zuerst an), im Flug der an seiner Stelle
+    const w = J.wind.mode === "off" ? 0 : J.windAt(ph === "flight" ? J.x : WZ_U[0] * J.xK);
+    const zonesOn = J.wind.mode !== "off" && !H.era;
+    vis(el.windZones, zonesOn);
+    hudZones = zonesOn ? WZ_U.map((u) => J.windAt(u * J.xK)) : null;
+    hudZoneNow = ph === "flight" ? (J.x < 0.4 * J.xK ? 0 : J.x < 0.8 * J.xK ? 1 : 2) : -1;
     const wi = windInfo(w);
     // 1928: kein Messgerät, nur das Gefühl für den Wind
     if (H.era) { const a = Math.abs(w), dir = w > 0 ? "Aufwind" : "Rückenwind"; wi.lbl = a < 0.3 ? "fast windstill" : a < 1 ? `leichter ${dir}` : a < 2 ? dir : `kräftiger ${dir}`; }
@@ -18935,7 +19001,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     if (mode === "final" || mode === "champ") drawPodium(tAnim);
     renderer.draw({ hill: H, cam, t: tAnim, jumper: jv, ghost, ghosts, gate: J && J.phase === "gate" ? J.gate : null, best,
       ideal: mode === "jump" && jc && jc.ideal && J && J.phase !== "gate" ? jc.ideal : null,
-      particles, flags: true, windNow: wNow, snow, focus, screen: screenText(st), fore: mode === "jump" ? introFore() : null,
+      particles, flags: true, windNow: wNow, windAt: mode === "jump" && J && J.wind.mode !== "off" ? (x) => J.windAt(x) : null, snow, focus, screen: screenText(st), fore: mode === "jump" ? introFore() : null,
       speedLines: st && st.phase === "inrun" ? { a: clamp((st.v - 3) / 20, 0, 1) * 0.85, ang: st.ang } : null,
       cap: (mode === "jump" || mode === "result") && jc && jc.cap28 ? jc.cap28 : null, dim });
   }
