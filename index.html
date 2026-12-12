@@ -3013,6 +3013,9 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     muSnow: 0.045, cdaStand: 0.45, brake: 3.4,
     // 1928: aufrecht angefahren (Luftwiderstand im Anlauf), Abzug ohne Telemark, Weitennote je Meter unter K, Sturz kürzt die Weitennote
     cdaUpright: 0.36, twoFoot28: 3.6, mark28: 0.42, fall28: 0.4,
+    // Gleitflug (Offene Klasse, seit 0.73): die Haltung ist der Anstellwinkel. glTheta0 − glTheta·p = Körperwinkel in Grad (p > 0: Nase runter).
+    // Kein Haltungsabzug mehr; dafür reißt über glStall die Strömung ab (Auftrieb fällt über glStallW Grad auf glStallL). glBest = Anstellwinkel des besten Gleitens.
+    glTheta0: -8, glTheta: 14, glBest: 27, glStall: 38, glStallW: 6, glStallL: 0.45, glStallD: 1.5, glWind: 1.0,
   };
 
   function smooth(t) { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); }
@@ -3041,14 +3044,24 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     return { q, e, zone };
   }
 
-  function aero(p, gam, tf, prepF, crashF, q, pOpt, r) {
+  function aero(p, gam, tf, prepF, crashF, q, pOpt, r, glide) {
     const tq = q == null ? 1 : q;
     const phi = smooth(tf / (P.transT + P.takeSlow * (1 - tq)));
-    const theta = P.thetaTake + (P.theta0 - P.thetaTake) * phi - P.thetaPerP * p;
+    const theta = glide ? P.thetaTake + (P.glTheta0 - P.thetaTake) * phi - P.glTheta * p * phi : P.thetaTake + (P.theta0 - P.thetaTake) * phi - P.thetaPerP * p;
     const alpha = clamp(theta + gam, -5, 75) * DEG;
     const aRel = clamp(alpha / (P.aPk * DEG), 0, 2);
     let LA = P.Lmax * Math.sin(aRel * Math.PI / 2) * (0.72 + 0.28 * phi);
     let DA = (P.D0 + P.D1 * Math.sin(alpha) * Math.sin(alpha)) * (1.1 - 0.1 * phi);
+    if (glide) {
+      // Gleitflug: Strömungsabriss statt Haltungsabzug
+      const st = smooth((alpha / DEG - P.glStall) / P.glStallW);
+      if (st > 0) { LA *= 1 - (1 - P.glStallL) * st; DA *= 1 + (P.glStallD - 1) * st; }
+      if (r) { const r2 = r * r * phi; LA *= Math.max(0.3, 1 - P.rollL * r2); DA *= 1 + P.rollD * r2; }
+      if (tq < 1) LA *= 1 - P.takeLift * (1 - tq) * Math.exp(-tf / P.takeDecay);
+      if (prepF > 0) { LA *= 1 - 0.25 * prepF; DA *= 1 + 0.2 * prepF; }
+      if (crashF > 0) { LA *= 1 - 0.7 * crashF; DA *= 1 + 0.2 * crashF; }
+      return { LA, DA, alpha: alpha / DEG, stall: st };
+    }
     // Haltungsfehler gegenüber der Zielhaltung (wirkt, sobald die Flugposition eingenommen ist)
     const e = p - (pOpt || 0), e2 = e * e * phi;
     if (e < 0) { LA *= Math.max(0.25, 1 - P.postL * e2); DA *= 1 + P.postD * e2; }
@@ -3066,9 +3079,16 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   const gustZone = (u) => P.gz0 + (P.gz1 - P.gz0) * smooth(u);
 
   /* Wind: wind(x, t) liefert den Nennwind in m/s (positiv = Aufwind); die Schanze formt ihn (Jump.windAt). */
-  function makeWind(mode, seed) {
+  function makeWind(mode, seed, len) {
     const r = rng(seed * 7919 + 13);
     const rs = rng(seed * 104723 + 977);
+    if (mode === "open") {
+      // Offene Klasse: Luft mit Zonen. Auf- und Abwindfelder liegen fest über dem Hang (für alle mit demselben Wert gleich), dazu wenig Zeitdrift.
+      const L = Math.max(150, (len || 300) * 0.42), mean = -0.2 + r() * 1.0, a1 = 1.5 + r() * 0.9, a2 = 0.6 + r() * 0.5, ph1 = r() * 6.28, ph2 = r() * 6.28, ph3 = r() * 6.28;
+      const side = (rs() - 0.5) * 0.9;
+      const at = (x, t) => mean + a1 * Math.sin(x * 6.283 / L + ph1) + a2 * Math.sin(x * 6.283 / (L * 0.37) + ph2) + 0.25 * Math.sin(t * 0.5 + ph3);
+      return { mode, mean, at, gust: 0.2, side, gustR: 0.17, display: (t) => at(0, t) };
+    }
     if (mode === "off") {
       return { mode, mean: 0, at: () => 0, gust: 0.07, side: 0, gustR: 0.04, display: () => 0 };
     }
@@ -3131,6 +3151,8 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       // Antrieb: push schiebt in der Anfahrt (m/s²), jet = { a, t } schiebt die ersten t Sekunden im Flug in Flugrichtung
       this.push = opts.push || 0;
       this.jet = opts.jet || null;
+      // Gleitflug (Offene Klasse): die Haltung ist der Anstellwinkel, der Wind wirkt voll, zu viel Vorlage ist kein Sturz mehr
+      this.glide = !!opts.glide; this.stall = 0; this.alpha = 0;
       // stärkere Böen auf alten Schanzen (Haltung p, Seitenlage r)
       this.gustK = hill.gustK || { p: 1, r: 1 };
       // Luftdichte am Schanzenort (Höhenlage, etwa −3 °C): dünnere Luft trägt weniger
@@ -3196,7 +3218,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     windVec(x) {
       const wn = this.wind.at(x, this.t), w = wn * this.zoneK(Math.max(0, x), wn);
       // windKH/windKT: Wirkung je Schanze für Auf- und Rückenwind, so geeicht, dass die Windpunkte den Wind fair ausgleichen
-      const a = P.windAng * DEG, e = P.windEff * (w >= 0 ? (this.hill.windKH || 1) : (this.hill.windKT || 1));
+      const a = P.windAng * DEG, e = this.glide ? P.glWind : P.windEff * (w >= 0 ? (this.hill.windKH || 1) : (this.hill.windKT || 1));
       return { w, wn, wx: -Math.cos(a) * w * e, wy: Math.sin(a) * w * e };
     }
 
@@ -3206,11 +3228,12 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       const V = Math.hypot(rx, ry) || 1e-6;
       const q = 0.5 * this.rho * V * V;
       const gam = -Math.atan2(ry, rx) / DEG;
-      const A = aero(p, gam, tf, prepF, crashF, this.takeoffQ ? this.takeoffQ.q : 1, this.pOpt, this.r);
+      const A = aero(p, gam, tf, prepF, crashF, this.takeoffQ ? this.takeoffQ.q : 1, this.pOpt, this.r, this.glide);
+      this._A = A; this._gam = gam;
       const L = q * A.LA * this.aeroK / P.m, D = q * A.DA / P.m;
       const ux = rx / V, uy = ry / V;
       const jk = this.jet && tf < this.jet.t ? this.jet.a * Math.min(1, (this.jet.t - tf) / 0.6) / (Math.hypot(vx, vy) || 1) : 0;
-      return { ax: -D * ux + L * -uy + jk * vx, ay: -D * uy + L * ux - P.g + jk * vy };
+      return { ax: -D * ux + L * -uy + jk * vx, ay: -D * uy + L * ux - P.g + jk * vy, stall: A.stall, alpha: A.alpha };
     }
 
     // Vorhersage der Zeit bis zum Aufsetzen bei unveränderter Haltung
@@ -3266,7 +3289,8 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
         // Haltung = Eingabe + Störung
         const gz = gustZone(Math.max(0, this.x) / this.xK), gs = this.wind.gust * this.gustK.p * gz * this.gustP;
         this.gust += (-this.gust / P.gustTau) * dt + gs * Math.sqrt(2 * dt / P.gustTau) * this.rand.gauss();
-        this.pOpt = P.optEarly * (1 - smooth(this.tf / P.optT));
+        // Gleitflug: die Feldmitte zeigt die Lage des besten Gleitens bei der jetzigen Bahn (Richtwert, kein Muss)
+        this.pOpt = this.glide ? clamp((P.glTheta0 + (this._gam != null ? this._gam : 30) - P.glBest) / P.glTheta, -1.2, 1.2) * smooth(this.tf / 0.9) : P.optEarly * (1 - smooth(this.tf / P.optT));
         const startD = this.follow ? this.pOpt : P.startDist * Math.exp(-this.tf / P.startDecay);
         this.dist = P.bias + startD + this.gust + (this.kick || 0);
         if (this.kick) this.kick *= Math.exp(-dt / 0.35);
@@ -3281,9 +3305,9 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
 
         // Gefahr bei zu viel Vorlage oder zu viel Seitenlage
         if (!this.noseDive) {
-          if (this.p > P.dangerP && this.prepTime == null) this.danger += dt; else this.danger = Math.max(0, this.danger - dt * 2);
+          if (this.p > P.dangerP && this.prepTime == null && !this.glide) this.danger += dt; else this.danger = Math.max(0, this.danger - dt * 2);
           if (Math.abs(this.r) > P.rollDanger && this.prepTime == null) this.dangerR += dt; else this.dangerR = Math.max(0, this.dangerR - dt * 2);
-          if (this.p > P.crashP || this.danger > P.dangerTime) { this.noseDive = true; this.crashWhy = "lean"; this.emit("nosedive"); }
+          if (!this.glide && (this.p > P.crashP || this.danger > P.dangerTime)) { this.noseDive = true; this.crashWhy = "lean"; this.emit("nosedive"); }
           else if (Math.abs(this.r) > P.rollCrash || this.dangerR > P.dangerTime) { this.noseDive = true; this.crashWhy = "roll"; this.emit("nosedive"); }
         } else this.crashF = Math.min(1, this.crashF + dt * 2.5);
 
@@ -3296,6 +3320,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
         this.vx += a2.ax * dt; this.vy += a2.ay * dt;
         this.x = nx; this.y = ny;
 
+        if (this.glide) { const st0 = this.stall; this.stall = a2.stall || 0; this.alpha = a2.alpha || 0; if (this.stall > 0.5 && st0 <= 0.5) this.emit("stall"); }
         const gr = Hill.groundAt(H, this.x);
         const hAbove = this.y - gr.y;
         this.hAbove = hAbove;
@@ -13261,7 +13286,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
 (function () {
   "use strict";
   const Hill = window.TMHill, Ph = window.TMPhys, RM = window.TMRender, CP = window.TMComp, FIG = window.CMFigur, PASS = window.CMPass, Bk = window.TMBook;
-  const VERSION = "0.72";
+  const VERSION = "0.73";
   // Seiten-Einstellungen aus dem Build (eigenes Hosting: Adresse, Impressum); im claude.ai-Artefakt leer
   const SITE = Object.assign({ web: false, url: "", impressum: null }, {"web": true, "url": "https://matpeins-debug.github.io/TELEMARK/", "hoster": "GitHub Pages (GitHub Inc., USA)", "drittland": "GitHub ist nach dem EU-US Data Privacy Framework zertifiziert; die Übermittlung in die USA stützt sich auf den Angemessenheitsbeschluss der EU-Kommission dazu.", "impressum": {"name": "", "adresse": "", "mail": ""}, "sb": {"url": "https://pqpvgkslozsekjywpdrf.supabase.co", "key": "sb_publishable_KkKe9jchmXYp_-OEmB8WLQ_gZLXrRhF"}} || {});
   // Online (Supabase): Gruppen mit Live-Rangliste und Spielstand per Code. Nur auf der eigenen Seite eingerichtet, im Artefakt aus.
@@ -14302,9 +14327,9 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       gate = dc.gate; refGate = H.refGate; wind = arcadeWind(dc.wind, dc.seed); jseed = dc.seed * 7 + dc.tries.length + 1;
     } else if (ctxMode === "chal") {
       // gleiche Bedingungen wie beim Gegner: Luke, Windfolge und Zufallswert aus dem Link
-      gate = chal.g; refGate = H.refGate; wind = Ph.makeWind(H.open ? "off" : chal.w, chal.s); jseed = chal.s;   /* Gigant: Offene Klasse, Wind aus */
+      gate = chal.g; refGate = H.refGate; wind = H.open ? Ph.makeWind("open", chal.s, Hill.landAtD(H, H.K).x) : Ph.makeWind(chal.w, chal.s); jseed = chal.s;   /* Offene Klasse: Luft mit Zonen, für alle gleich */
     } else {
-      gate = ctxMode === "open" ? H.refGate : gateFor(H); refGate = H.refGate; wind = Ph.makeWind(ctxMode === "drill" ? drill.wind : ctxMode === "open" ? "off" : practice ? "off" : grpNew ? "var" : S.wind, seed);
+      gate = ctxMode === "open" ? H.refGate : gateFor(H); refGate = H.refGate; wind = ctxMode === "open" ? Ph.makeWind("open", seed, Hill.landAtD(H, H.K).x) : Ph.makeWind(ctxMode === "drill" ? drill.wind : practice ? "off" : grpNew ? "var" : S.wind, seed);
       // dritter Übungssprung: nur Seitenwind, damit die Balance einmal geübt ist
       if (practice && practiceLeft === 1) wind = Object.assign(wind, { mode: "side", side: (seed & 1 ? 1 : -1) * 0.42, gustR: 0.06 });
     }
@@ -14320,7 +14345,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     const wx = ctxMode === "chal" ? chal.x || wxFor(H, wm, "c" + chal.s) : wxFor(H, wm, ctxMode === "daily" ? "d" + dc.seed : grpNew ? "c" + seed : todayStr());
     const gear = gearFor(fair || ctxMode === "hot" || !!H.era || practice, snowCond(H, tod, todayStr(), wx));
     J = new Ph.Jump(H, Object.assign({ gate, refGate, wind, seed: jseed, inrunCtl: expert, upright: ctxMode === "mission" && !!ms.m.n28 && ms.res.length === 1 && !!ms.upright,
-      muK: gear.muK, aero: gear.aero, rollK: gear.rollK }, ctxMode === "open" || H.open ? wsFx() : null));
+      muK: gear.muK, aero: gear.aero, rollK: gear.rollK }, ctxMode === "open" || H.open ? Object.assign({ glide: true }, wsFx()) : null));
     jc = { seed: jseed, practice, light: "red", tLight: 0.9 + Math.random() * 1.2, rec: [], recT: -1, slow: practice ? [0.5, 0.7, 1][clamp(3 - practiceLeft, 0, 2)] : (ctxMode === "training" ? trainSpeed() : 1),
       drag: null, timing: null, toastT: 0, doneT: 0, dragged: false, finished: false, who, colors,
       countdown: ctxMode === "comp" || ctxMode === "hot" ? 10 : null, ghostRec: [], ghostT: -1, toLead: null, speedT: 0,
@@ -14367,7 +14392,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     if (!J || J.phase !== "gate" || jc.light !== "green") return;
     J.start(); vib(15);
     jc.simBase = { wind: CP.shiftWind(J.wind, J.t), gate: J.gate, refGate: J.refGate, seed: jc.seed, gear: jc.gear };
-    if (jc.beginner) jc.ideal = idealFlight();
+    if (jc.beginner && !J.glide) jc.ideal = idealFlight();
   }
   // Ideale Flugkurve für Anfänger: derselbe Sprung, aber perfekt gesprungen (wie die KI-Spitze ohne Fehler)
   function idealFlight() {
@@ -14858,6 +14883,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     for (const ev of J.events) {
       if (ev.type === "start") { Snd.barRelease(); }
       if (ev.type === "takeoff") {
+        if (J.glide && (S.glideSeen || 0) < 3) { S.glideSeen = (S.glideSeen || 0) + 1; saveLocal(); setTimeout(() => { if (J && J.phase === "flight") showToast("GLEITFLUG", "Finger hoch: Nase runter, schneller · Finger runter: tragen", "cyan", 3.2, false); }, 900); }
         const z = J.takeoffQ.zone;
         const lbl = { perfect: "PERFEKT", good: "GUT", early: "ZU FRÜH", late: "ZU SPÄT", none: "KEIN ABSPRUNG" }[z];
         jc.timing = jc.timing || { pos: 1, zone: z };
@@ -14871,6 +14897,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
         spray(0.1, 0.05, 10 + Math.round(12 * J.takeoffQ.q), 2.2 + 2.6 * J.takeoffQ.q, -H.alpha);
       }
       if (ev.type === "nosedive") { vib([40, 30, 40]); }
+      if (ev.type === "stall" && tAnim - (jc.stallT || -9) > 4) { jc.stallT = tAnim; vib(30); showToast("STRÖMUNGSABRISS", "Nase runter: Finger nach oben", "warn", 1.6, false); }
       if (ev.type === "touchdown") {
         const L = J.landing;
         jc.mood = jumpMood(L);
@@ -15184,7 +15211,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       el.flDot.setAttribute("cx", x.toFixed(1)); el.flDot.setAttribute("cy", y.toFixed(1));
       el.flTarget.setAttribute("y", flY(st.pOpt + 0.16).toFixed(1));
       el.flTarget.classList.toggle("in", Math.abs(st.p - st.pOpt) <= 0.16 && Math.abs(st.r) <= 0.2);
-      const dP = st.p > Ph.P.dangerP, dL = st.r < -Ph.P.rollDanger, dR = st.r > Ph.P.rollDanger;
+      const dP = J.glide ? J.stall > 0.5 : st.p > Ph.P.dangerP, dL = st.r < -Ph.P.rollDanger, dR = st.r > Ph.P.rollDanger;
       el.flTop.classList.toggle("hot", dP); el.flL.classList.toggle("hot", dL); el.flR.classList.toggle("hot", dR);
       el.flDot.classList.toggle("danger", dP || dL || dR);
       const tr = jc.flTrail || (jc.flTrail = []);
@@ -16764,7 +16791,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     txt($("clRoundN"), `Runde ${k.sel + 1} von ${n}`);
     $("clPrev").disabled = k.sel <= 0; $("clNext").disabled = k.sel >= n - 1;
     txt($("clSub"), view === "stat" ? statSub(k) : tot ? `${n} Runden · es zählt je Runde dein bester Sprung`
-      : `${Hh.short || Hh.name} HS${Hh.HS} · Luke ${c.g} · ${Hh.open ? "Offene Klasse, Wind aus" : `Wind ${WIND_NAME[c.w]}`} · ${TOD_NAME[c.t]}${c.nx > 1 ? ` · ${c.nx} Sprünge` : ""}${S.tutorialDone ? "" : " · zuerst drei kurze Übungssprünge"}`);
+      : `${Hh.short || Hh.name} HS${Hh.HS} · Luke ${c.g} · ${Hh.open ? "Offene Klasse" : `Wind ${WIND_NAME[c.w]}`} · ${TOD_NAME[c.t]}${c.nx > 1 ? ` · ${c.nx} Sprünge` : ""}${S.tutorialDone ? "" : " · zuerst drei kurze Übungssprünge"}`);
     clubLists();
     vis($("btnClRound"), onlineReady() && n < 24);
     const go = `Springen: ${hillShort(k.legs[tot ? n - 1 : k.sel].h)}`;
@@ -17014,7 +17041,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     if (Hh) txt($("adHill"), Hh.open ? "Gigant" : `${Hh.short || Hh.name} · HS${Hh.HS}`);
     vis($("adOpen"), k !== "name"); $("adOpen").classList.toggle("on", op); $("adOpen").setAttribute("aria-pressed", op ? "true" : "false"); $("adOpen").disabled = !!(Hh && Hh.open);
     txt($("adOpenTxt"), op ? "Offene Klasse: an" : "Offene Klasse: aus");
-    txt($("adTxt"), op ? "Offene Klasse: Jeder springt mit seinem Setup aus der Werkstatt, so weit es geht. Nur die Weite zählt (ein Punkt je 4 m), ein Sturz zählt nicht, der Wind ist aus."
+    txt($("adTxt"), op ? "Offene Klasse: Jeder springt mit seinem Setup aus der Werkstatt, so weit es geht. Nur die Weite zählt (ein Punkt je 4 m), ein Sturz zählt nicht. Die Luft ist für alle gleich."
       : k === "new" ? "Danach schickst du den Link, zum Beispiel in eure WhatsApp-Gruppe. Wer ihn antippt, ist dabei. Alle springen mit demselben Wind, später kann jeder eine neue Runde auf einer anderen Schanze starten."
       : k === "round" ? "Alle in der Gruppe sehen die neue Runde sofort. Frühere Runden bleiben mit ihrer Rangliste, die Gesamtwertung zählt alle Runden."
         : "Den Namen sehen alle in der Gruppe. Ohne Namen heißt sie nach ihrer ersten Schanze.");
@@ -17636,7 +17663,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     $("chFlag").innerHTML = chal.c ? flag(chal.c) : ""; vis($("chFlag"), !!chal.c);
     txt($("chName"), chal.n);
     txt($("chHill"), `fordert dich heraus: ${Hh.name} · ${hillSub(Hh)}`);
-    txt($("chCond"), `Luke ${chal.g} · ${H.open ? "Offene Klasse, Wind aus" : `Wind ${WIND_NAME[chal.w]}`} · ${TOD_NAME[chal.t]}`);
+    txt($("chCond"), `Luke ${chal.g} · ${H.open ? "Offene Klasse" : `Wind ${WIND_NAME[chal.w]}`} · ${TOD_NAME[chal.t]}`);
     txt($("chDist"), fmt1(chal.d) + " m");
     txt($("chPts"), `${fmt1(chal.p)} Punkte · ${KIND_SHORT[chal.k]}`);
     // Gruppenwertung aus dem Link (wenn schon mehrere gesprungen sind)
