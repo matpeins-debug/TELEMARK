@@ -1264,6 +1264,11 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
 
 .ad-hill { margin: 2px 0; }
 .ad-hill .mu-hill-n { font-size: 17px; }
+.ad-open { display: flex; align-items: center; gap: 8px; align-self: center; min-height: 32px; padding: 4px 14px; border: 1.5px solid rgba(30, 39, 52, 0.35); border-radius: 16px; background: rgba(255, 255, 255, 0.35); color: inherit; font: inherit; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; cursor: pointer; white-space: nowrap; }
+.ad-open-dot { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid currentColor; }
+.ad-open.on { background: #E0692B; border-color: #E0692B; color: #fff; }
+.ad-open.on .ad-open-dot { background: #fff; border-color: #fff; }
+.ad-open:disabled { opacity: 0.75; cursor: default; }
 .ad-name { height: 44px; font-size: 17px; }
 .addlg { width: 500px; }
 .addlg .hd-btns .btn { height: 44px; font-size: 19px; gap: 8px; padding: 0 16px; }
@@ -2509,6 +2514,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     <h2 id="adTitle" class="h1">Neue Gruppe</h2>
     <input id="adName" class="ch-in ad-name" type="text" maxlength="24" autocomplete="off" enterkeyhint="done" placeholder="Name, z. B. Stammtisch" aria-label="Name der Gruppe">
     <div id="adHillRow" class="mu-hill ad-hill"><button type="button" id="adPrev" class="ghost-btn" aria-label="Vorherige Schanze"><span class="ico" data-icon="chev-left" data-size="18"></span></button><span id="adHill" class="mu-hill-n"></span><button type="button" id="adNext" class="ghost-btn" aria-label="Nächste Schanze"><span class="ico" data-icon="chev-right" data-size="18"></span></button></div>
+    <button type="button" id="adOpen" class="ad-open" aria-pressed="false"><span class="ad-open-dot"></span><span id="adOpenTxt">Offene Klasse: aus</span></button>
     <p id="adTxt" class="hd-text"></p>
     <div class="hd-btns"><button type="button" id="btnAdNo" class="btn btn-secondary btn-s"><span>Abbrechen</span></button><button type="button" id="btnAdYes" class="btn btn-primary btn-wide"><span id="adGoTxt">Anlegen und teilen</span><span class="ico" data-icon="arrow-right"></span></button></div>
   </div>
@@ -2787,9 +2793,15 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     return x;
   }
 
+  // Offene Klasse auf jeder Schanze (seit 0.72): Online-Runden tragen den Schlüssel „<schanze>-frei“. Gebaut wird dieselbe Schanze
+  // (key bleibt der der Schanze, damit Kulisse, Luken und Namen stimmen), nur mit open: true; round ist der Schlüssel der Runde.
+  HILLS.filter((h) => !h.open).forEach((h) => HILLS.push(Object.assign({}, h, { key: h.key + "-frei", base: h.key, open: true, short: (h.short || h.name) + " offen" })));
   const cache = {};
   function getHill(key) {
-    if (!cache[key]) cache[key] = buildHill(HILLS.find((h) => h.key === key) || HILLS[0]);
+    if (!cache[key]) {
+      const d = HILLS.find((h) => h.key === key) || HILLS[0];
+      cache[key] = d.base ? Object.assign({}, getHill(d.base), { open: true, round: d.key }) : buildHill(d);
+    }
     return cache[key];
   }
 
@@ -13249,7 +13261,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
 (function () {
   "use strict";
   const Hill = window.TMHill, Ph = window.TMPhys, RM = window.TMRender, CP = window.TMComp, FIG = window.CMFigur, PASS = window.CMPass, Bk = window.TMBook;
-  const VERSION = "0.71";
+  const VERSION = "0.72";
   // Seiten-Einstellungen aus dem Build (eigenes Hosting: Adresse, Impressum); im claude.ai-Artefakt leer
   const SITE = Object.assign({ web: false, url: "", impressum: null }, {"web": true, "url": "https://matpeins-debug.github.io/TELEMARK/", "hoster": "GitHub Pages (GitHub Inc., USA)", "drittland": "GitHub ist nach dem EU-US Data Privacy Framework zertifiziert; die Übermittlung in die USA stützt sich auf den Angemessenheitsbeschluss der EU-Kommission dazu.", "impressum": {"name": "", "adresse": "", "mail": ""}, "sb": {"url": "https://pqpvgkslozsekjywpdrf.supabase.co", "key": "sb_publishable_KkKe9jchmXYp_-OEmB8WLQ_gZLXrRhF"}} || {});
   // Online (Supabase): Gruppen mit Live-Rangliste und Spielstand per Code. Nur auf der eigenen Seite eingerichtet, im Artefakt aus.
@@ -14316,7 +14328,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       prevBest: ctxMode === "open" ? (S.openB[H.key] ? S.openB[H.key].d : null) : S.bests[H.key] ? S.bests[H.key].d : null, gear, tod, wx };
     vis($("ppMode"), expert || beginner); txt($("ppMode"), expert ? "EXPERTENMODUS" : beginner ? "ANFÄNGERMODUS" : "");
     $("ppMode").classList.toggle("beg", beginner);
-    jc.sights = []; jc.sightHad = {}; jc.sightNext = 0;
+    jc.sights = []; jc.sightHad = {}; jc.sightAt = Math.random() < (window.__tmSightP != null ? window.__tmSightP : SIGHT_P) ? 300 + Math.random() * 420 : null;
     if (ctxMode === "open" || H.open) { vis($("ppMode"), true); txt($("ppMode"), "OFFENE KLASSE"); $("ppMode").classList.remove("beg"); }
     if (ctxMode === "drill") { jc.tLight = 0.45; vis($("ppMode"), true); txt($("ppMode"), `${Bk.DRILLS[drill.kind].name.toUpperCase()} ${drill.res.length + 1}/${drill.n}`); }
     jc.toLead = toLeadDist();
@@ -14741,7 +14753,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
 
   // ---- Sichtungen am Giganten (seit 0.71): ab 300 m begegnet einem auf dem Flug etwas, höchstens eines zugleich, reine Schau (sights.js zeichnet).
   // Die erste Sichtung jeder Art bringt Taler; S.sights zählt, was man schon gesehen hat.
-  const SIGHT_W = { eagle: 3, birds: 3, cloud: 2, plane: 2, yeti: 1 };
+  const SIGHT_W = { eagle: 3, birds: 3, cloud: 2, plane: 1.5, yeti: 0.7 }, SIGHT_P = 0.2;
   function sightAdd(type) {
     const SI = window.TMSights;
     if (!SI || !SI.NAMES[type] || !J || !jc) return;
@@ -14758,14 +14770,16 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   function sightStep() {
     if (!jc || !jc.sights) return;
     if (jc.sights.length) jc.sights = jc.sights.filter((s) => tAnim - s.t0 < s.dur);
-    if (!H.open || J.phase !== "flight" || jc.sights.length || tAnim < jc.sightNext || window.__tmNoSights) return;
-    if (Hill.groundAt(H, Math.max(0, J.x)).d < 300) return;
-    const pool = Object.keys(SIGHT_W).filter((t) => !jc.sightHad[t]);
+    // selten und nie zweimal dasselbe hintereinander: etwa jeder fünfte weite Flug, höchstens eine Sichtung je Sprung, an einer zufälligen Stelle ab 300 m
+    if (H.key !== OPEN_HILL || J.phase !== "flight" || jc.sightAt == null || jc.sights.length || window.__tmNoSights) return;
+    if (Hill.groundAt(H, Math.max(0, J.x)).d < jc.sightAt) return;
+    jc.sightAt = null;
+    const pool = Object.keys(SIGHT_W).filter((t) => t !== S.sightLast);
     if (!pool.length) return;
     let r = Math.random() * pool.reduce((a, t) => a + SIGHT_W[t], 0), pick = pool[0];
     for (const t of pool) { r -= SIGHT_W[t]; if (r <= 0) { pick = t; break; } }
+    S.sightLast = pick;
     sightAdd(pick);
-    jc.sightNext = tAnim + window.TMSights.DUR[pick] + 1.5 + Math.random() * 3;
   }
 
   // Luke verstellen: Fehltipps neben die Knöpfe starten den Sprung nicht (Schutzzone um den Kasten, kurz nach dem Verstellen kein Start)
@@ -16183,7 +16197,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   function leaveArcadeJump() {
     if (H && H.era) applyColor(null);
     ms = null; dc = null;
-    if (H && H.key !== S.hill) H = Hill.getHill(S.hill);
+    if (H && (H.round || H.key) !== S.hill) H = Hill.getHill(S.hill);
     menuScene();
   }
 
@@ -16969,7 +16983,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   function openNewClub() {
     if (!ON) return;
     if (!S.onlineAsked || S.noOnline) { askOnline(() => { if (!S.noOnline) openNewClub(); else startGroupJump(); }); return; }
-    addCtx = { kind: "new", list: HILL_ORDER.concat(OPEN_HILL), i: Math.max(0, HILL_ORDER.indexOf(H.key)) };
+    addCtx = { kind: "new", open: false, list: HILL_ORDER.concat(OPEN_HILL), i: Math.max(0, HILL_ORDER.indexOf(H.key)) };
     $("adName").value = "";
     setOverlay("add");
   }
@@ -16980,7 +16994,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     const have = club.legs.map((c) => c.h), last = have[have.length - 1], recent = have.slice(-3).map((k) => k.split("-")[0]);
     const fresh = HILL_ORDER.filter((k) => !have.includes(k) && !recent.includes(k.split("-")[0])), other = HILL_ORDER.filter((k) => k.split("-")[0] !== last.split("-")[0]);
     const pool = fresh.length ? fresh : other.length ? other : HILL_ORDER;
-    addCtx = { kind: "round", list: HILL_ORDER.concat(OPEN_HILL), i: Math.max(0, HILL_ORDER.indexOf(pool[Math.floor(Math.random() * pool.length)])) };
+    addCtx = { kind: "round", open: false, list: HILL_ORDER.concat(OPEN_HILL), i: Math.max(0, HILL_ORDER.indexOf(pool[Math.floor(Math.random() * pool.length)])) };
     setOverlay("add");
   }
   function openRename() {
@@ -16996,8 +17010,11 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     txt($("adKick"), k === "new" ? "MEHRSPIELER" : club ? clubName(club).toUpperCase() : "GRUPPE");
     txt($("adTitle"), k === "new" ? "Neue Gruppe" : k === "round" ? `Runde ${club ? club.legs.length + 1 : 2}` : "Gruppe umbenennen");
     vis($("adName"), k !== "round"); vis($("adHillRow"), k !== "name");
-    if (Hh) txt($("adHill"), Hh.open ? "Gigant · Offene Klasse" : `${Hh.short || Hh.name} · HS${Hh.HS}`);
-    txt($("adTxt"), Hh && Hh.open && k !== "name" ? "Offene Klasse am Giganten: Jeder springt mit seinem Setup aus der Werkstatt im Shop. Gewertet wird nur die Weite (ein Punkt je 4 Meter), ein Sturz zählt nicht, der Wind ist aus."
+    const op = !!Hh && k !== "name" && (Hh.open || addCtx.open);
+    if (Hh) txt($("adHill"), Hh.open ? "Gigant" : `${Hh.short || Hh.name} · HS${Hh.HS}`);
+    vis($("adOpen"), k !== "name"); $("adOpen").classList.toggle("on", op); $("adOpen").setAttribute("aria-pressed", op ? "true" : "false"); $("adOpen").disabled = !!(Hh && Hh.open);
+    txt($("adOpenTxt"), op ? "Offene Klasse: an" : "Offene Klasse: aus");
+    txt($("adTxt"), op ? "Offene Klasse: Jeder springt mit seinem Setup aus der Werkstatt, so weit es geht. Nur die Weite zählt (ein Punkt je 4 m), ein Sturz zählt nicht, der Wind ist aus."
       : k === "new" ? "Danach schickst du den Link, zum Beispiel in eure WhatsApp-Gruppe. Wer ihn antippt, ist dabei. Alle springen mit demselben Wind, später kann jeder eine neue Runde auf einer anderen Schanze starten."
       : k === "round" ? "Alle in der Gruppe sehen die neue Runde sofort. Frühere Runden bleiben mit ihrer Rangliste, die Gesamtwertung zählt alle Runden."
         : "Den Namen sehen alle in der Gruppe. Ohne Namen heißt sie nach ihrer ersten Schanze.");
@@ -17007,7 +17024,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   async function addGo() {
     if (!addCtx || addBusy) return;
     if (!S.name) { const a = addCtx; askName(() => { addCtx = a; setOverlay("add"); addGo(); }); return; }
-    const kind = addCtx.kind, key = addCtx.list ? addCtx.list[addCtx.i] : null, Hh = key ? Hill.getHill(key) : null, title = $("adName").value;
+    const kind = addCtx.kind, key0 = addCtx.list ? addCtx.list[addCtx.i] : null, key = key0 && addCtx.open && key0 !== OPEN_HILL ? key0 + "-frei" : key0, Hh = key ? Hill.getHill(key) : null, title = $("adName").value;
     const seed = 1 + Math.floor(Math.random() * 2147483000);
     addBusy = true; fillAdd();
     try {
@@ -18303,7 +18320,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   };
   const YELLOW = "#FFD21F";
   function hillShort(k) { const d = Hill.HILLS.find((h) => h.key === k); return d ? (d.short || d.name) : k; }
-  function useHill(key) { if (!H || H.key !== key) { H = Hill.getHill(key); demo = null; demoWait = 0.3; particles = []; } }
+  function useHill(key) { if (!H || (H.round || H.key) !== key) { H = Hill.getHill(key); demo = null; demoWait = 0.3; particles = []; } }
   const fmtPts = (ch, v) => (CP.FORMATS[ch.format].scoring === "place" ? String(Math.round(v)) : fmt1(v));
   function saveChamp() {
     if (champ) { if (comp && ctxMode === "comp" && !comp.champDone) champ.st = comp.save(); S.champ = champ; }
@@ -18979,6 +18996,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     const w = e.target.closest("[data-watch]"); if (w) { const c = chal; watchGhost(c, +w.dataset.watch, () => backToResult()); return; }
     const c = e.target.closest("[data-card]"); if (c) openJcard(chal.grp, c.dataset.card);
   });
+  on("adOpen", () => { if (addCtx && addCtx.list) { addCtx.open = !addCtx.open; fillAdd(); } });
   on("adPrev", () => cycleAdd(-1));
   on("adNext", () => cycleAdd(1));
   on("btnAdNo", () => { addCtx = null; setOverlay(null); });
