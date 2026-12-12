@@ -4015,6 +4015,216 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   else root.TMBook = api;
 })(typeof window !== "undefined" ? window : globalThis);
 
+/* Cold Medal – Sichtungen am Giganten (seit 0.71): was einem auf einem langen Flug begegnet.
+ * Reine Schau, ändert nichts am Sprung. Das Spiel legt fest, wann was kommt (game.js: sightStep); hier wird nur gezeichnet.
+ * Eine Sichtung: { type, t0, dur, seed, wx, wy, mark }. Ebenen: "sky" (hinter Hang und Bäumen), "back" (hinter dem Springer),
+ * "front" (vor dem Springer). env: { W, H, k, t, S (Welt → Bild), cam, jx, jy (Springer im Bild), hor (Horizont), C (Farben) }.
+ */
+(function (root) {
+  "use strict";
+  const INK = "#1E2734", CREAM = "#F1E7D2", GOLD = "#E3AE45", RED = "#C23B2A", BROWN = "#4A3526", BROWN_D = "#33241A";
+  const sm = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+  const lerp = (a, b, u) => a + (b - a) * u;
+  const rnd = (seed, i) => { const x = Math.sin(seed * 9301.7 + i * 49.297) * 43758.5453; return x - Math.floor(x); };
+  const NAMES = { eagle: "Steinadler", birds: "Alpendohlen", cloud: "Wolkenmeer", plane: "Doppeldecker", yeti: "Yeti" };
+  const DUR = { eagle: 8.5, birds: 4.2, cloud: 13, plane: 11, yeti: 9 };
+  const LAYER = { eagle: "back", birds: "front", cloud: "sky+front", plane: "back", yeti: "back" };
+
+  // ---------------------------------------------------------------- Steinadler: gleitet neben dem Springer her, schaut herüber, kippt weg
+  function eagle(c, s, e, u) {
+    const k = e.k, a = (e.t - s.t0);
+    const inn = sm(u / 0.2), out = sm((u - 0.74) / 0.26);
+    const tx = e.jx + 128 * k, ty = Math.max(e.jy - 6 * k, e.top + 52 * k);   // unter der Anzeige bleiben
+    const x = lerp(e.W + 110 * k, tx, inn) + out * (e.W - tx + 160 * k) + Math.sin(a * 0.9) * 6 * k * (1 - out);
+    const y = lerp(e.jy - 190 * k, ty, inn) - out * out * 190 * k + Math.sin(a * 1.7) * 4 * k;
+    // Flügelschlag: kräftig beim Anflug und beim Abdrehen, dazwischen Gleiten mit leichtem Federn
+    const power = Math.max(1 - sm(u / 0.24), sm((u - 0.72) / 0.1));
+    const f = lerp(0.44 + 0.05 * Math.sin(a * 2.3), Math.sin(a * 9.5), power);   // 1 = Flügel oben, −1 = unten
+    const bank = out * 0.5, look = sm((u - 0.3) / 0.08) * (1 - sm((u - 0.62) / 0.08));
+    c.save(); c.translate(x, y); c.rotate(-0.06 - bank); c.scale(k * 1.1, k * 1.1);
+    const wing = (dark, fy, dx, rot) => {
+      c.save(); c.translate(dx, -1); c.rotate(rot); c.scale(1.12, fy * 1.25);
+      c.fillStyle = dark ? BROWN_D : BROWN;
+      c.beginPath(); c.moveTo(9, 0); c.quadraticCurveTo(6, -24, -4, -42);
+      for (let i = 0; i < 5; i++) { const bx = -8 - i * 5.2, by = -45 + i * 3.4; c.lineTo(bx - 1.5, by - 6 + i * 0.6); c.lineTo(bx - 3.6, by + 2.5); }
+      c.quadraticCurveTo(-30, -16, -22, -3); c.quadraticCurveTo(-8, 3, 9, 0); c.closePath(); c.fill();
+      if (!dark) { c.strokeStyle = "rgba(241,231,210,0.28)"; c.lineWidth = 1.2; c.beginPath(); c.moveTo(4, -6); c.quadraticCurveTo(-6, -22, -14, -36); c.stroke(); }
+      c.restore();
+    };
+    wing(true, f * 0.85, 6, 0.62);    // ferner Flügel, nach vorn gespreizt
+    // Stoß (Schwanzfächer) und Rumpf
+    c.fillStyle = BROWN_D; c.beginPath(); c.moveTo(-14, -2); c.lineTo(-33, -6); c.lineTo(-35, 0); c.lineTo(-32, 5); c.lineTo(-14, 3); c.closePath(); c.fill();
+    c.fillStyle = BROWN; c.beginPath(); c.ellipse(0, 0, 18, 6.2, 0, 0, 6.283); c.fill();
+    c.fillStyle = "#C79A4B"; c.beginPath(); c.ellipse(13, -1.5, 6.5, 4.6, -0.2, 0, 6.283); c.fill();   // goldener Nacken
+    // Kopf: dreht sich zum Springer (nach links unten) und wieder nach vorn
+    c.save(); c.translate(18, -2.2); c.scale(lerp(1, -0.85, look), 1); c.rotate(look * 0.5);
+    c.fillStyle = BROWN; c.beginPath(); c.ellipse(1.5, 0, 4.6, 3.9, 0, 0, 6.283); c.fill();
+    c.fillStyle = GOLD; c.beginPath(); c.moveTo(4.6, -1.6); c.quadraticCurveTo(10, -1.2, 9.4, 3.2); c.quadraticCurveTo(7.4, 1.2, 4.8, 1.6); c.closePath(); c.fill();
+    c.fillStyle = CREAM; c.beginPath(); c.arc(3, -0.9, 1.25, 0, 6.283); c.fill();
+    c.fillStyle = INK; c.beginPath(); c.arc(3.3, -0.9, 0.7, 0, 6.283); c.fill();
+    c.restore();
+    // Fänge, im Gleiten angelegt
+    c.fillStyle = GOLD; c.beginPath(); c.ellipse(-4, 6, 3.4, 1.5, 0.2, 0, 6.283); c.fill();
+    wing(false, f, 0, -0.3);          // naher Flügel, nach hinten
+    c.restore();
+  }
+
+  // ---------------------------------------------------------------- Alpendohlen: ein Schwarm kommt entgegen und teilt sich um den Springer
+  function birds(c, s, e, u) {
+    const k = e.k, a = e.t - s.t0, n = 13;
+    for (let i = 0; i < n; i++) {
+      const lane = (rnd(s.seed, i) - 0.5) * 190 * k, v = (430 + 150 * rnd(s.seed, i + 20)) * k, lag = rnd(s.seed, i + 40) * 230 * k;
+      const x = e.W + 40 * k + lag - v * a * (e.W / (844 * k));
+      if (x < -40 * k || x > e.W + 60 * k) continue;
+      const near = Math.exp(-Math.pow((x - e.jx) / (95 * k), 2));
+      const side = lane >= 0 ? 1 : -1;
+      const y = e.jy + 24 * k + lane + side * 52 * k * near + Math.sin(a * 3 + i) * 3 * k;
+      const sz = (0.95 + 0.55 * rnd(s.seed, i + 60)) * k, fl = Math.sin(a * (15 + 4 * rnd(s.seed, i + 80)) + i * 1.9), tilt = side * near * 0.5;
+      c.save(); c.translate(x, y); c.rotate(tilt); c.scale(-sz, sz);   // fliegen nach links
+      c.fillStyle = INK;
+      c.beginPath(); c.ellipse(0, 0, 6.5, 2.4, 0, 0, 6.283); c.fill();
+      c.beginPath(); c.moveTo(-5, 0); c.lineTo(-10.5, -1.8); c.lineTo(-10.5, 1.8); c.closePath(); c.fill();
+      for (const sgn of [1, -1]) {   // Flügel: schlagen gegenläufig zur Kamera versetzt
+        const wy = -fl * 9 * sgn * (sgn > 0 ? 1 : 0.7);
+        c.beginPath(); c.moveTo(2.5, 0); c.quadraticCurveTo(0, wy * 0.9, -5.5, wy); c.quadraticCurveTo(-3, wy * 0.35, -3, 0); c.closePath(); c.fill();
+      }
+      c.fillStyle = GOLD; c.beginPath(); c.moveTo(6, -0.9); c.lineTo(9.6, 0.2); c.lineTo(6, 1); c.closePath(); c.fill();
+      c.restore();
+    }
+  }
+
+  // ---------------------------------------------------------------- Wolkenbank: hinein, weiß und still, darüber wieder heraus: unten ein Wolkenmeer mit Gipfeln
+  const blob = (c, x, y, w, h) => { c.beginPath(); c.ellipse(x, y, w, h, 0, 0, 6.283); c.fill(); };
+  function cloudSky(c, s, e, u) {
+    const k = e.k, a = e.t - s.t0, show = sm((u - 0.28) / 0.1) * (1 - sm((u - 0.86) / 0.14));
+    if (show <= 0) return;
+    const top = (e.hor != null ? e.hor : e.H * 0.5) - 26 * k, W = e.W, H = e.H, snow = (e.C && e.C.snow) || "#E6EDF6", shade = (e.C && e.C.snowShade) || "#C6D2E2";
+    c.save(); c.globalAlpha = show;
+    // Gipfel, die aus dem Meer ragen (ziehen ganz langsam mit)
+    for (let i = 0; i < 4; i++) {
+      const px = ((rnd(s.seed, i) * 1.4 - 0.2) * W - a * 5 * k * (1 + i * 0.3) + W * 2) % (W * 1.4) - W * 0.2, ph = (34 + 46 * rnd(s.seed, i + 9)) * k, pw = ph * (0.9 + 0.5 * rnd(s.seed, i + 5));
+      c.fillStyle = (e.C && e.C.far) || "#3C4E6A";
+      c.beginPath(); c.moveTo(px - pw, top + 14 * k); c.lineTo(px - pw * 0.18, top - ph * 0.72); c.lineTo(px, top - ph); c.lineTo(px + pw * 0.3, top - ph * 0.6); c.lineTo(px + pw, top + 14 * k); c.closePath(); c.fill();
+      c.fillStyle = snow;
+      c.beginPath(); c.moveTo(px, top - ph); c.lineTo(px - pw * 0.24, top - ph * 0.62); c.lineTo(px - pw * 0.08, top - ph * 0.7); c.lineTo(px + pw * 0.06, top - ph * 0.55); c.lineTo(px + pw * 0.2, top - ph * 0.72); c.closePath(); c.fill();
+    }
+    // zwei Reihen Wolkenkuppen (hinten schattig und langsam, vorn hell und schneller), darunter die geschlossene Decke
+    for (const [col, dy, sp, r0, off] of [[shade, -6, 9, 34, 0], [snow, 8, 20, 44, 17]]) {
+      c.fillStyle = col;
+      const step = r0 * 1.25 * k, sh = (a * sp * k + off * k) % step;
+      for (let x = -step - sh; x < W + step; x += step) { const j = Math.round((x + sh) / step); blob(c, x, top + dy * k + 10 * k * rnd(s.seed, j + off), r0 * k * (0.85 + 0.4 * rnd(s.seed, j + 3 + off)), r0 * 0.55 * k); }
+      c.fillRect(0, top + (dy + 14) * k, W, H);
+    }
+    // die Decke: oben hell, nach unten ins Blaue; darauf ziehen flache Wellenkämme
+    const gr = c.createLinearGradient(0, top + 20 * k, 0, H); gr.addColorStop(0, snow); gr.addColorStop(1, shade);
+    c.fillStyle = gr; c.fillRect(0, top + 22 * k, W, H);
+    for (let r = 0; r < 5; r++) {
+      const yy = top + (58 + r * 62) * k, rw = (70 + r * 26) * k, step = rw * 2.3, sh = (a * (26 + r * 16) * k + r * 97 * k) % step;
+      c.fillStyle = "rgba(255,255,255," + (0.34 - r * 0.04).toFixed(2) + ")";
+      for (let x = -step - sh; x < W + step; x += step) { const j = Math.round((x + sh) / step); blob(c, x + rw * 0.6 * rnd(s.seed, j + r * 13), yy + 12 * k * rnd(s.seed, j + r * 7), rw * (0.7 + 0.5 * rnd(s.seed, j + r)), (9 + r * 2.5) * k); }
+    }
+    c.restore();
+  }
+  function cloudFront(c, s, e, u) {
+    const k = e.k, a = e.t - s.t0, veil = sm(u / 0.16) * (1 - sm((u - 0.3) / 0.14));
+    if (veil <= 0) return;
+    c.save();
+    c.fillStyle = "rgba(240,244,250," + (0.93 * veil).toFixed(3) + ")"; c.fillRect(0, 0, e.W, e.H);
+    // Schwaden ziehen schnell vorbei: man spürt das Tempo auch im Weiß
+    for (let i = 0; i < 9; i++) {
+      const w = (120 + 180 * rnd(s.seed, i)) * k, x = e.W + w - ((a * (520 + 260 * rnd(s.seed, i + 7)) * k + rnd(s.seed, i + 3) * 1400 * k) % (e.W + 2 * w + 300 * k)), y = rnd(s.seed, i + 11) * e.H;
+      c.fillStyle = "rgba(255,255,255," + (0.5 * veil).toFixed(3) + ")"; blob(c, x, y, w, (16 + 22 * rnd(s.seed, i + 5)) * k);
+    }
+    c.restore();
+  }
+
+  // ---------------------------------------------------------------- Doppeldecker: überholt langsam, zieht ein Banner mit der erreichten Marke, der Pilot grüßt
+  function plane(c, s, e, u) {
+    const k = e.k, a = e.t - s.t0, sc = 1.1 * k;
+    const x = lerp(-150 * k, e.W + 430 * k, u), y = Math.max(e.jy + 64 * k, e.top + 60 * k) + Math.sin(a * 1.3) * 7 * k, tilt = Math.sin(a * 1.3 + 1.2) * 0.035;
+    c.save(); c.translate(x, y); c.rotate(tilt); c.scale(sc, sc);
+    // Banner am Seil, weht in Wellen; die Schrift geht mit
+    const txt = (s.mark || 500) + " m!", bw = 118, bx0 = -62 - bw, seg = 18;
+    c.strokeStyle = INK; c.lineWidth = 0.9; c.beginPath(); c.moveTo(-38, 1); c.lineTo(-62, 2 + Math.sin(a * 5) * 2); c.stroke();
+    const wv = (px) => Math.sin(a * 6 - px * 0.085) * 3.2 * (0.35 + 0.65 * (-(px + 62)) / bw);
+    c.fillStyle = CREAM; c.strokeStyle = INK; c.lineWidth = 1.4;
+    c.beginPath();
+    for (let i = 0; i <= seg; i++) { const px = -62 - (bw * i) / seg; c[i ? "lineTo" : "moveTo"](px, -11 + wv(px)); }
+    for (let i = seg; i >= 0; i--) { const px = -62 - (bw * i) / seg; c.lineTo(px, 11 + wv(px)); }
+    c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = RED; c.font = '800 15px "Futura", "Avenir Next Condensed", "Trebuchet MS", sans-serif'; c.textBaseline = "middle"; c.textAlign = "center";
+    const tw = c.measureText(txt).width, cw = tw / txt.length; let cx = bx0 + (bw - tw) / 2 + cw / 2;
+    for (const ch of txt) { c.fillText(ch, cx, 0.5 + wv(cx)); cx += cw; }
+    // Leitwerk
+    c.fillStyle = RED; c.strokeStyle = INK; c.lineWidth = 1.3;
+    c.beginPath(); c.moveTo(-40, -1); c.lineTo(-47, -15); c.lineTo(-37, -15); c.lineTo(-29, -3); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = CREAM; c.beginPath(); c.moveTo(-44, 0); c.lineTo(-30, -2.5); c.lineTo(-28, 1.5); c.lineTo(-43, 3); c.closePath(); c.fill(); c.stroke();
+    // Rumpf: rot mit cremefarbenem Streifen, vorn die Motorhaube
+    c.fillStyle = RED; c.beginPath(); c.moveTo(-41, -1); c.quadraticCurveTo(-10, -9, 22, -8); c.lineTo(30, -6); c.lineTo(30, 7); c.quadraticCurveTo(-8, 10, -41, 3); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = CREAM; c.beginPath(); c.moveTo(-36, 0); c.quadraticCurveTo(-6, -3, 22, -2); c.lineTo(22, 1.5); c.quadraticCurveTo(-6, 1.5, -36, 2.6); c.closePath(); c.fill();
+    c.fillStyle = "#6E7D93"; c.beginPath(); c.moveTo(22, -8); c.lineTo(33, -6); c.lineTo(33, 7); c.lineTo(22, 7.6); c.closePath(); c.fill(); c.stroke();
+    // unterer Flügel, Streben, oberer Flügel
+    c.fillStyle = CREAM;
+    c.beginPath(); c.moveTo(-9, 5); c.lineTo(21, 5); c.lineTo(23, 8.5); c.lineTo(-11, 8.5); c.closePath(); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(-4, 5); c.lineTo(-1, -17); c.moveTo(13, 5); c.lineTo(16, -17); c.moveTo(-4, 5); c.lineTo(16, -17); c.stroke();
+    c.beginPath(); c.moveTo(-12, -20.5); c.lineTo(25, -20.5); c.lineTo(27, -16.8); c.lineTo(-14, -16.8); c.closePath(); c.fill(); c.stroke();
+    // Fahrwerk
+    c.beginPath(); c.moveTo(8, 8); c.lineTo(4, 17); c.moveTo(16, 8); c.lineTo(12, 17); c.stroke();
+    c.fillStyle = INK; c.beginPath(); c.arc(8, 18.5, 4.6, 0, 6.283); c.fill(); c.fillStyle = CREAM; c.beginPath(); c.arc(8, 18.5, 1.6, 0, 6.283); c.fill();
+    // Pilot: Lederhaube, Brille, Schal im Fahrtwind, grüßt beim Vorbeiflug
+    const wave = sm((u - 0.3) / 0.08) * (1 - sm((u - 0.62) / 0.08));
+    c.strokeStyle = CREAM; c.lineWidth = 2.4; c.lineCap = "round"; c.lineJoin = "round";
+    c.beginPath(); c.moveTo(-1, -9); for (let i = 1; i <= 6; i++) c.lineTo(-1 - i * 3.6, -9 + Math.sin(a * 11 - i * 0.9) * (0.6 + i * 0.45)); c.stroke();
+    c.fillStyle = BROWN; c.beginPath(); c.arc(2, -11.5, 4.3, 0, 6.283); c.fill();
+    c.fillStyle = "#E9C9A6"; c.beginPath(); c.ellipse(4.2, -10.6, 2.5, 2.9, 0, 0, 6.283); c.fill();
+    c.fillStyle = INK; c.beginPath(); c.ellipse(4.9, -11.6, 2.1, 1.25, 0, 0, 6.283); c.fill();
+    if (wave > 0) { c.strokeStyle = BROWN; c.lineWidth = 2.6; c.beginPath(); c.moveTo(-1, -8); c.lineTo(-3 - 2 * wave, -8 - 9 * wave + Math.sin(a * 13) * 2.6 * wave); c.stroke(); }
+    // Propeller: flimmernde Scheibe
+    c.fillStyle = "rgba(30,39,52," + (0.2 + 0.1 * Math.sin(a * 60)).toFixed(2) + ")"; c.beginPath(); c.ellipse(34.5, 0.5, 2.2, 16, 0, 0, 6.283); c.fill();
+    c.fillStyle = INK; c.beginPath(); c.arc(34.2, 0.5, 2, 0, 6.283); c.fill();
+    c.restore();
+  }
+
+  // ---------------------------------------------------------------- Yeti: sitzt auf einem Felsen am Hang und winkt dem Springer zu (steht fest in der Welt)
+  function yeti(c, s, e, u) {
+    const p = e.S(s.wx, s.wy), sc = Math.max(0.85 * e.k, e.cam.ppm / 7.5), a = e.t - s.t0;
+    if (p[0] < -120 * e.k || p[0] > e.W + 120 * e.k) return;
+    c.save(); c.translate(p[0], p[1] + 3 * sc); c.rotate(-(s.beta || 0) * 0.35); c.scale(sc, sc);
+    // Fels mit Schneehaube
+    c.fillStyle = "#56627A"; c.beginPath(); c.moveTo(-34, 6); c.lineTo(-27, -15); c.lineTo(-8, -24); c.lineTo(15, -20); c.lineTo(31, -7); c.lineTo(36, 6); c.closePath(); c.fill();
+    c.fillStyle = "#3F4A60"; c.beginPath(); c.moveTo(4, 6); c.lineTo(9, -21); c.lineTo(15, -20); c.lineTo(31, -7); c.lineTo(36, 6); c.closePath(); c.fill();
+    c.fillStyle = (e.C && e.C.snow) || "#E6EDF6"; c.beginPath(); c.moveTo(-28, -14); c.lineTo(-8, -24); c.lineTo(15, -20); c.lineTo(22, -14); c.quadraticCurveTo(10, -15, 4, -18); c.quadraticCurveTo(-8, -15, -16, -17); c.quadraticCurveTo(-22, -12, -28, -14); c.closePath(); c.fill();
+    // Yeti: zotteliges Fell (gezackter Umriss), blaugraues Gesicht, ein Arm winkt
+    const bob = Math.sin(a * 2.2) * 0.8, fur = "#F4F1E8", furS = "#CFD6E2";
+    const shag = (cx, cy, rx, ry, n, col) => { c.fillStyle = col; c.beginPath(); for (let i = 0; i <= n * 2; i++) { const an = (i / (n * 2)) * 6.283, r = i % 2 ? 1 : 0.86; c[i ? "lineTo" : "moveTo"](cx + Math.cos(an) * rx * r, cy + Math.sin(an) * ry * r); } c.closePath(); c.fill(); };
+    shag(-3, -32 + bob, 13.5, 14.5, 13, fur);                     // Rumpf
+    shag(-9, -21, 7, 4.6, 8, furS); shag(5, -21, 7, 4.6, 8, fur);  // Beine, sitzend
+    shag(-13, -31 + bob, 4.2, 8.5, 7, furS);                       // ruhender Arm
+    c.save(); c.translate(7, -40 + bob); c.rotate(-0.9 + Math.sin(a * 6.5) * 0.42);   // winkender Arm
+    shag(0, -9, 4.2, 10, 8, fur); shag(0.5, -19.5, 4.8, 4.2, 7, fur); c.restore();
+    shag(-3, -49 + bob, 9, 8.5, 11, fur);                          // Kopf
+    c.fillStyle = "#7F93B2"; c.beginPath(); c.ellipse(-2.4, -48 + bob, 5.4, 5, 0, 0, 6.283); c.fill();
+    c.fillStyle = INK; c.beginPath(); c.arc(-4.4, -49.2 + bob, 0.95, 0, 6.283); c.arc(-0.2, -49.2 + bob, 0.95, 0, 6.283); c.fill();
+    c.strokeStyle = INK; c.lineWidth = 1; c.lineCap = "round"; c.beginPath(); c.arc(-2.3, -47.2 + bob, 2.4, 0.25, 2.9); c.stroke();
+    c.restore();
+  }
+
+  const FN = { eagle: { back: eagle }, birds: { front: birds }, cloud: { sky: cloudSky, front: cloudFront }, plane: { back: plane }, yeti: { back: yeti } };
+  function draw(ctx, list, env, layer) {
+    if (!list || !list.length) return;
+    for (const s of list) {
+      const f = FN[s.type] && FN[s.type][layer];
+      if (!f) continue;
+      const u = (env.t - s.t0) / s.dur;
+      if (u < 0 || u > 1) continue;
+      f(ctx, s, env, u);
+    }
+  }
+  const api = { draw, NAMES, DUR, LAYER, TYPES: Object.keys(NAMES) };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.TMSights = api;
+})(typeof window !== "undefined" ? window : globalThis);
+
 /* COLD MEDAL – Plakat-Landschaft im Stil von 1928: gemeinsame Druckfarben, Berge aus natürlichen Gratlinien, Ortskerne, Wald,
  * Himmel in Stufen mit Spritzkanten und Druckkorn. Vorlage: design_handoff_telemark_plakat/entwurf/telemark-orte.js (Zahlen: Stilblatt).
  * Gezeichnet wird im Entwurfsraum 1280 × 800: Talboden y = 534, Fuß der Berge BASE = 548. Die Panorama-Ebenen (scene.js) haben ihren
@@ -10773,6 +10983,9 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       const vis = (x, y, m) => x > xMin - (m || 0) && x < xMax + (m || 0) && y > yMin - (m || 0) && y < yMax + (m || 0);
 
       this.background(G, cam, k, v);
+      // Sichtungen am Giganten (sights.js): Ebene hinter Hang und Bäumen, hinter dem Springer, vor dem Springer
+      const SI = v.sights && root.TMSights ? { W, H, k, t: v.t || 0, S, cam, C, hor: this.hor, top: 118 * k, jx: v.jumper ? S(v.jumper.x, v.jumper.y)[0] : W * 0.35, jy: v.jumper ? S(v.jumper.x, v.jumper.y)[1] : H * 0.45 } : null;
+      if (SI) root.TMSights.draw(ctx, v.sights, SI, "sky");
       // Wetter über Himmel und Bergen (die Ebenen liegen hinter der Leinwand: hier nur Tönung, Nebel, Wolken, Sonne darüber)
       if (WX && this.wx) WX.himmel(ctx, { lage: this.wx, W, unten: this.hor + 8 * k, t: v.t || 0, nacht: this.theme === "evening", tageszeit: this.theme, x: this.wxX, k });
       // Bäume hinter der Kante: bei ruhender Kamera (Menü, Übersicht: tausende Punkte) einmal zeichnen, dann nur kopieren
@@ -10786,6 +10999,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       // Wetter-Schleier über Hang und Kulisse, unter dem Springer: im Sturm neblig, der Springer bleibt klar zu sehen
       if (WX && this.wx) WX.ueber(ctx, { lage: this.wx, W, H, t: v.t || 0, flocken: false, nacht: this.theme === "evening", x: this.wxX, k, dicht: 0.75 });
       if (v.flags) this.windFlags(v.hill, S, cam, k, v);
+      if (SI) root.TMSights.draw(ctx, v.sights, SI, "back");
       if (v.best && v.best.d > 40) this.beam(v.hill, S, cam, k, v.best);
       if (v.ideal) this.idealLine(S, cam, k, v.ideal);
       if (v.ghosts) for (const g of v.ghosts) this.jumper(S, cam, k, g, true);
@@ -10797,6 +11011,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       }
       if (v.cap) this.cap28(S, cam, k, v.cap, this.look);
       if (v.particles) this.particles(S, cam, k, v.particles);
+      if (SI) root.TMSights.draw(ctx, v.sights, SI, "front");
       // Vordergrund der Plakat-Orte (Bande, Zweige): vor dem Hang, hinter dem HUD
       Scene.drawFront(ctx, this.pano, cam, this.hor, this.vs, k, W, H, G.anchor);
       if (v.fore && v.fore.length) this.foreTrees(v.fore);
@@ -13034,7 +13249,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
 (function () {
   "use strict";
   const Hill = window.TMHill, Ph = window.TMPhys, RM = window.TMRender, CP = window.TMComp, FIG = window.CMFigur, PASS = window.CMPass, Bk = window.TMBook;
-  const VERSION = "0.70";
+  const VERSION = "0.71";
   // Seiten-Einstellungen aus dem Build (eigenes Hosting: Adresse, Impressum); im claude.ai-Artefakt leer
   const SITE = Object.assign({ web: false, url: "", impressum: null }, {"web": true, "url": "https://matpeins-debug.github.io/TELEMARK/", "hoster": "GitHub Pages (GitHub Inc., USA)", "drittland": "GitHub ist nach dem EU-US Data Privacy Framework zertifiziert; die Übermittlung in die USA stützt sich auf den Angemessenheitsbeschluss der EU-Kommission dazu.", "impressum": {"name": "", "adresse": "", "mail": ""}, "sb": {"url": "https://pqpvgkslozsekjywpdrf.supabase.co", "key": "sb_publishable_KkKe9jchmXYp_-OEmB8WLQ_gZLXrRhF"}} || {});
   // Online (Supabase): Gruppen mit Live-Rangliste und Spielstand per Code. Nur auf der eigenen Seite eingerichtet, im Artefakt aus.
@@ -13206,7 +13421,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     chFmt: "tour", chLevel: "mid", chWind: "var", champ: null, party: null, champBest: {},
     gaugeLeft: false, gaugeSide: "off", flv: 4, hand: "right", sens: 1, ghosts: {}, tops: {}, tod: "auto", missions: {}, daily: null, look: null, expert: false, beginner: false,
     oc: null, osave: false, oat: "", groups: [], tours: [], opend: [], noOnline: false, onlineAsked: false, qdpr: 0, fps: false, n28: null,
-    taler: 0, gear: { ski: 0, suit: 0, bind: 0 }, ws: { own: [], eq: {} }, openB: {}, waxes: [], wax: "u", svc: false, paid: {}, tlog: [], eco: 0, tseen: {}, clubs: [], cseen: {}, crank: {}, pass: 0 };
+    taler: 0, gear: { ski: 0, suit: 0, bind: 0 }, ws: { own: [], eq: {} }, openB: {}, sights: {}, waxes: [], wax: "u", svc: false, paid: {}, tlog: [], eco: 0, tseen: {}, clubs: [], cseen: {}, crank: {}, pass: 0 };
   let S = JSON.parse(JSON.stringify(DEF));
   try {
     const raw = localStorage.getItem(KEY);
@@ -13310,6 +13525,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     o.ws.own = o.ws.own.filter((id, i) => typeof id === "string" && !!WS[id] && o.ws.own.indexOf(id) === i);
     for (const k of Object.keys(o.ws.eq)) if (!(WS[o.ws.eq[k]] && WS[o.ws.eq[k]].slot === k && o.ws.own.includes(o.ws.eq[k]))) delete o.ws.eq[k];
     keep(o.openB, (b) => isObj(b) && num(b.d));
+    keep(o.sights, (n) => num(n) && n >= 0);
     const wOk = (w) => w === "k" || w === "m" || w === "w";
     if (!o.waxes.every(wOk)) { o.waxes = o.waxes.filter(wOk); fixed++; }
     o.waxes = o.waxes.filter((w, i) => o.waxes.indexOf(w) === i);
@@ -14100,6 +14316,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       prevBest: ctxMode === "open" ? (S.openB[H.key] ? S.openB[H.key].d : null) : S.bests[H.key] ? S.bests[H.key].d : null, gear, tod, wx };
     vis($("ppMode"), expert || beginner); txt($("ppMode"), expert ? "EXPERTENMODUS" : beginner ? "ANFÄNGERMODUS" : "");
     $("ppMode").classList.toggle("beg", beginner);
+    jc.sights = []; jc.sightHad = {}; jc.sightNext = 0;
     if (ctxMode === "open" || H.open) { vis($("ppMode"), true); txt($("ppMode"), "OFFENE KLASSE"); $("ppMode").classList.remove("beg"); }
     if (ctxMode === "drill") { jc.tLight = 0.45; vis($("ppMode"), true); txt($("ppMode"), `${Bk.DRILLS[drill.kind].name.toUpperCase()} ${drill.res.length + 1}/${drill.n}`); }
     jc.toLead = toLeadDist();
@@ -14522,6 +14739,35 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     }
   }
 
+  // ---- Sichtungen am Giganten (seit 0.71): ab 300 m begegnet einem auf dem Flug etwas, höchstens eines zugleich, reine Schau (sights.js zeichnet).
+  // Die erste Sichtung jeder Art bringt Taler; S.sights zählt, was man schon gesehen hat.
+  const SIGHT_W = { eagle: 3, birds: 3, cloud: 2, plane: 2, yeti: 1 };
+  function sightAdd(type) {
+    const SI = window.TMSights;
+    if (!SI || !SI.NAMES[type] || !J || !jc) return;
+    let gx = Math.max(0, J.x) + 110;   // der Yeti sitzt voraus am Hang, zwischen zwei Weitentafeln
+    for (let i = 0; i < 12 && Math.abs((Hill.groundAt(H, gx).d % 10) - 5) > 1.2; i++) gx += 1;
+    const g = Hill.groundAt(H, gx), d = Hill.groundAt(H, Math.max(0, J.x)).d;
+    jc.sights.push({ type, t0: tAnim, dur: SI.DUR[type], seed: Math.random(), wx: gx, wy: g.y, beta: g.beta * Math.PI / 180, mark: Math.max(300, Math.floor(d / 100) * 100) });
+    jc.sightHad[type] = 1;
+    const first = !S.sights[type];
+    S.sights[type] = (S.sights[type] || 0) + 1;
+    if (first) { credit(200, `Erste Sichtung: ${SI.NAMES[type]}`); showToast(SI.NAMES[type].toUpperCase(), "erste Sichtung · +200 Taler", "cyan", 2.6, false); }
+    saveLocal();
+  }
+  function sightStep() {
+    if (!jc || !jc.sights) return;
+    if (jc.sights.length) jc.sights = jc.sights.filter((s) => tAnim - s.t0 < s.dur);
+    if (!H.open || J.phase !== "flight" || jc.sights.length || tAnim < jc.sightNext || window.__tmNoSights) return;
+    if (Hill.groundAt(H, Math.max(0, J.x)).d < 300) return;
+    const pool = Object.keys(SIGHT_W).filter((t) => !jc.sightHad[t]);
+    if (!pool.length) return;
+    let r = Math.random() * pool.reduce((a, t) => a + SIGHT_W[t], 0), pick = pool[0];
+    for (const t of pool) { r -= SIGHT_W[t]; if (r <= 0) { pick = t; break; } }
+    sightAdd(pick);
+    jc.sightNext = tAnim + window.TMSights.DUR[pick] + 1.5 + Math.random() * 3;
+  }
+
   // Luke verstellen: Fehltipps neben die Knöpfe starten den Sprung nicht (Schutzzone um den Kasten, kurz nach dem Verstellen kein Start)
   let gateTapT = 0;
   function nearGateBox(e) {
@@ -14674,6 +14920,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     return false;
   }
   function stepJump(dtReal) {
+    sightStep();
     // Anfänger im Flug in Zeitlupe (mit Finger 70 %, ohne 35 %); das Tempo gleitet über, statt zu springen (sonst stockt der Springer)
     const tsGoal = ctxMode === "drill" && drillFast() ? 1.8 : jc.beginner && J.phase === "flight" ? Math.min(jc.slow, (drag && drag.flight) || keys.up || keys.down || keys.left || keys.right ? 0.7 : 0.35) : jc.slow;
     jc.ts = jc.ts == null ? tsGoal : jc.ts + (tsGoal - jc.ts) * (1 - Math.exp(-dtReal / 0.18));
@@ -19197,6 +19444,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     if (mode === "final" || mode === "champ") drawPodium(tAnim);
     renderer.draw({ hill: H, cam, t: tAnim, jumper: jv, ghost, ghosts, gate: J && J.phase === "gate" ? J.gate : null, best,
       ideal: mode === "jump" && jc && jc.ideal && J && J.phase !== "gate" ? jc.ideal : null,
+      sights: jc && jc.sights && jc.sights.length ? jc.sights : null,
       particles, flags: true, windNow: wNow, windAt: mode === "jump" && J && J.wind.mode !== "off" ? (x) => J.windAt(x) : null, snow, focus, screen: screenText(st), fore: mode === "jump" ? introFore() : null,
       speedLines: st && st.phase === "inrun" ? { a: clamp((st.v - 3) / 20, 0, 1) * 0.85, ang: st.ang } : null,
       cap: (mode === "jump" || mode === "result") && jc && jc.cap28 ? jc.cap28 : null, dim });
@@ -19453,7 +19701,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   requestAnimationFrame((t) => { last = t; frame(t); });
 
   // für Tests
-  window.__tm = { get J() { return J; }, WS, wsFx, startOpen, get book() { return book; }, get drill() { return drill; }, startDrill, bookSet(l) { book.j = Bk.clean(l); book.seen = 0; bookSave(); refreshTitle(); }, get mode() { return mode; }, get comp() { return comp; }, get hot() { return hot; }, get bd() { return bd; },
+  window.__tm = { get J() { return J; }, WS, wsFx, startOpen, sightAdd, get book() { return book; }, get drill() { return drill; }, startDrill, bookSet(l) { book.j = Bk.clean(l); book.seen = 0; bookSave(); refreshTitle(); }, get mode() { return mode; }, get comp() { return comp; }, get hot() { return hot; }, get bd() { return bd; },
     onAction, newJump, get H() { return H; }, S, finishJump, setWx, wxFor, get wx() { return wxNow; }, get drag() { return drag; }, padScale: () => padK() * uiS, get chal() { return chal; }, get club() { return club; }, openClub, openGroup: openClub, get lastResult() { return lastResult; }, chalUrl, chalDecode, Hap, setHill, get online() { return { on: !!ON, oc: S.oc, osave: S.osave, clubs: S.clubs, cseen: S.cseen, opend: S.opend }; }, cloudNow, get cam() { return cam; }, get st() { return lastSt; }, get Q() { return Q; }, get jc() { return jc; }, renderer, Snd, startWatch, ghostPack2, ghostUnpack2, get rp() { return rp; }, talkPost, openFb, fbCheck: (n) => { fbRun = n; fbMaybe(); }, get overlay() { return overlay; }, INTRO, INTRO_T };
 })();
 
