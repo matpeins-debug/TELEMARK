@@ -1592,6 +1592,79 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
 .ws-bar i b { display: block; height: 100%; background: var(--red); }
 .ws-go { flex: none; height: 40px; font-size: 16px; }
 
+/* Statistik im Sprungbuch (0.75): Unterreiter Karte, Sprünge (mit Box Score), Splits, Rekorde; Klasse Reglement oder Offene Klasse.
+   Der Reiter passt ohne Scrollen; nur die Liste der Sprünge (.ss-list) und viele Splits (.ss-srows) scrollen in sich. */
+.bk-pane.ss-pane { gap: 8px; }
+.ss-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none; min-height: 30px; }
+.ss-back { height: 30px; gap: 4px; padding: 0 12px 0 6px; font-size: 15px; flex: none; }
+.ss-btitle { flex: 1; min-width: 0; text-align: right; font-family: var(--font-display); font-weight: 700; font-size: 16px; line-height: 20px; color: var(--text); white-space: nowrap; }
+.ss-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.ss-pane .dt-s { display: block; white-space: nowrap; }
+/* Karte */
+.ss-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 18px; align-items: start; flex: none; }
+.ss-rate { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ss-big { display: flex; align-items: baseline; gap: 10px; font-family: var(--font-display); font-weight: 800; font-size: 34px; line-height: 38px; color: var(--text); white-space: nowrap; }
+.ss-d { font-style: normal; font-family: var(--font-label); font-weight: 700; font-size: 12px; letter-spacing: 0.06em; }
+.ss-d.up { color: #3D8A5B; }
+.ss-d.dn { color: var(--hi); }
+.ss-bars { display: grid; grid-template-columns: max-content minmax(40px, 1fr) 36px; align-items: center; column-gap: 8px; row-gap: 2px; }
+.ss-bn { font-family: var(--font-body); font-size: 13px; line-height: 18px; color: var(--text-2); white-space: nowrap; }
+.ss-bt { height: 8px; border-radius: 4px; background: var(--row-2); overflow: hidden; }
+.ss-bt i { display: block; height: 100%; border-radius: 4px; background: var(--text-2); }
+.ss-bt i.low { background: var(--hi); }
+.ss-bv { font-family: var(--font-display); font-weight: 700; font-size: 14px; line-height: 18px; text-align: right; color: var(--text); }
+.ss-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 4px; }
+.ss-form { display: flex; align-items: flex-end; gap: 16px; flex: none; }
+.ss-form .kicker { flex: none; padding-bottom: 1px; }
+.ss-fsvg { flex: 1; min-width: 0; height: 40px; }
+.ss-f0 { stroke: var(--line-2); stroke-width: 1; }
+.ss-fsvg rect { fill: var(--text-2); fill-opacity: 0.5; }
+.ss-fsvg rect.now { fill: var(--hi); fill-opacity: 1; }
+.ss-fsvg rect.none { fill: var(--muted); }
+/* Sprünge: Liste, Antippen öffnet den Box Score */
+.ss-lhead, .ss-row { display: grid; grid-template-columns: 104px minmax(0, 1fr) 128px 66px 54px 56px 50px; align-items: center; column-gap: 8px; }
+.ss-lhead { flex: none; padding: 0 8px; font-family: var(--font-label); font-weight: 700; font-size: 10px; letter-spacing: 0.12em; color: var(--muted); white-space: nowrap; }
+.ss-list { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-x: hidden; overflow-y: auto; touch-action: pan-y; border-top: 1px solid var(--line); }
+.ss-row { flex: none; height: 31px; padding: 0 8px; border: none; border-bottom: 1px solid var(--line); background: transparent; color: var(--text); text-align: left; cursor: pointer; font: inherit; }
+.ss-row:active { background: var(--row-2); }
+.ss-c1, .ss-c3 { font-family: var(--font-body); font-size: 13px; color: var(--text-2); white-space: nowrap; }
+.ss-c2 { font-family: var(--font-display); font-weight: 700; font-size: 15px; white-space: nowrap; }
+.ss-n { font-family: var(--font-display); font-weight: 700; font-size: 15px; text-align: right; white-space: nowrap; }
+.ss-rt { color: var(--hi); }
+.ss-dots { display: flex; gap: 4px; }
+.ss-dot { width: 14px; height: 8px; border-radius: 1px; background: var(--red); }
+.ss-dot.p { background: #3D8A5B; }
+.ss-dot.g { background: var(--gold); }
+/* Box Score */
+.ss-box { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.5fr); gap: 16px; align-items: start; flex: none; }
+.ss-bl { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ss-bbig { display: flex; gap: 14px; }
+.ss-bbig div { display: flex; flex-direction: column; min-width: 0; }
+.ss-bbig b { font-family: var(--font-display); font-weight: 800; font-size: 24px; line-height: 28px; color: var(--text); white-space: nowrap; }
+.ss-bbig span { font-family: var(--font-label); font-weight: 700; font-size: 10px; line-height: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.ss-bt9 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 4px; }
+.ss-lost { display: flex; align-items: center; gap: 12px; flex: none; }
+.ss-lost .kicker { flex: none; }
+.ss-lost b { flex: none; font-family: var(--font-display); font-weight: 800; font-size: 20px; line-height: 24px; color: var(--text); white-space: nowrap; }
+.ss-lbar { flex: 1; min-width: 0; display: flex; gap: 4px; height: 26px; }
+.ss-ls { display: flex; align-items: center; min-width: max-content; padding: 0 8px; border: 1.5px solid var(--line-2); border-radius: 3px; background: var(--row-2); }
+.ss-ls.big { border-color: var(--hi-line); background: var(--hi-soft); }
+.ss-ls span { font-family: var(--font-label); font-weight: 700; font-size: 12px; color: var(--text); white-space: nowrap; }
+.ss-lnote { font-family: var(--font-body); font-size: 13px; color: var(--text-2); white-space: nowrap; }
+/* Splits */
+.ss-dims { align-self: flex-start; flex: none; }
+.ss-shead, .ss-srow { display: grid; grid-template-columns: minmax(0, 1fr) 62px 98px 40px 114px 76px 62px; align-items: center; column-gap: 8px; padding: 0 8px; }
+.ss-shead { flex: none; font-family: var(--font-label); font-weight: 700; font-size: 10px; letter-spacing: 0.1em; color: var(--muted); white-space: nowrap; }
+.ss-srows { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; touch-action: pan-y; border-top: 1px solid var(--line); }
+.ss-srow { height: 29px; border-bottom: 1px solid var(--line); font-family: var(--font-display); font-weight: 700; font-size: 15px; color: var(--text); white-space: nowrap; }
+.ss-srow.none { color: var(--muted); }
+.ss-sl { font-family: var(--font-body); font-weight: 400; font-size: 13.5px; color: var(--text-2); }
+.ss-sbar { height: 8px; border-radius: 4px; background: var(--row-2); overflow: hidden; }
+.ss-sbar i { display: block; height: 100%; border-radius: 4px; background: var(--hi); }
+/* Rekorde */
+.ss-k { display: block; flex: none; }
+.ss-rt4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 4px; flex: none; }
+
 /* Cold Medal Games · Fenster „Deine Figur“ (pass/pass.css)
    Aussehen wie die Menüs des Skispringens: Papier mit Doppelrahmen, Knöpfe wie Druckmarken, Futura für Titel und Knöpfe,
    Buchschrift für Lesetext. Farben und Schriften kommen aus den Variablen des Spiels (alle Spiele der Reihe haben sie),
@@ -1977,7 +2050,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   </div>
   <button type="button" id="btnInfo" class="title-note"><span id="verTxt">Version</span> · Fanspiel · <u>Info &amp; Datenschutz</u></button>
   <button type="button" id="btnFb" class="chip-btn code-btn fb-chip" aria-label="Fragebogen zum Spiel, bitte ausfüllen" hidden><span class="ico" data-icon="chat" data-size="20"></span><span class="fbq"><span class="fbq-k">BITTE AUSFÜLLEN</span><span class="fbq-t">Fragebogen zum Spiel</span></span></button>
-  <button type="button" id="btnBook" class="chip-btn book-chip" aria-label="Sprungbuch: Trainer, Trefferbild, Übungen"><span class="ico" data-icon="book" data-size="20"></span><span>Sprungbuch</span></button>
+  <button type="button" id="btnBook" class="chip-btn book-chip" aria-label="Sprungbuch: Trainer, Trefferbild, Übungen, Statistik"><span class="ico" data-icon="book" data-size="20"></span><span>Sprungbuch</span></button>
   <div class="title-top">
     <button type="button" id="btnJumper" class="chip-btn" aria-label="Deine Figur bearbeiten"><span id="tjFlag" class="flag"></span><span id="tjName">MAT</span><span class="ico ico-muted" data-icon="pencil" data-size="16"></span></button>
     <button type="button" id="btnCode" class="chip-btn code-btn" aria-label="Dein Code" hidden><span class="ico" data-icon="key" data-size="20"></span><span>Code</span></button>
@@ -2330,7 +2403,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   <div class="dialog settings book panel-strong" role="dialog" aria-labelledby="bkTitle">
     <div class="set-head">
       <div class="set-titles"><h2 id="bkTitle" class="kicker">SPRUNGBUCH</h2>
-        <div id="segBookTab" class="seg set-tabs" role="tablist" aria-label="Bereich"><button type="button" data-v="find">Trainer</button><button type="button" data-v="take">Absprung</button><button type="button" data-v="trend">Verlauf</button><button type="button" data-v="drill">Übungen</button></div></div>
+        <div id="segBookTab" class="seg set-tabs" role="tablist" aria-label="Bereich"><button type="button" data-v="find">Trainer</button><button type="button" data-v="take">Absprung</button><button type="button" data-v="trend">Verlauf</button><button type="button" data-v="drill">Übungen</button><button type="button" data-v="stats">Statistik</button></div></div>
       <div class="set-head-btns"><button type="button" id="btnBkDone" class="btn btn-primary btn-s"><span>Fertig</span></button></div>
     </div>
     <div id="bkPane" class="sh-pane bk-pane"></div>
@@ -4071,6 +4144,177 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   const api = { MAX, MIN, WIN, SEG, DRILLS, clean, add, stats, findings, strength, trend, drillSummary, takeCost };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.TMBook = api;
+})(typeof window !== "undefined" ? window : globalThis);
+
+/* TELEMARK – Statistik im Sprungbuch (seit 0.75, ohne DOM, in Node testbar).
+ *
+ * Wie die Statistik im American Football: jeder zählende Sprung als Box Score mit seinen Messwerten, dazu Spielerkarte, Splits,
+ * Serien und Bestwerte. Liegt nur am Gerät unter telemark.stats.v1, nicht im Spielstand und nicht online.
+ * Zwei getrennte Klassen (Mat 12.12.2026): n = normal (mit Reglement), o = Offene Klasse (mit Teilen aus der Werkstatt).
+ *
+ * Speicher: { v: 1, n: Klasse, o: Klasse }. Klasse: { j: Sprünge (neueste hinten, höchstens MAX bzw. MAX_OPEN),
+ *   a: Tage { Tagesnummer: [Sprünge, Stürze, Telemarks] }, s: Serien { t: Telemarks, s: ohne Sturz, p: perfekte Absprünge } je
+ *   [jetzt, beste], r: Bestwerte { rt Rating, au Ausschöpfung, fl Fluglage } je { v, t, h } }
+ * Sprung: { t Minuten seit 1970, h Schanze, m Modus (Schlüssel von MODE), n Sprung des Tages, g Luke, d Weite gewertet,
+ *   dm Weite gemessen (vor dem Abrunden auf halbe Meter), p Punkte, k Landung "t" Telemark | "2" ohne | "f" Sturz,
+ *   z Absprung "p" perfekt | "g" gut | "e" früh | "l" spät | "n" keiner, e ms daneben (+ = zu früh) oder null, v Tempo am Tisch km/h,
+ *   ft Flugzeit s, mh höchster Punkt über dem Hang m, f/l/r Fluglage, Vorlage, Balance in % der Flugzeit (oder null),
+ *   tl Tipp vor dem Aufsetzen s (oder null), y warum kein Telemark "h" hart | "l" spät | "r" schräg | "n" nicht getippt | "",
+ *   w Wind im Mittel m/s (+ = Aufwind), wm Windart "o" aus | "r" ruhig | "b" böig, dp Weitenpunkte, st Noten (Summe der drei
+ *   mittleren), jd Richternoten, wp Windpunkte, gp Lukenpunkte, i Idealweite (perfekter Absprung und Flug im selben Wind, mit
+ *   denselben Teilen, gemessen), tk Weite mit dem eigenen Absprung und perfektem Flug (gemessen), x 1 = Expertensprung,
+ *   vf höchstes Tempo im Flug km/h, ws Teile aus der Werkstatt (nur Offene Klasse) }
+ *
+ * CM-Rating (0 bis 100) wie das Passer Rating aus vier Vierteln zu je höchstens 25 Punkten; es zählt nur, was der Springer steuert:
+ *   Absprung 25 · (1 − |ms| / 60), Flug 25 · Fluglage in %, Landung 25 Telemark im Bestfenster, 15 Telemark sonst, 8 ohne, 0 Sturz,
+ *   Ausschöpfung 25 bei 100 % der Idealweite, 0 bei 90 % und darunter.
+ */
+(function (root) {
+  const MAX = 2000, MAX_OPEN = 500, WIN = 30, FORM = 20, MIN = 3, DAYS = 1500;
+  const L_BEST = 0.38, L_BAND = 0.09;   // Bestfenster des Telemark-Tipps wie physics.js (P.teleBest ± P.teleBand)
+  const MODE = { training: "Training", comp: "Wettkampf", champ: "Meisterschaft", group: "Gruppe", chal: "Herausforderung", mission: "Mission", daily: "Tageschallenge", open: "Werkstatt" };
+  const num = (v) => typeof v === "number" && isFinite(v);
+  const mean = (a) => (a.length ? a.reduce((s, v) => s + v, 0) / a.length : null);
+  const dayOf = (t) => { const d = new Date(t * 60000); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5); };
+  const hourOf = (t) => new Date(t * 60000).getHours();
+
+  // ---- ein Sprung
+  function quarters(e) {
+    if (!e || !num(e.dm) || !num(e.i) || e.i <= 0) return null;
+    const a = e.e == null || e.z === "n" ? 0 : 25 * Math.max(0, 1 - Math.abs(e.e) / 60);
+    const f = num(e.f) ? 25 * Math.max(0, Math.min(100, e.f)) / 100 : 0;
+    const l = e.k === "f" ? 0 : e.k === "2" ? 8 : num(e.tl) && Math.abs(e.tl - L_BEST) <= L_BAND + 1e-9 ? 25 : 15;
+    const w = 25 * Math.min(1, Math.max(0, (e.dm / e.i - 0.9) / 0.1));
+    return { a, f, l, w, total: a + f + l + w };
+  }
+  const rating = (e) => { const q = quarters(e); return q ? q.total : null; };
+  const aus = (e) => (e && num(e.i) && e.i > 0 && num(e.dm) ? (100 * e.dm) / e.i : null);
+  // Meter liegen gelassen: gesamt, davon Absprung (Idealweite − eigener Absprung) und Flug mit Landung (eigener Absprung − gemessen)
+  function lost(e) {
+    if (!e || !num(e.i) || !num(e.dm)) return null;
+    const all = e.i - e.dm;
+    if (!num(e.tk)) return { all, take: null, fly: null };
+    const pos = Math.max(0, all), take = Math.max(0, Math.min(pos, e.i - e.tk));
+    return { all, take, fly: pos - take, rawTake: e.i - e.tk, rawFly: e.tk - e.dm };
+  }
+  // Ampel je Teil für Listen: Absprung, Flug, Landung ("p" gut, "g" mittel, "x" schlecht)
+  function dots(e) {
+    return [e.z === "p" ? "p" : e.z === "g" ? "g" : "x", !num(e.f) ? "x" : e.f >= 70 ? "p" : e.f >= 45 ? "g" : "x", e.k === "t" ? "p" : e.k === "2" ? "g" : "x"];
+  }
+
+  // ---- Speicher
+  const blankCls = () => ({ j: [], a: {}, s: { t: [0, 0], s: [0, 0], p: [0, 0] }, r: {} });
+  const blank = () => ({ v: 1, n: blankCls(), o: blankCls() });
+  const OPT = ["n", "g", "dm", "p", "v", "vf", "ft", "mh", "f", "l", "r", "tl", "w", "dp", "st", "wp", "gp", "i", "tk"];
+  function cleanEntry(e) {
+    if (!e || typeof e !== "object" || !num(e.t) || typeof e.h !== "string" || !e.h || e.h.length > 40 || !MODE[e.m] || !num(e.d)) return null;
+    if (typeof e.k !== "string" || e.k.length !== 1 || !"t2f".includes(e.k) || typeof e.z !== "string" || e.z.length !== 1 || !"pgeln".includes(e.z)) return null;
+    const x = { t: e.t, h: e.h, m: e.m, d: e.d, k: e.k, z: e.z, e: num(e.e) ? Math.max(-150, Math.min(150, e.e)) : null };
+    for (const k of OPT) x[k] = num(e[k]) ? e[k] : null;
+    x.y = typeof e.y === "string" && e.y.length <= 1 && "hlrn".includes(e.y) ? e.y : "";
+    x.wm = typeof e.wm === "string" && e.wm.length === 1 && "orb".includes(e.wm) ? e.wm : "r";
+    x.jd = Array.isArray(e.jd) && e.jd.length <= 5 && e.jd.every(num) ? e.jd.slice() : null;
+    x.x = e.x ? 1 : 0;
+    if (Array.isArray(e.ws) && e.ws.length <= 8 && e.ws.every((p) => typeof p === "string" && p.length <= 16)) x.ws = e.ws.slice();
+    return x;
+  }
+  const pair = (p) => (Array.isArray(p) && p.length === 2 && p.every((v) => num(v) && v >= 0) ? [p[0], Math.max(p[0], p[1])] : [0, 0]);
+  const rec = (o) => (o && typeof o === "object" && num(o.v) && num(o.t) && typeof o.h === "string" ? { v: o.v, t: o.t, h: o.h } : null);
+  function cleanCls(o, max) {
+    const c = blankCls();
+    if (!o || typeof o !== "object" || Array.isArray(o)) return c;
+    c.j = (Array.isArray(o.j) ? o.j : []).map(cleanEntry).filter(Boolean).slice(-(max || MAX));
+    if (o.a && typeof o.a === "object") for (const k of Object.keys(o.a)) {
+      const v = o.a[k];
+      if (/^\d+$/.test(k) && Array.isArray(v) && v.length === 3 && v.every((n) => num(n) && n >= 0)) c.a[k] = v.slice();
+    }
+    if (o.s && typeof o.s === "object") for (const k of ["t", "s", "p"]) c.s[k] = pair(o.s[k]);
+    if (o.r && typeof o.r === "object") for (const k of ["rt", "au", "fl"]) { const r = rec(o.r[k]); if (r) c.r[k] = r; }
+    return c;
+  }
+  const clean = (o) => { const ok = !!o && typeof o === "object" && !Array.isArray(o); return { v: 1, n: cleanCls(ok ? o.n : null, MAX), o: cleanCls(ok ? o.o : null, MAX_OPEN) }; };
+  function streak(p, hit) { p[0] = hit ? p[0] + 1 : 0; if (p[0] > p[1]) p[1] = p[0]; }
+  // auf 0,1 gerundet: ein Gleichstand behält den früheren Sprung
+  function best(r, k, v, e) { const x = Math.round(v * 10) / 10; if (num(v) && (!r[k] || x > r[k].v)) r[k] = { v: x, t: e.t, h: e.h }; }
+  function add(c, e, max) {
+    const x = cleanEntry(e);
+    if (!x) return null;
+    const day = dayOf(x.t), a = c.a[day] || (c.a[day] = [0, 0, 0]);
+    a[0]++; if (x.k === "f") a[1]++; if (x.k === "t") a[2]++;
+    x.n = a[0];
+    c.j.push(x);
+    const m = max || MAX;
+    if (c.j.length > m) c.j.splice(0, c.j.length - m);
+    const keys = Object.keys(c.a);
+    if (keys.length > DAYS) keys.map(Number).sort((p, q) => p - q).slice(0, keys.length - DAYS).forEach((k) => delete c.a[k]);
+    streak(c.s.t, x.k === "t"); streak(c.s.s, x.k !== "f"); streak(c.s.p, x.z === "p");
+    best(c.r, "rt", rating(x), x);
+    best(c.r, "au", aus(x), x);
+    if (x.k !== "f") best(c.r, "fl", x.f, x);
+    return x;
+  }
+
+  // ---- Auswertungen (je Klasse)
+  function sum(L) {
+    const R = L.map(rating).filter(num), A = L.map(aus).filter(num), stood = L.filter((e) => e.k !== "f");
+    return { n: L.length, rating: mean(R), aus: mean(A), tele: stood.length ? stood.filter((e) => e.k === "t").length / stood.length : null,
+      falls: L.length ? L.filter((e) => e.k === "f").length / L.length : null };
+  }
+  // Spielerkarte aus den letzten WIN Sprüngen; Vergleich mit den WIN davor, Form = Rating der letzten FORM Sprünge
+  function card(c, win) {
+    const w = win || WIN, L = c.j.slice(-w), P = c.j.slice(-2 * w, -w), Q = L.map(quarters).filter(Boolean);
+    const errs = L.filter((e) => e.e != null && e.z !== "n").map((e) => Math.abs(e.e)), fl = L.filter((e) => num(e.f)).map((e) => e.f);
+    const prev = P.map(rating).filter(num);
+    let far = null;   // weitester gestandener Sprung der ganzen Liste
+    for (const e of c.j) if (e.k !== "f" && (!far || e.d > far.d)) far = e;
+    return Object.assign(sum(L), {
+      all: c.j.length, since: c.j.length ? c.j[0].t : null, rated: Q.length,
+      q: Q.length ? { a: mean(Q.map((q) => q.a)), f: mean(Q.map((q) => q.f)), l: mean(Q.map((q) => q.l)), w: mean(Q.map((q) => q.w)) } : null,
+      prev: prev.length >= MIN ? mean(prev) : null, err: mean(errs), field: mean(fl),
+      form: c.j.slice(-FORM).map(rating), far: far ? { d: far.d, h: far.h, t: far.t } : null,
+    });
+  }
+  const SPLITS = {
+    hill: { name: "Schanze", all: true, rows: [["n", "Normalschanze"], ["l", "Großschanze"], ["f", "Flugschanze"]],
+      of: (e, o) => { const hs = o && o.hs ? o.hs(e.h) : null; return !num(hs) ? null : hs < 110 ? "n" : hs < 185 ? "l" : "f"; } },
+    each: { name: "Schanze", all: false, rows: null, of: (e) => e.h },   // jede Schanze für sich, die meistgesprungenen zuerst (Offene Klasse)
+    wind: { name: "Wind", all: true, rows: [["o", "ohne Wind"], ["t", "Rückenwind"], ["c", "kaum Wind"], ["h", "Aufwind"], ["b", "Böen"]],
+      of: (e) => (e.wm === "o" ? "o" : e.wm === "b" ? "b" : !num(e.w) ? null : e.w < -0.2 ? "t" : e.w > 0.2 ? "h" : "c") },
+    mode: { name: "Modus", all: false, rows: Object.keys(MODE).map((k) => [k, MODE[k]]), of: (e) => e.m },
+    try: { name: "Versuch", all: true, rows: [["1", "1. Sprung des Tages"], ["2", "2. bis 10. Sprung"], ["3", "11. bis 30. Sprung"], ["4", "ab dem 31. Sprung"]],
+      of: (e) => (!num(e.n) ? null : e.n <= 1 ? "1" : e.n <= 10 ? "2" : e.n <= 30 ? "3" : "4") },
+    time: { name: "Uhrzeit", all: true, rows: [["m", "morgens"], ["d", "tagsüber"], ["e", "abends"], ["n", "nachts"]],
+      of: (e) => { const h = hourOf(e.t); return h >= 5 && h < 11 ? "m" : h >= 11 && h < 18 ? "d" : h >= 18 && h < 23 ? "e" : "n"; } },
+  };
+  const DIMS = { n: ["hill", "wind", "mode", "try", "time"], o: ["each", "wind", "mode", "try", "time"] };   // Offene Klasse: jede Schanze für sich (Gigant)
+  function splits(c, dim, o) {
+    const D = SPLITS[dim];
+    if (!D) return [];
+    let rows = D.rows;
+    if (!rows) {
+      const cnt = {};
+      for (const e of c.j) cnt[e.h] = (cnt[e.h] || 0) + 1;
+      rows = Object.keys(cnt).sort((p, q) => cnt[q] - cnt[p] || (p < q ? -1 : 1)).slice(0, 6).map((k) => [k, o && o.name ? o.name(k) : k]);
+    }
+    return rows.map(([k, label]) => Object.assign({ k, label }, sum(c.j.filter((e) => D.of(e, o) === k)))).filter((r) => D.all || r.n > 0);
+  }
+  // Serien (jetzt, beste), Tage in Folge, meiste Sprünge an einem Tag, Bestwerte
+  function records(c, today) {
+    const days = Object.keys(c.a).map(Number).sort((p, q) => p - q);
+    let run = 0, top = 0, prev = null, most = null;
+    for (const d of days) {
+      run = prev != null && d === prev + 1 ? run + 1 : 1; top = Math.max(top, run); prev = d;
+      const n = c.a[d][0];
+      if (!most || n > most.n) most = { n, day: d };
+    }
+    const cur = prev != null && num(today) && today - prev <= 1 ? run : 0;
+    return { tele: c.s.t.slice(), safe: c.s.s.slice(), perf: c.s.p.slice(), days: [cur, top], most, rt: c.r.rt || null, au: c.r.au || null, fl: c.r.fl || null };
+  }
+
+  const api = { MAX, MAX_OPEN, WIN, FORM, MIN, MODE, SPLITS, DIMS, L_BEST, L_BAND, dayOf, hourOf, quarters, rating, aus, lost, dots,
+    blank, blankCls, cleanEntry, clean, add, sum, card, splits, records };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.TMStats = api;
 })(typeof window !== "undefined" ? window : globalThis);
 
 /* Cold Medal – Sichtungen am Giganten (seit 0.71): was einem auf einem langen Flug begegnet.
@@ -13322,8 +13566,8 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
 /* TELEMARK – Spielablauf, Kamera, Steuerung, HUD, Wertung, Wettkampf, Partymodus (Hot-Seat), Herausforderung per Link, Wiederholung, Einstellungen. */
 (function () {
   "use strict";
-  const Hill = window.TMHill, Ph = window.TMPhys, RM = window.TMRender, CP = window.TMComp, FIG = window.CMFigur, PASS = window.CMPass, Bk = window.TMBook;
-  const VERSION = "0.74";
+  const Hill = window.TMHill, Ph = window.TMPhys, RM = window.TMRender, CP = window.TMComp, FIG = window.CMFigur, PASS = window.CMPass, Bk = window.TMBook, St = window.TMStats;
+  const VERSION = "0.75";
   // Seiten-Einstellungen aus dem Build (eigenes Hosting: Adresse, Impressum); im claude.ai-Artefakt leer
   const SITE = Object.assign({ web: false, url: "", impressum: null }, {"web": true, "url": "https://matpeins-debug.github.io/TELEMARK/", "hoster": "GitHub Pages (GitHub Inc., USA)", "drittland": "GitHub ist nach dem EU-US Data Privacy Framework zertifiziert; die Übermittlung in die USA stützt sich auf den Angemessenheitsbeschluss der EU-Kommission dazu.", "impressum": {"name": "", "adresse": "", "mail": ""}, "sb": {"url": "https://pqpvgkslozsekjywpdrf.supabase.co", "key": "sb_publishable_KkKe9jchmXYp_-OEmB8WLQ_gZLXrRhF"}} || {});
   // Online (Supabase): Gruppen mit Live-Rangliste und Spielstand per Code. Nur auf der eigenen Seite eingerichtet, im Artefakt aus.
@@ -13407,6 +13651,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r="1.1" fill="currentColor" stroke="none"/>',
     image: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M4.5 17.5l5-4.5 3.5 3 3-2.5 4 3.5"/>',
     link: '<path d="M10.2 13.8a4.4 4.4 0 0 0 6.2 0l3-3a4.4 4.4 0 0 0-6.2-6.2l-1.3 1.3"/><path d="M13.8 10.2a4.4 4.4 0 0 0-6.2 0l-3 3a4.4 4.4 0 0 0 6.2 6.2l1.3-1.3"/>',
+    stats: '<path d="M4 20h16"/><path d="M7 16.5v-4"/><path d="M12 16.5v-9"/><path d="M17 16.5V5"/>',
     dice: '<rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="8.6" cy="8.6" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.4" cy="15.4" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/>',
   };
   const icon = (n, size, sw) => `<svg width="${size || 20}" height="${size || 20}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw || 2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
@@ -14435,7 +14680,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   function startInrun() {
     if (!J || J.phase !== "gate" || jc.light !== "green") return;
     J.start(); vib(15);
-    jc.simBase = { wind: CP.shiftWind(J.wind, J.t), gate: J.gate, refGate: J.refGate, seed: jc.seed, gear: jc.gear };
+    jc.simBase = { wind: CP.shiftWind(J.wind, J.t), gate: J.gate, refGate: J.refGate, seed: jc.seed, gear: jc.gear, fx: ctxMode === "open" || H.open ? Object.assign({ glide: true }, wsFx()) : null };
     if (jc.beginner && !J.glide) jc.ideal = idealFlight();
   }
   // Ideale Flugkurve für Anfänger: derselbe Sprung, aber perfekt gesprungen (wie die KI-Spitze ohne Fehler)
@@ -14465,7 +14710,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   // und perfekt ohne Wind. Die Unterschiede zeigen, wo die Meter geblieben sind.
   function simJump(base, o) {
     const g = !o.std && base.gear ? base.gear : { muK: 1, aero: 1, rollK: 1 };   // o.std: derselbe Sprung mit Standardmaterial
-    const j = new Ph.Jump(H, { gate: base.gate, refGate: base.refGate, wind: o.calm ? Ph.makeWind("off", 1) : base.wind, seed: base.seed, muK: g.muK, aero: g.aero, rollK: g.rollK });
+    const j = new Ph.Jump(H, Object.assign({ gate: base.gate, refGate: base.refGate, wind: o.calm ? Ph.makeWind("off", 1) : base.wind, seed: base.seed, muK: g.muK, aero: g.aero, rollK: g.rollK }, !o.std && base.fx ? base.fx : null));
     j.start();
     const path = [];
     for (let i = 0; i < 240 * 30 && !j.landing; i++) {
@@ -14479,8 +14724,9 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       j.step(STEP);
     }
     if (!j.landing) return null;
-    path.push([j.landing.x, Hill.groundAt(H, j.landing.x).y]);
-    return { d: j.landing.dist, path };
+    const gl = Hill.groundAt(H, j.landing.x);
+    path.push([j.landing.x, gl.y]);
+    return { d: j.landing.dist, dm: gl.d, path };   // dm: gemessen, vor dem Abrunden (Statistik)
   }
   function analyseJump(r) {
     const b = jc.simBase;
@@ -14743,12 +14989,172 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   function fillBook() {
     segSet("segBookTab", bookTab);
     $("segBookTab").querySelectorAll("button").forEach((b) => { b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(b.dataset.v === bookTab)); });
-    $("bkPane").innerHTML = bookTab === "take" ? bookTakeHtml() : bookTab === "trend" ? bookTrendHtml() : bookTab === "drill" ? bookDrillHtml() : bookFindHtml();
-    $("bkPane").scrollTop = 0;
+    const pane = $("bkPane");
+    pane.classList.toggle("ss-pane", bookTab === "stats");
+    pane.innerHTML = bookTab === "take" ? bookTakeHtml() : bookTab === "trend" ? bookTrendHtml() : bookTab === "drill" ? bookDrillHtml() : bookTab === "stats" ? bookStatsHtml() : bookFindHtml();
+    fillIcons(pane);
+    pane.scrollTop = 0;
     if (!book.seen && book.j.length >= Bk.MIN) { book.seen = 1; bookSave(); }
     $("btnBook").classList.toggle("dot", false);
   }
   function openBook(tab) { bookSum = null; bookTab = tab || "find"; setOverlay("book"); }
+
+  // ------------------------------------------------------------------ Statistik im Sprungbuch (seit 0.75)
+  // Jeder zählende Sprung mit seinen Messwerten am Gerät unter telemark.stats.v1 (src/stats.js), in zwei getrennten Klassen (Mat):
+  // normal (wie das Sprungbuch: ohne Anfängerhilfen, nicht Übungssprung, Party, 1928) und Offene Klasse (Werkstatt, Gigant, offene
+  // Online-Runden). Idealweite und Weite mit dem eigenen Absprung rechnet simJump für denselben Sprung nach (mit denselben Teilen),
+  // ungerundet. Reiter „Statistik“ im Sprungbuch: Karte (Spielerkarte), Sprünge (Liste, Antippen = Box Score), Splits, Rekorde.
+  const STATS_KEY = "telemark.stats.v1";
+  const stats = (() => { let o = null; try { o = JSON.parse(localStorage.getItem(STATS_KEY) || "null"); } catch (e) { o = null; } return St.clean(o); })();
+  function statsSave() {
+    try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); }
+    catch (e) {   // Speicher voll: die ältere Hälfte der Sprünge fällt weg, Serien und Bestwerte bleiben
+      try { for (const c of [stats.n, stats.o]) c.j.splice(0, c.j.length >> 1); localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch (e2) { /* voll oder gesperrt */ }
+    }
+  }
+  const statMode = (open) => (open ? (ctxMode === "open" ? "open" : "group") : ctxMode === "comp" ? (champ ? "champ" : "comp") : ctxMode === "chal" ? (chal && chal.grp ? "group" : "chal") : ctxMode);
+  const r2 = (v) => (typeof v === "number" && isFinite(v) ? Math.round(v * 100) / 100 : null);
+  function statEntry(sc, entry, open) {
+    const a = jumpKey(sc), L = J.landing, b = jc.simBase, wm = J.wind.mode;
+    const ideal = b ? simJump(b, { tau: Ph.P.tauIdeal }) : null;
+    const take = ideal ? simJump(b, J.tauTap != null ? { tau: J.tauTap } : { tau: null, airTap: !!J.lateAirTap }) : null;
+    const e = { t: Math.round(Date.now() / 60000), h: H.key, m: statMode(open), g: J.gate, d: sc.dist, dm: r2(Hill.groundAt(H, L.x).d), p: sc.total, k: a.k, z: a.z, e: a.e,
+      v: r2(entry.v), vf: r2(entry.vFl), ft: r2(J.tf), mh: r2(J.stats.maxH), f: sc.inField, l: sc.inLean, r: sc.inRoll, tl: L.dtL != null ? r2(L.dtL) : null,
+      y: sc.kind === "twofoot" ? ({ hard: "h", late: "l", roll: "r" }[L.why] || "n") : "", w: r2(sc.wind), wm: wm === "off" ? "o" : wm === "strong" ? "b" : "r",
+      dp: sc.distPts, st: sc.style, jd: sc.judges ? sc.judges.slice() : null, wp: sc.windPts, gp: sc.gatePts,
+      i: ideal ? r2(ideal.dm) : null, tk: take ? r2(take.dm) : null, x: jc.expert ? 1 : 0 };
+    if (open) e.ws = WS_SLOTS.map(([slot]) => S.ws.eq[slot]).filter((id) => WS[id] && wsOwn(id));
+    return e;
+  }
+  function statsAdd(sc, entry, open) {
+    try { St.add(open ? stats.o : stats.n, statEntry(sc, entry, open), open ? St.MAX_OPEN : St.MAX); statsSave(); } catch (e) { /* die Statistik darf keinen Sprung aufhalten */ }
+  }
+
+  // ---- Reiter „Statistik“: Unterreiter Karte, Sprünge, Splits, Rekorde; Klasse normal oder offen
+  let statTab = "card", statSel = null, statCls = "n", statDim = { n: "hill", o: "each" };
+  const statC = () => stats[statCls];
+  const hillHS = (k) => { const d = Hill.HILLS.find((h) => h.key === k); return d ? d.HS : null; };
+  const hillKp = (k) => { const d = Hill.HILLS.find((h) => h.key === k); return d ? d.K : null; };
+  const ssPct = (v) => (v == null ? "–" : `${Math.round(v * 100)} %`);
+  const ssSgn = (v) => `${v < 0 ? "−" : "+"}${fmt1(Math.abs(v))}`;
+  const ssDate = (t) => { const d = new Date(t * 60000); return `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`; };
+  const ssDay = (n) => { const d = new Date(n * 864e5); return `${d.getUTCDate()}.${d.getUTCMonth() + 1}.${d.getUTCFullYear()}`; };
+  function ssWhen(t) {
+    const d = new Date(t * 60000), hm = `${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`, ago = St.dayOf(Math.round(Date.now() / 60000)) - St.dayOf(t);
+    return ago === 0 ? `heute ${hm}` : ago === 1 ? `gestern ${hm}` : `${d.getDate()}.${d.getMonth() + 1}. ${hm}`;
+  }
+  const ssTile = (k, v, s) => `<div class="dt"><span class="dt-k">${k}</span><span class="dt-v">${esc(nb(String(v)))}</span><span class="dt-s">${s ? esc(nb(s)) : "&nbsp;"}</span></div>`;
+  // Rating in vier Vierteln: das schwächste rot, die anderen in Druckfarbe
+  function ssBars(q) {
+    const parts = [["Absprung", q.a], ["Flug", q.f], ["Landung", q.l], ["Ausschöpfung", q.w]], low = Math.min(q.a, q.f, q.l, q.w);
+    return `<div class="ss-bars">` + parts.map(([n, v]) => `<span class="ss-bn">${n}</span><span class="ss-bt"><i class="${v === low ? "low" : ""}" style="width:${(Math.max(0, Math.min(25, v)) * 4).toFixed(1)}%"></i></span><b class="ss-bv">${fmt1(v)}</b>`).join("") + `</div>`;
+  }
+  // Form: das Rating der letzten Sprünge als Säulen, der neueste rot; ohne Rating ein kurzer Strich
+  function ssForm(v) {
+    const W = 600, Hh = 40, n = v.length, bw = Math.min(24, (W - (n - 1) * 5) / Math.max(1, n)), x0 = W - n * bw - (n - 1) * 5;
+    return `<svg class="ss-fsvg" viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="xMaxYMax meet" aria-hidden="true"><line class="ss-f0" x1="0" y1="${Hh - 0.5}" x2="${W}" y2="${Hh - 0.5}"/>` +
+      v.map((r, i) => { const x = (x0 + i * (bw + 5)).toFixed(1), h = r == null ? 2 : Math.max(2, (r / 100) * (Hh - 2)); return `<rect class="${i === n - 1 ? "now" : r == null ? "none" : ""}" x="${x}" y="${(Hh - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}"/>`; }).join("") + `</svg>`;
+  }
+  const ssNone = () => (statCls === "o"
+    ? bkEmpty("Noch kein Sprung in der Offenen Klasse.", "Hier zählen die Sprünge mit Teilen aus der Werkstatt: allein, am Giganten und in offenen Gruppenrunden. Getrennt von den Sprüngen nach Reglement.")
+    : bkEmpty("Noch kein Sprung in der Statistik.", `Ab jetzt zählt jeder Sprung ohne Anfängerhilfen, in allen Modi außer Party und Offener Klasse. Die Statistik merkt sich bis zu ${St.MAX} Sprünge, nur auf diesem Gerät.`));
+  function statCardHtml() {
+    const c = St.card(statC());
+    if (!c.n) return ssNone();
+    const d = c.prev != null && c.rating != null ? c.rating - c.prev : null;
+    const head = `<div class="ss-rate"><span class="kicker">CM-RATING · LETZTE ${c.n}</span><b class="ss-big">${c.rating != null ? fmt1(c.rating) : "–"}${d != null && Math.abs(d) >= 0.05 ? `<em class="ss-d ${d > 0 ? "up" : "dn"}">${d > 0 ? "▲" : "▼"} ${fmt1(Math.abs(d))}</em>` : ""}</b>${c.q ? ssBars(c.q) : ""}</div>`;
+    const falls = Math.round((c.falls || 0) * c.n);
+    const tiles = [["SPRÜNGE", c.all, `seit ${ssDate(c.since)}`], ["AUSSCHÖPFUNG", c.aus != null ? `${fmt1(c.aus)} %` : "–", "der Idealweite"], statCls === "o" ? ["WEITESTER", c.far ? `${fmt1(c.far.d)} m` : "–", c.far ? hillShort(c.far.h) : ""] : ["TELEMARK", ssPct(c.tele), "der gestandenen"],
+      ["STÜRZE", ssPct(c.falls), `${falls} von ${c.n}`], ["ABSPRUNG", c.err != null ? `${Math.round(c.err)} ms` : "–", "im Mittel daneben"], ["FLUGLAGE", c.field != null ? `${Math.round(c.field)} %` : "–", "der Flugzeit ideal"]];
+    return `<div class="ss-card">${head}<div class="ss-tiles">${tiles.map(([k, v, s]) => ssTile(k, v, s)).join("")}</div></div>` +
+      `<div class="ss-form"><span class="kicker">FORM · LETZTE ${c.form.length}</span>${ssForm(c.form)}</div>`;
+  }
+  const SS_ZONE = { p: "perfekt", g: "gut", e: "zu früh", l: "zu spät", n: "kein Absprung" };
+  const SS_WHY = { h: "harte Landung", l: "zu spät getippt", r: "zu schräg", n: "nicht getippt" };
+  function statLogHtml() {
+    const L = statC().j;
+    if (!L.length) return ssNone();
+    const rows = [];
+    for (let i = L.length - 1; i >= Math.max(0, L.length - 200); i--) {
+      const e = L[i], rt = St.rating(e);
+      rows.push(`<button type="button" class="ss-row" data-i="${i}"><span class="ss-c1">${esc(nb(ssWhen(e.t)))}</span><span class="ss-c2">${esc(hillShort(e.h))}</span><span class="ss-c3">${esc(St.MODE[e.m])}</span>` +
+        `<span class="ss-n">${esc(nb(fmt1(e.d) + " m"))}</span><span class="ss-n">${fmt1(e.p)}</span><span class="ss-n ss-rt">${rt != null ? fmt1(rt) : "–"}</span>` +
+        `<span class="ss-dots">${St.dots(e).map((x) => `<i class="ss-dot ${x}"></i>`).join("")}</span></button>`);
+    }
+    return `<div class="ss-lhead"><span>WANN</span><span>SCHANZE</span><span>MODUS</span><span class="ta-r">WEITE</span><span class="ta-r">PUNKTE</span><span class="ta-r">RATING</span><span>A&nbsp;F&nbsp;L</span></div>` +
+      `<div class="ss-list">${rows.join("")}</div>`;
+  }
+  function statBoxHtml(e) {
+    const q = St.quarters(e), lo = St.lost(e), au = St.aus(e), K = hillKp(e.h), open = statCls === "o";
+    const wind = e.wm === "o" ? ["aus", ""] : Math.abs(e.w || 0) < 0.05 ? ["0,0 m/s", "windstill"] : [`${fmt1(Math.abs(e.w))} m/s`, `${e.w < 0 ? "Rückenwind" : "Aufwind"}${open ? "" : ` · ${ssSgn(e.wp || 0)}`}`];
+    const ws = (e.ws || []).filter((id) => WS[id]).map((id) => WS[id].n);
+    const tiles = [
+      ["TEMPO", e.v != null ? `${fmt1(e.v)} km/h` : "–", `am Tisch · Luke ${e.g}`],
+      ["ABSPRUNG", e.z === "n" ? "verpasst" : `${Math.abs(e.e)} ms ${e.e > 0 ? "früh" : e.e < 0 ? "spät" : ""}`.trim(), SS_ZONE[e.z]],
+      ["FLUGZEIT", e.ft != null ? `${fmt1(e.ft)} s` : "–", e.mh != null ? `bis ${fmt1(e.mh)} m hoch` : ""],
+      ["FLUGLAGE", e.f != null ? `${e.f} %` : "–", e.l != null && e.r != null ? (e.l <= e.r ? `Vorlage ${e.l} %` : `Balance ${e.r} %`) : ""],
+      ["LANDUNG", { t: "Telemark", 2: "beidbeinig", f: "Sturz" }[e.k], e.tl != null && e.k !== "f" ? `Tipp ${e.tl.toFixed(2).replace(".", ",")} s vorher` : SS_WHY[e.y] || ""],
+      open ? ["TEILE", ws.length ? `${ws.length} von ${WS_SLOTS.length}` : "keine", ws.length ? "aus der Werkstatt" : "Serienmaterial"] : ["WIND", wind[0], wind[1]],
+      open ? ["FLUGTEMPO", e.vf != null ? `${fmt1(e.vf)} km/h` : "–", "Höchstwert"] : ["NOTEN", e.st != null ? fmt1(e.st) : "–", e.jd ? e.jd.map((v) => (v % 1 ? fmt1(v) : String(v))).join(" ") : ""],
+      open ? ["LUFT", wind[0], wind[1]] : ["WEITENPUNKTE", e.dp != null ? fmt1(e.dp) : "–", e.gp ? `Luke ${ssSgn(e.gp)}` : K ? `K-Punkt ${K} m` : ""],
+      ["IDEALWEITE", e.i != null ? `${fmt1(e.i)} m` : "–", au != null ? `${fmt1(au)} % erreicht` : ""],
+    ];
+    let lostH = "";
+    if (lo) {
+      const tk = lo.take || 0, fl = lo.fly || 0, all = Math.max(0, lo.all), sumP = tk + fl;
+      const seg = (v, other, lbl) => `<span class="ss-ls${v >= other ? " big" : ""}" style="flex:${(v / sumP).toFixed(3)} 1 0"><span>${lbl} ${fmt1(v)} m</span></span>`;
+      lostH = `<div class="ss-lost"><span class="kicker">METER LIEGEN GELASSEN</span><b>${esc(nb(fmt1(all) + " m"))}</b>` +
+        (sumP >= 0.05 && lo.take != null ? `<span class="ss-lbar">${tk >= 0.05 ? seg(tk, fl, "Absprung") : ""}${fl >= 0.05 ? seg(fl, tk, "Flug") : ""}</span>` : `<span class="ss-lnote">${lo.all < -0.05 ? `${fmt1(-lo.all)} m weiter als die Idealweite.` : all < 0.05 ? "Mehr war bei diesem Wind nicht drin." : ""}</span>`) + `</div>`;
+    }
+    return `<div class="ss-box"><div class="ss-bl"><div class="ss-bbig"><div><b>${esc(nb(fmt1(e.d) + " m"))}</b><span>Weite</span></div><div><b>${fmt1(e.p)}</b><span>Punkte</span></div><div><b>${q ? fmt1(q.total) : "–"}</b><span>CM-Rating</span></div></div>${q ? ssBars(q) : ""}</div>` +
+      `<div class="ss-bt9">${tiles.map(([k, v, s]) => ssTile(k, v, s)).join("")}</div></div>${lostH}`;
+  }
+  function statSplitHtml() {
+    const c = statC();
+    if (!c.j.length) return ssNone();
+    const dim = statDim[statCls], D = St.SPLITS[dim], rows = St.splits(c, dim, { hs: hillHS, name: hillShort });
+    const segH = `<div class="seg seg-s ss-dims" role="radiogroup" aria-label="Aufteilen nach">${St.DIMS[statCls].map((k) => `<button type="button" data-dim="${k}" aria-checked="${k === dim}">${St.SPLITS[k].name}</button>`).join("")}</div>`;
+    const body = rows.map((r) => `<div class="ss-srow${r.n ? "" : " none"}"><span class="ss-sl">${esc(nb(r.label))}</span><span class="ta-r">${r.n}</span>` +
+      `<span class="ss-sbar"><i style="width:${r.rating != null ? Math.max(0, Math.min(100, r.rating)).toFixed(1) : 0}%"></i></span><b class="ta-r">${r.rating != null ? fmt1(r.rating) : "–"}</b>` +
+      `<span class="ta-r">${r.aus != null ? esc(nb(fmt1(r.aus) + " %")) : "–"}</span><span class="ta-r">${ssPct(r.tele)}</span><span class="ta-r">${ssPct(r.falls)}</span></div>`).join("");
+    return segH + `<div class="ss-shead"><span>${D.name.toUpperCase()}</span><span class="ta-r">SPRÜNGE</span><span>CM-RATING</span><span></span><span class="ta-r">AUSSCHÖPFUNG</span><span class="ta-r">TELEMARK</span><span class="ta-r">STÜRZE</span></div>` +
+      `<div class="ss-srows">${body}</div>`;
+  }
+  function statRecHtml() {
+    const c = statC(), R = St.records(c, St.dayOf(Math.round(Date.now() / 60000)));
+    if (!c.j.length && !R.rt) return ssNone();
+    const at = (o) => (o ? `${hillShort(o.h)} · ${ssDate(o.t)}` : "");
+    const ser = [["TELEMARKS", R.tele], ["OHNE STURZ", R.safe], ["PERFEKTE ABSPRÜNGE", R.perf], ["TAGE GESPRUNGEN", R.days]];
+    const bests = [["HÖCHSTES RATING", R.rt ? fmt1(R.rt.v) : "–", at(R.rt)], ["BESTE AUSSCHÖPFUNG", R.au ? `${fmt1(R.au.v)} %` : "–", at(R.au)],
+      ["BESTE FLUGLAGE", R.fl ? `${Math.round(R.fl.v)} %` : "–", at(R.fl)], ["BESTER TAG", R.most ? `${R.most.n} ${R.most.n === 1 ? "Sprung" : "Sprünge"}` : "–", R.most ? ssDay(R.most.day) : ""]];
+    return `<span class="kicker ss-k">IN FOLGE · BESTWERT, DARUNTER JETZT</span><div class="ss-rt4">${ser.map(([k, p]) => ssTile(k, p[1], `jetzt ${p[0]}`)).join("")}</div>` +
+      `<span class="kicker ss-k">BESTWERTE</span><div class="ss-rt4">${bests.map(([k, v, s]) => ssTile(k, v, s)).join("")}</div>` +
+      `<p class="sh-foot">${esc(nb(statCls === "o" ? "Die offenen Rekorde je Schanze stehen in der Werkstatt." : "Weiteste Sprünge je Schanze und Messwert-Rekorde wie die schnellste Anfahrt stehen unter Deine Rekorde."))}</p>`;
+  }
+  // Kopfzeile des Reiters: Unterreiter und Klasse; im Box Score „‹ Sprünge“ und der Sprung
+  function statNavHtml(sel) {
+    const cls = `<div class="seg seg-s ss-cls" role="radiogroup" aria-label="Klasse"><button type="button" data-cls="n" aria-checked="${statCls === "n"}">Reglement</button><button type="button" data-cls="o" aria-checked="${statCls === "o"}">Offene Klasse</button></div>`;
+    if (sel) return `<div class="ss-nav"><button type="button" class="btn btn-secondary btn-s ss-back"><span class="ico" data-icon="chev-left" data-size="16"></span><span>Sprünge</span></button>` +
+      `<span class="ss-btitle">${esc(nb(`${hillShort(sel.h)} · ${St.MODE[sel.m]} · ${ssWhen(sel.t)}`))}</span></div>`;
+    const tabs = [["card", "Karte"], ["log", "Sprünge"], ["split", "Splits"], ["rec", "Rekorde"]];
+    return `<div class="ss-nav"><div class="seg seg-s ss-tabs" role="tablist" aria-label="Statistik">${tabs.map(([k, n]) => `<button type="button" role="tab" data-st="${k}" aria-checked="${k === statTab}" aria-selected="${k === statTab}">${n}</button>`).join("")}</div>${cls}</div>`;
+  }
+  function bookStatsHtml() {
+    const sel = statTab === "log" && statSel != null ? statC().j[statSel] || null : null;
+    if (!sel) statSel = null;
+    return statNavHtml(sel) + `<div class="ss-body${sel ? " ss-boxv" : ""}">` + (sel ? statBoxHtml(sel) : statTab === "log" ? statLogHtml() : statTab === "split" ? statSplitHtml() : statTab === "rec" ? statRecHtml() : statCardHtml()) + `</div>`;
+  }
+  // Klicks im Reiter Statistik; true = erledigt
+  function bookStatsClick(e) {
+    const t = e.target, st = t.closest("[data-st]"), cls = t.closest("[data-cls]"), dim = t.closest("[data-dim]"), row = t.closest(".ss-row"), back = t.closest(".ss-back");
+    if (st) { statTab = st.dataset.st; statSel = null; }
+    else if (cls) { statCls = cls.dataset.cls; statSel = null; }
+    else if (dim) statDim[statCls] = dim.dataset.dim;
+    else if (row) statSel = +row.dataset.i;
+    else if (back) statSel = null;
+    else return false;
+    Snd.ensure(); fillBook(); return true;
+  }
 
   // ------------------------------------------------------------------ Offene Klasse (seit 0.70): Springen ohne Materialregeln
   // Eigener Modus (ctxMode "open"): Teile aus der Werkstatt im Shop, Luke fest (Standardluke), Wind aus, gewertet wird nur die Weite,
@@ -15502,7 +15908,8 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       if (!pg.includes(key)) { pg.unshift(key); if (pg.length > 60) pg.length = 60; credit(50, chal.club && chal.club.leg > 1 ? `Gruppe: Runde ${chal.club.leg} gesprungen` : "Online-Gruppe: mitgesprungen", entry); }
     }
     if (ctxMode === "training" && !jc.practice) { try { entry.ana = analyseJump(entry); } catch (e) { entry.ana = null; } }
-    if (mine && !jc.practice && !jc.beginner && !H.era) bookAdd(sc);
+    if (mine && !jc.practice && !jc.beginner && !H.era) { bookAdd(sc); statsAdd(sc, entry, false); }
+    if (openJ && ctxMode !== "hot" && !jc.practice && !jc.beginner && !H.era) statsAdd(sc, entry, true);   // Offene Klasse: eigene Statistik (Mat 12.12.2026)
     if (mine && !jc.practice && !jc.beginner) {
       const t = S.st || (S.st = {});
       if (sc.kind === "fall") t.falls = (t.falls || 0) + 1; if (sc.zone === "perfect") t.perfect = (t.perfect || 0) + 1; t.n = (t.n || 0) + 1; t.pts = (t.pts || 0) + sc.total;
@@ -19212,7 +19619,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   on("btnBook", () => openBook("find"));
   on("btnBkDone", () => setOverlay(null));
   seg("segBookTab", (v) => { bookTab = v; fillBook(); });
-  $("bkPane").addEventListener("click", (e) => { const b = e.target.closest("[data-drill]"); if (b) { Snd.ensure(); startDrill(b.dataset.drill); } });
+  $("bkPane").addEventListener("click", (e) => { const b = e.target.closest("[data-drill]"); if (b) { Snd.ensure(); startDrill(b.dataset.drill); return; } if (bookTab === "stats") bookStatsClick(e); });
   on("btnTutSkip", () => { S.tutorialDone = true; S.physicsNew = false; S.flightNew = false; save(); practiceLeft = 0; ctxMode = "training"; if (chalPending) startChal(); else newJump(); });
   on("btnTutGo", () => { practiceLeft = 3; ctxMode = "training"; newJump(); });
   on("btnSettings", () => openSettings("title"));
@@ -19442,7 +19849,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       return;
     }
     if (e.key === "Escape" || e.key === "p" || e.key === "P") {
-      if (overlay === "jcard") closeJcard(); else if (overlay === "add") { addCtx = null; setOverlay(null); } else if (overlay === "settings") closeSettings(); else if (overlay === "shop") closeShop(); else if (overlay === "jumper") closeJumper(); else if (overlay === "pause" || overlay === "records" || overlay === "hill" || overlay === "book") setOverlay(null); else if (overlay === "info") closeInfo(); else if (overlay === "pic") setOverlay(null); else if (overlay === "fb") { if (fb) fb.close(); else setOverlay(null); } else if (mode === "club") { clearTimeout(clubT); openMulti(); } else if (mode === "arcade" || mode === "chal" || mode === "multi") goTitle(); else pause();
+      if (overlay === "jcard") closeJcard(); else if (overlay === "add") { addCtx = null; setOverlay(null); } else if (overlay === "settings") closeSettings(); else if (overlay === "shop") closeShop(); else if (overlay === "jumper") closeJumper(); else if (overlay === "pause" || overlay === "records" || overlay === "hill" || overlay === "book") { if (overlay === "book" && bookTab === "stats" && statSel != null) { statSel = null; fillBook(); } else setOverlay(null); } else if (overlay === "info") closeInfo(); else if (overlay === "pic") setOverlay(null); else if (overlay === "fb") { if (fb) fb.close(); else setOverlay(null); } else if (mode === "club") { clearTimeout(clubT); openMulti(); } else if (mode === "arcade" || mode === "chal" || mode === "multi") goTitle(); else pause();
       return;
     }
     if (overlay) return;
@@ -19831,7 +20238,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   on("btnReset", () => {
     const b = $("btnReset");
     if (Date.now() - resetArm > 4000) { resetArm = Date.now(); txt(b.querySelector("span"), "Nochmal tippen"); b.classList.add("warn"); setTimeout(() => { if (Date.now() - resetArm >= 3900) { txt(b.querySelector("span"), "Zurücksetzen"); b.classList.remove("warn"); } }, 4000); return; }
-    try { localStorage.removeItem(BOOK_KEY); } catch (e) { /* kein Speicher */ }
+    try { localStorage.removeItem(BOOK_KEY); localStorage.removeItem(STATS_KEY); } catch (e) { /* kein Speicher */ }
     resetSave(); location.reload();
   });
   if (!S.eco) {
@@ -19856,7 +20263,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   requestAnimationFrame((t) => { last = t; frame(t); });
 
   // für Tests
-  window.__tm = { get J() { return J; }, WS, wsFx, startOpen, sightAdd, get book() { return book; }, get drill() { return drill; }, startDrill, bookSet(l) { book.j = Bk.clean(l); book.seen = 0; bookSave(); refreshTitle(); }, get mode() { return mode; }, get comp() { return comp; }, get hot() { return hot; }, get bd() { return bd; },
+  window.__tm = { get J() { return J; }, WS, wsFx, startOpen, sightAdd, get book() { return book; }, get stats() { return stats; }, statsSet(l, lo) { const o = St.blank(); (l || []).forEach((e) => St.add(o.n, e)); (lo || []).forEach((e) => St.add(o.o, e, St.MAX_OPEN)); Object.assign(stats, o); statsSave(); }, St, get drill() { return drill; }, startDrill, bookSet(l) { book.j = Bk.clean(l); book.seen = 0; bookSave(); refreshTitle(); }, get mode() { return mode; }, get comp() { return comp; }, get hot() { return hot; }, get bd() { return bd; },
     onAction, newJump, get H() { return H; }, S, finishJump, setWx, wxFor, get wx() { return wxNow; }, get drag() { return drag; }, padScale: () => padK() * uiS, get chal() { return chal; }, get club() { return club; }, openClub, openGroup: openClub, get lastResult() { return lastResult; }, chalUrl, chalDecode, Hap, setHill, get online() { return { on: !!ON, oc: S.oc, osave: S.osave, clubs: S.clubs, cseen: S.cseen, opend: S.opend }; }, cloudNow, get cam() { return cam; }, get st() { return lastSt; }, get Q() { return Q; }, get jc() { return jc; }, renderer, Snd, startWatch, ghostPack2, ghostUnpack2, get rp() { return rp; }, talkPost, openFb, fbCheck: (n) => { fbRun = n; fbMaybe(); }, get overlay() { return overlay; }, INTRO, INTRO_T };
 })();
 
