@@ -322,7 +322,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .res-btns { position: absolute; right: 24px; bottom: 18px; display: flex; gap: 10px; }
 
 .dialog { display: flex; flex-direction: column; gap: 14px; padding: 18px 20px; width: 380px; }
-.settings { width: 760px; max-width: calc(100% - 32px); max-height: calc(100% - 20px); overflow: auto; gap: 10px; padding: 14px 20px 16px; touch-action: pan-y; }
+.settings { width: 760px; max-width: calc(100% - 32px); max-height: calc(100% - 20px); overflow-x: hidden; overflow-y: auto; gap: 10px; padding: 14px 20px 16px; touch-action: pan-y; }
 .settings .h1 { font-size: 32px; line-height: 34px; }
 .set-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .set-head-btns { display: flex; gap: 8px; }
@@ -395,7 +395,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .hill-ico svg { display: block; }
 .hill-name, .hill-sub, .hill-stats { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.setup { width: 640px; max-width: calc(100% - 32px); max-height: calc(100% - 20px); overflow: auto; gap: 12px; padding: 14px 20px 16px; touch-action: pan-y; }
+.setup { width: 640px; max-width: calc(100% - 32px); max-height: calc(100% - 20px); overflow-x: hidden; overflow-y: auto; gap: 12px; padding: 14px 20px 16px; touch-action: pan-y; }
 .setup .h1 { font-size: 32px; line-height: 34px; }
 .su-titles { display: flex; flex-direction: column; }
 .su-hill { display: flex; align-items: center; gap: 8px; padding: 6px; border-radius: 14px; }
@@ -925,7 +925,7 @@ button.chb-row svg:last-child { color: var(--hi); opacity: .85; }
 .rs-chal.compact .btn { height: 34px; font-size: 16px; }
 
 /* Mehrspieler: drei Karten nebeneinander, die erste hervorgehoben */
-.multi { width: 760px; max-width: calc(100% - 24px); max-height: calc(100% - 16px); overflow: auto; gap: 10px; padding: 14px 18px 16px; touch-action: pan-y; }
+.multi { width: 760px; max-width: calc(100% - 24px); max-height: calc(100% - 16px); overflow-x: hidden; overflow-y: auto; gap: 10px; padding: 14px 18px 16px; touch-action: pan-y; }
 .mu-cards { display: grid; grid-template-columns: 1.35fr 1fr; gap: 10px; }
 .mu-side .mu-more { margin-top: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .mu-side .mu-more .btn { margin-top: 0; }
@@ -1073,7 +1073,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
 .purse { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px 0 6px; border: 2px solid var(--line-2); border-radius: 4px; font-family: var(--font-display); }
 .purse b { font-size: 20px; font-weight: 800; color: var(--text); letter-spacing: 0.02em; }
 .purse span { font-size: 13px; color: var(--muted); letter-spacing: 0.04em; }
-.sh-pane { flex: 1; min-height: 0; overflow: auto; touch-action: pan-y; }
+.sh-pane { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; touch-action: pan-y; }
 .sh-note { margin: 0 0 8px; display: flex; align-items: center; gap: 6px; font-family: var(--font-body); font-size: 12.5px; line-height: 16px; color: var(--text-2); }
 .sh-gear { display: flex; flex-direction: column; gap: 6px; }
 .sh-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 4px 8px 4px 12px; border: 2px solid var(--line); border-radius: 4px; }
@@ -1528,6 +1528,34 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
 .bk-tc { font-family: var(--font-label); font-weight: 700; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); text-align: right; white-space: nowrap; }
 .bk-tc.up { color: #7FD49B; }
 .bk-tc.dn { color: #FF9A7A; }
+
+/* Aufgeräumte Menüs (seit 0.69): kein seitliches Scrollen, lange Texte auf eigenen Seiten, Zeilen statt schmaler Textspalten */
+.set-data { grid-template-columns: minmax(0, 1fr); }
+.set-data .set-col { gap: 8px; }
+.pic-foot .hd-text { white-space: nowrap; }
+.hi-nav .seg { flex: none; }
+.infodlg .hi-body.hi-cols { display: block; column-count: 2; column-gap: 28px; }
+.hi-cols > p { margin: 0 0 8px; }
+.ol-body { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+.ol-ctl { display: flex; align-items: center; justify-content: space-between; gap: 16px; column-span: all; margin-top: 4px; }
+.ol-ctl .set-row { gap: 14px; justify-content: flex-start; }
+.det-rows { display: flex; flex-direction: column; gap: 1px; }
+.dr { display: grid; grid-template-columns: 86px 80px minmax(0, 1fr); align-items: baseline; column-gap: 8px; padding: 1px 8px; border-left: 2px solid var(--line-2); }
+.dr.ok { border-left-color: #3D8A5B; } .dr.mid { border-left-color: var(--gold); } .dr.bad { border-left-color: var(--red); }
+.dr .dt-v { font-size: 15px; line-height: 18px; overflow: visible; }
+.dr .dt-s { display: block; white-space: nowrap; font-size: 11.5px; line-height: 15px; overflow: visible; }
+.hi-tabs { align-self: flex-start; }
+.narrow .dr .dt-s { display: none; }
+.narrow .dr { grid-template-columns: 96px minmax(0, 1fr); }
+.rs-anabox { gap: 2px; }
+.sh-foot, .sh-note { white-space: nowrap; }
+.rs-det { gap: 3px; }
+.det-cmp { line-height: 16px; }
+.an-chart { min-height: 30px; flex-basis: 40px; }
+.rs-anabox { gap: 1px; }
+.an-tip { margin-top: 0; }
+.dr { grid-template-columns: 80px 92px minmax(0, 1fr); }
+.narrow .dr { grid-template-columns: 80px minmax(0, 1fr); }
 
 /* Cold Medal Games · Fenster „Deine Figur“ (pass/pass.css)
    Aussehen wie die Menüs des Skispringens: Papier mit Doppelrahmen, Knöpfe wie Druckmarken, Futura für Titel und Knöpfe,
@@ -2246,7 +2274,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     </div>
     <div id="hiBody" class="hi-body">
       <div class="hi-left"><div id="hiProfile" class="hi-profile"></div><dl id="hiFacts" class="hi-facts"></dl></div>
-      <div id="hiText" class="hi-right"></div>
+      <div class="hi-right"><div id="segHiTab" class="seg set-tabs hi-tabs" role="tablist" aria-label="Bereich"><button type="button" data-v="a">Geschichte</button><button type="button" data-v="b">Rekorde</button></div><div id="hiText" class="hi-right"></div></div>
     </div>
   </div>
 </section>
@@ -2356,14 +2384,12 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       </div>
     </div>
     <!-- Spielstand: online, Info, zurücksetzen -->
-    <div id="setPane-data" class="set-grid set-pane" hidden>
+    <div id="setPane-data" class="set-grid set-pane set-data" hidden>
       <div class="set-col">
-        <div id="rowSetOnline" class="set-row"><span class="lbl set-txt">Spielstand online sichern und auf einem anderen Gerät weiterspielen</span><button type="button" id="btnSetOnline" class="btn btn-secondary btn-s"><span>Online</span><span class="ico" data-icon="arrow-right"></span></button></div>
-        <div class="set-row"><span class="lbl set-txt">Version, Datenschutz und Hinweise zum Spiel</span><button type="button" id="btnSetInfo" class="btn btn-secondary btn-s"><span>Info</span><span class="ico" data-icon="arrow-right"></span></button></div>
-      </div>
-      <div class="set-col">
-        <div id="rowSetFb" class="set-row" hidden><span class="lbl set-txt">Was gut ist und was stört: kurzer Fragebogen zum Spiel, gut eine Minute</span><button type="button" id="btnSetFb" class="btn btn-secondary btn-s"><span>Fragebogen</span><span class="ico" data-icon="arrow-right"></span></button></div>
-        <div class="set-row"><span id="setResetTxt" class="lbl set-txt">Bestweiten, Sterne und Meisterschaft löschen</span><button type="button" id="btnReset" class="btn btn-secondary btn-s"><span>Zurücksetzen</span></button></div>
+        <div id="rowSetOnline" class="set-row"><span class="lbl">Spielstand online sichern, auf jedem Gerät weiterspielen</span><button type="button" id="btnSetOnline" class="btn btn-secondary btn-s"><span>Online</span><span class="ico" data-icon="arrow-right"></span></button></div>
+        <div class="set-row"><span class="lbl">Version, Datenschutz und Hinweise zum Spiel</span><button type="button" id="btnSetInfo" class="btn btn-secondary btn-s"><span>Info</span><span class="ico" data-icon="arrow-right"></span></button></div>
+        <div id="rowSetFb" class="set-row" hidden><span class="lbl">Fragebogen zum Spiel, gut eine Minute</span><button type="button" id="btnSetFb" class="btn btn-secondary btn-s"><span>Fragebogen</span><span class="ico" data-icon="arrow-right"></span></button></div>
+        <div class="set-row"><span id="setResetTxt" class="lbl">Bestweiten, Sterne und Meisterschaft löschen</span><button type="button" id="btnReset" class="btn btn-secondary btn-s"><span>Zurücksetzen</span></button></div>
       </div>
     </div>
   </div>
@@ -2373,7 +2399,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
 <section id="scrPic" class="screen screen-dim3 center" hidden>
   <div class="dialog picdlg panel-strong" role="dialog" aria-label="Dein Sprung als Bild">
     <img id="picImg" class="pic-img" alt="Dein Sprung als Bild">
-    <div class="pic-foot"><span class="hd-text">Lange drücken zum Sichern oder Teilen.</span><a id="picDl" class="btn btn-secondary btn-s" href="#" download="cold-medal-ski-jumping.png"><span>Herunterladen</span></a><button type="button" id="btnPicDone" class="btn btn-primary btn-s"><span>Fertig</span></button></div>
+    <div class="pic-foot"><span class="hd-text">Lange drücken zum Sichern</span><a id="picDl" class="btn btn-secondary btn-s" href="#" download="cold-medal-ski-jumping.png"><span>Herunterladen</span></a><button type="button" id="btnPicDone" class="btn btn-primary btn-s"><span>Fertig</span></button></div>
   </div>
 </section>
 
@@ -2385,28 +2411,31 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   <div class="dialog hillinfo infodlg oldlg panel-strong" role="dialog" aria-labelledby="olTitle">
     <div class="set-head">
       <div class="hi-head"><span class="kicker">COLD MEDAL ONLINE</span><h2 id="olTitle" class="h1">Online</h2></div>
-      <div class="hi-nav"><button type="button" id="btnOlDone" class="btn btn-primary btn-s"><span>Fertig</span></button></div>
+      <div class="hi-nav"><div id="segOlTab" class="seg set-tabs" role="tablist" aria-label="Bereich"><button type="button" data-v="a">Spielstand</button><button type="button" data-v="b">Datenschutz</button></div><button type="button" id="btnOlDone" class="btn btn-primary btn-s"><span>Fertig</span></button></div>
     </div>
     <p id="olOff" class="hi-about" hidden>Online gibt es auf der Spielseite im Browser.</p>
-    <div id="olBody" class="hi-body">
-      <div class="hi-right">
-        <span class="hi-k">SPIELSTAND ONLINE</span>
-        <p id="olSaveTxt" class="hi-about"></p>
-        <div id="olCodeBox" class="ol-code" hidden><span class="ch-lbl">DEIN CODE</span><b id="olCode" class="num"></b><button type="button" id="btnOlCopy" class="btn-plain">Kopieren</button></div>
-        <div class="if-btns">
+    <div id="olBody" class="ol-body">
+      <div id="olPaneA" class="hi-body">
+        <div class="hi-right">
+          <span class="hi-k">SPIELSTAND ONLINE</span>
+          <p id="olSaveTxt" class="hi-about"></p>
+          <div id="olCodeBox" class="ol-code" hidden><span class="ch-lbl">DEIN CODE</span><b id="olCode" class="num"></b><button type="button" id="btnOlCopy" class="btn-plain">Kopieren</button></div>
+          <div class="if-btns">
           <button type="button" id="btnOlSave" class="btn btn-secondary btn-s"><span>Online sichern</span></button>
           <button type="button" id="btnOlNow" class="btn btn-secondary btn-s" hidden><span>Jetzt sichern</span></button>
           <button type="button" id="btnOlStop" class="btn-plain" hidden>Nicht mehr sichern</button>
         </div>
-        <span class="hi-k">AUF DIESES GERÄT HOLEN</span>
-        <div class="ol-in"><input id="olIn" class="ch-in" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code, z. B. K7PM-3QXD-9TRA" aria-label="Code des Spielstands"><button type="button" id="btnOlLoad" class="btn btn-secondary btn-s"><span>Laden</span></button></div>
-        <div id="olLoadBox" class="hi-box" hidden><span id="olLoadTxt"></span><span class="if-btns"><button type="button" id="btnOlNo" class="btn-plain">Abbrechen</button><button type="button" id="btnOlYes" class="btn btn-primary btn-s"><span>Ersetzen</span></button></span></div>
+        </div>
+        <div class="hi-right">
+          <span class="hi-k">AUF DIESES GERÄT HOLEN</span>
+          <div class="ol-in"><input id="olIn" class="ch-in" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code, z. B. K7PM-3QXD-9TRA" aria-label="Code des Spielstands"><button type="button" id="btnOlLoad" class="btn btn-secondary btn-s"><span>Laden</span></button></div>
+          <div id="olLoadBox" class="hi-box" hidden><span id="olLoadTxt"></span><span class="if-btns"><button type="button" id="btnOlNo" class="btn-plain">Abbrechen</button><button type="button" id="btnOlYes" class="btn btn-primary btn-s"><span>Ersetzen</span></button></span></div>
+        </div>
       </div>
-      <div class="hi-right">
-        <span class="hi-k">DATENSCHUTZ ONLINE</span>
+      <div id="olPaneB" class="hi-body hi-cols" hidden>
         <p id="olPriv" class="hi-about"></p>
-        <div class="set-row"><span class="lbl">Online-Funktionen</span><button type="button" id="tgOnline" class="toggle" role="switch" aria-checked="true" aria-label="Online-Funktionen"><i></i></button></div>
-        <button type="button" id="btnOlDel" class="btn-plain ol-del"><span>Meine Online-Daten löschen</span></button>
+        <div class="ol-ctl"><div class="set-row"><span class="lbl">Online-Funktionen</span><button type="button" id="tgOnline" class="toggle" role="switch" aria-checked="true" aria-label="Online-Funktionen"><i></i></button></div>
+          <button type="button" id="btnOlDel" class="btn-plain ol-del"><span>Meine Online-Daten löschen</span></button></div>
       </div>
     </div>
   </div>
@@ -2460,10 +2489,10 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
 <section id="scrInfo" class="screen screen-dim3 center" hidden>
   <div class="dialog hillinfo infodlg panel-strong" role="dialog" aria-labelledby="ifTitle">
     <div class="set-head">
-      <div class="hi-head"><span id="ifKicker" class="kicker">COLD MEDAL</span><h2 id="ifTitle" class="h1">Info &amp; Datenschutz</h2></div>
-      <div class="hi-nav"><button type="button" id="btnOnline" class="btn btn-secondary btn-s" hidden><span>Online</span></button><button type="button" id="btnIfDone" class="btn btn-primary btn-s"><span>Fertig</span></button></div>
+      <div class="hi-head"><span id="ifKicker" class="kicker">COLD MEDAL</span><h2 id="ifTitle" class="h1">Info</h2></div>
+      <div class="hi-nav"><div id="segInfoTab" class="seg set-tabs" role="tablist" aria-label="Bereich"><button type="button" data-v="a">Spiel</button><button type="button" data-v="b">Datenschutz</button></div><button type="button" id="btnOnline" class="btn btn-secondary btn-s" hidden><span>Online</span></button><button type="button" id="btnIfDone" class="btn btn-primary btn-s"><span>Fertig</span></button></div>
     </div>
-    <div class="hi-body">
+    <div id="ifPaneA" class="hi-body">
       <div class="hi-right">
         <span class="hi-k">SPIELSTAND</span>
         <p class="hi-about">Dein Spielstand bleibt nur in diesem Browser. Sichere ihn ab und zu als Datei, dann ist er auch nach einem Gerätewechsel noch da.</p>
@@ -2473,16 +2502,17 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
           <input id="inSaveFile" type="file" accept=".json,application/json,text/plain" hidden>
         </div>
         <div id="ifLoad" class="hi-box" hidden><span id="ifLoadTxt"></span><span class="if-btns"><button type="button" id="btnLoadNo" class="btn-plain">Abbrechen</button><button type="button" id="btnLoadYes" class="btn btn-primary btn-s"><span>Ersetzen</span></button></span></div>
-        <span class="hi-k">FANSPIEL</span>
-        <p class="hi-about">Cold Medal ist ein inoffizielles Fanspiel ohne Verbindung zur FIS, zu Verbänden, Veranstaltern oder Schanzenbetreibern. Alle Gegner sind frei erfunden. Orts- und Schanzennamen beschreiben nur die echten Schanzen, Profile, Luken und Rekorde stammen aus öffentlichen Quellen. Alle Marken gehören ihren Inhabern.</p>
         <span class="hi-k">IMPRESSUM</span>
         <p id="ifImp" class="hi-about"></p>
       </div>
       <div class="hi-right">
-        <span class="hi-k">DATENSCHUTZ</span>
-        <p id="ifPriv0" class="hi-about">Kein Konto, keine Werbung, keine Cookies, keine Analyse. Name, Nation, Bestweiten und Einstellungen speichert das Spiel nur im Browser auf diesem Gerät, es sendet nichts an einen Server. Ein Duell-Link enthält deinen Namen, deine Nation und deinen Sprung und geht nur an die, denen du ihn selbst schickst.</p>
-        <p id="ifPriv" class="hi-about"></p>
+        <span class="hi-k">FANSPIEL</span>
+        <p class="hi-about">Cold Medal ist ein inoffizielles Fanspiel ohne Verbindung zur FIS, zu Verbänden, Veranstaltern oder Schanzenbetreibern. Alle Gegner sind frei erfunden. Orts- und Schanzennamen beschreiben nur die echten Schanzen, Profile, Luken und Rekorde stammen aus öffentlichen Quellen. Alle Marken gehören ihren Inhabern.</p>
       </div>
+    </div>
+    <div id="ifPaneB" class="hi-body hi-cols" hidden>
+      <p id="ifPriv0" class="hi-about"></p>
+      <p id="ifPriv" class="hi-about"></p>
     </div>
   </div>
 </section>
@@ -12957,7 +12987,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
 (function () {
   "use strict";
   const Hill = window.TMHill, Ph = window.TMPhys, RM = window.TMRender, CP = window.TMComp, FIG = window.CMFigur, PASS = window.CMPass, Bk = window.TMBook;
-  const VERSION = "0.68";
+  const VERSION = "0.69";
   // Seiten-Einstellungen aus dem Build (eigenes Hosting: Adresse, Impressum); im claude.ai-Artefakt leer
   const SITE = Object.assign({ web: false, url: "", impressum: null }, {"web": true, "url": "https://matpeins-debug.github.io/TELEMARK/", "hoster": "GitHub Pages (GitHub Inc., USA)", "drittland": "GitHub ist nach dem EU-US Data Privacy Framework zertifiziert; die Übermittlung in die USA stützt sich auf den Angemessenheitsbeschluss der EU-Kommission dazu.", "impressum": {"name": "", "adresse": "", "mail": ""}, "sb": {"url": "https://pqpvgkslozsekjywpdrf.supabase.co", "key": "sb_publishable_KkKe9jchmXYp_-OEmB8WLQ_gZLXrRhF"}} || {});
   // Online (Supabase): Gruppen mit Live-Rangliste und Spielstand per Code. Nur auf der eigenen Seite eingerichtet, im Artefakt aus.
@@ -14301,7 +14331,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     s += `<text class="bk-lbl" x="16" y="11">ZU FRÜH</text><text class="bk-lbl" x="${W - 16}" y="11" text-anchor="end">ZU SPÄT</text><text class="bk-lbl" x="${W / 2}" y="${Hh - 1}" text-anchor="middle">MILLISEKUNDEN NEBEN DEM IDEALEN MOMENT</text></svg>`;
     const line = [Math.abs(m) < 8 ? "im Mittel genau" : `im Mittel ${Math.abs(m)} ms zu ${m > 0 ? "früh" : "spät"}`, `Streuung ±${Math.round(st.sd)} ms`, `${st.perfect} von ${st.n} im perfekten Fenster`];
     if (none) line.push(`${none}-mal nicht abgesprungen`);
-    return s + `<p class="bk-lead">${esc(nb(line.join(" · ")))}</p><p class="sh-foot">Jeder Punkt ist ein Sprung, die neuesten liegen unten. Das goldene Band ist das perfekte Fenster (±20 ms), der Pfeil dein Mittel.</p>`;
+    return s + `<p class="bk-lead">${esc(nb(line.join(" · ")))}</p><p class="sh-foot">Jeder Punkt ist ein Sprung, die neuesten unten. Goldenes Band: perfektes Fenster (±20 ms). Pfeil: dein Mittel.</p>`;
   }
   function bkSpark(v, span) {
     /* Mindestspanne der Achse: kleine Schwankungen sollen nicht wie ein Trend aussehen */
@@ -14321,7 +14351,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       if (ok.length < 2) return "";
       const a = Math.round(ok[0]), z = Math.round(ok[ok.length - 1]), d = (z - a) * dir, tol = unit === "ms" ? 3 : 4;
       return `<div class="bk-trow"><span class="bk-tn">${name}</span>${bkSpark(v, unit === "ms" ? 30 : 40)}<b class="bk-tv">${esc(nb(`${a} ${unit}`))} → ${esc(nb(`${z} ${unit}`))}</b><span class="bk-tc ${d > tol ? "up" : d < -tol ? "dn" : ""}">${d > tol ? "besser" : d < -tol ? "schwächer" : "gleich"}</span></div>`;
-    }).join("") + `</div><p class="sh-foot">${esc(nb(`Jeder Punkt fasst zehn Sprünge zusammen, links die ältesten. Im Buch stehen ${n} Sprünge, es behält die letzten ${Bk.MAX}.`))}</p>`;
+    }).join("") + `</div><p class="sh-foot">${esc(nb(`Jeder Punkt fasst zehn Sprünge zusammen, links die ältesten. Im Buch: ${n} von höchstens ${Bk.MAX} Sprüngen.`))}</p>`;
   }
   function bookDrillHtml() {
     let h = "";
@@ -15114,25 +15144,19 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   // Details zum Sprung: Anfahrt, Absprung, Flug, Landung, Punkte, dazu Vergleiche
   function detailsHtml(r) {
     const tiles = [];
-    const T = (k, v, sub, c) => tiles.push(`<div class="dt ${c || ""}"><span class="dt-k">${k}</span><span class="dt-v">${v}</span><span class="dt-s">${sub || "&nbsp;"}</span></div>`);
+    const T = (k, v, sub, c) => tiles.push(`<div class="dr ${c || ""}"><span class="dt-k">${k}</span><span class="dt-v">${v}</span><span class="dt-s">${sub || ""}</span></div>`);
     const un = (u) => `<small class="dt-u">${u}</small>`;   // Einheit kleiner: 100,3 km/h passt auch auf schmalen Handys in die Kachel
     const z = r.zone;
     // Messwerte wie im Fernsehen: Anfahrt, Absprung, Höchststand, Flugtempo, Flugzeit, Fluglage, Landung, dann die Wertung
     const ex = r.expert && r.inOk != null;
-    T("ANFAHRT", r.vIn ? `${fmt1(r.vIn)}${un("km/h")}` : r.v ? `${fmt1(r.v)}${un("km/h")}` : "–", ex ? `Hocke ${r.inOk} % ideal${r.vLoss >= 0.05 ? ` · −${fmt1(r.vLoss)} km/h` : ""}` : `Höchsttempo · Luke ${r.gate}`, ex ? (r.inOk >= 80 ? "ok" : r.inOk >= 55 ? "mid" : "bad") : "");
+    T("ANFAHRT", r.vIn ? `${fmt1(r.vIn)}${un("km/h")}` : r.v ? `${fmt1(r.v)}${un("km/h")}` : "–", ex ? `Hocke ${r.inOk} % ideal${r.vLoss >= 0.05 ? ` · −${fmt1(r.vLoss)} km/h` : ""}` : `Luke ${r.gate}`, ex ? (r.inOk >= 80 ? "ok" : r.inOk >= 55 ? "mid" : "bad") : "");
     T("ABSPRUNG", z === "perfect" ? "perfekt" : r.takeErr != null ? `${Math.abs(r.takeErr)} ms ${r.takeErr > 0 ? "früh" : "spät"}` : "verpasst", z === "perfect" ? (r.takeErr ? `${Math.abs(r.takeErr)} ms daneben` : "voller Abdruck") : z === "good" ? "fast perfekt" : "kostet Weite", z === "perfect" ? "ok" : z === "good" ? "mid" : "bad");
-    T("HÖCHSTSTAND", r.maxH ? `${fmt1(r.maxH)}${un("m")}` : "–", "über dem Hang");
+    T("HÖHE", r.maxH ? `${fmt1(r.maxH)}${un("m")}` : "–", "über dem Hang");
     T("FLUGTEMPO", r.vFl ? `${fmt1(r.vFl)}${un("km/h")}` : "–", r.vLand ? `Landung ${fmt1(r.vLand)} km/h` : "Höchstwert");
     T("FLUGZEIT", r.ft ? `${fmt1(r.ft)}${un("s")}` : "–", r.ft ? `Ø ${fmt1(r.dist / r.ft * 3.6)} km/h über Grund` : "");
-    T("FLUGLAGE", r.inField != null ? `${r.inField} %` : "–", r.inLean != null ? `ideal · Vorlage ${r.inLean} % · Balance ${r.inRoll} %` : "", r.inField == null ? "" : r.inField >= 70 ? "ok" : r.inField >= 45 ? "mid" : "bad");
+    T("FLUGLAGE", r.inField != null ? `${r.inField} %` : "–", r.inLean != null ? `Vorlage ${r.inLean} · Balance ${r.inRoll}` : "", r.inField == null ? "" : r.inField >= 70 ? "ok" : r.inField >= 45 ? "mid" : "bad");
     const why = { late: "zu spät getippt", hard: "harte Landung", roll: "zu schräg", notap: "nicht getippt" }[r.why];
-    T("LANDUNG", { telemark: "Telemark", twofoot: "beidbeinig", fall: "Sturz" }[r.kind] || "–", r.dtL != null && r.kind !== "fall" ? `Tipp ${Math.round(r.dtL * 1000)} ms vorher${why && r.kind !== "telemark" ? ` · ${why}` : ""}` : r.kind === "telemark" ? "saubere Landung" : why || "", r.kind === "telemark" ? "ok" : r.kind === "fall" ? "bad" : "mid");
-    T("WEITE", `${fmt1(r.dist)}${un("m")}`, `${fmtS(Math.round((r.dist - H.K) * 10) / 10)} m zum K-Punkt · ${fmt1(r.distPts)} P.`);
-    T("HALTUNG", `${fmt1(r.style)}${un("P.")}`, `Noten ${r.judges.map(fmt1).join(" · ")}`);
-    const wi = windInfo(r.wind || 0);
-    T("WIND", r.windOff ? "aus" : `${fmt1(Math.abs(r.wind || 0))}${un("m/s")}`, r.windOff ? "" : `${wi.lbl} · ${fmtS(r.windPts)} Punkte`);
-    T("LUKE", String(r.gate), `${fmtS(r.gatePts)} Punkte`);
-    T("GESAMT", `${fmt1(r.total)}${un("P.")}`, r.expert ? "Expertenmodus" : `Wind ${fmtS(r.windPts)} · Luke ${fmtS(r.gatePts)}`);
+    T("LANDUNG", { telemark: "Telemark", twofoot: "beidbeinig", fall: "Sturz" }[r.kind] || "–", r.dtL != null && r.kind !== "fall" ? (why && r.kind !== "telemark" ? why : `Tipp ${Math.round(r.dtL * 1000)} ms vorher`) : r.kind === "telemark" ? "saubere Landung" : why || "", r.kind === "telemark" ? "ok" : r.kind === "fall" ? "bad" : "mid");
     const cmp = [];
     if (ctxMode === "comp" && comp) {
       const b = dayBest(comp), s = comp.standings(false).filter((x) => !x.dsq), me = s.find((x) => x.id === "me");
@@ -15143,7 +15167,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       if (b) cmp.push(`Deine Bestweite hier <b>${fmt1(b.d)} m</b>`);
       if (st.length > 1) cmp.push(`Schnitt heute <b>${fmt1(st.reduce((a, x) => a + x.dist, 0) / st.length)} m</b> aus ${st.length} Sprüngen`);
     }
-    return `<div class="det-grid">${tiles.join("")}</div>${cmp.length ? `<p class="det-cmp">${cmp.join(" · ")}</p>` : ""}${r.tip && ctxMode !== "mission" ? `<p class="res-tip">${esc(r.tip)}</p>` : ""}`;
+    return `<div class="det-rows">${tiles.join("")}</div>${cmp.length ? `<p class="det-cmp">${cmp.join(" · ")}</p>` : ""}`;
   }
   // Gesamtwertung live (Meisterschaft): jetzt und mit dem aktuellen Stand der Station
   function champPane() {
@@ -18163,7 +18187,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   }
   function gearPaneHtml() {
     let h = "";
-    if (S.ecoNew && S.ecoStart && S.ecoStart.length) h += `<p class="sh-note">${coin(16)} Startguthaben für deine bisherigen Erfolge: ${S.ecoStart.map((x) => `${esc(x[0])}\u00a0${fmtT(x[1])}`).join(" · ")}</p>`;
+    if (S.ecoNew && S.ecoStart && S.ecoStart.length) h += `<p class="sh-note">${coin(16)} Startguthaben: ${S.ecoStart.map((x) => `${esc(x[0])}\u00a0${fmtT(x[1])}`).join(" · ")}</p>`;
     h += `<div class="sh-gear">`;
     for (const k of ["ski", "suit", "bind"]) {
       const G = GEAR[k], lv = S.gear[k], cur = G.lv[lv], nx = G.lv[lv + 1];
@@ -18171,7 +18195,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
         `<small>${esc(cur.d)}${GEAR_M[k][lv] ? ` · ${GEAR_M[k][lv]}` : ""}</small></div>` +
         (nx ? buyBtn(`gear:${k}`, nx.n, nx.p, GEAR_M[k][lv + 1]) : `<span class="sh-max">Beste Stufe</span>`) + `</div>`;
     }
-    return h + `</div><p class="sh-foot">Material wirkt im Training, im Wettkampf, in der Meisterschaft und in Arcade. Online, in der Tageschallenge, in der Party und 1928 springen alle mit Einheitsmaterial.</p>`;
+    return h + `</div><p class="sh-foot">Wirkt in Training, Wettkampf, Meisterschaft und Arcade. Online, Tageschallenge, Party und 1928: Einheitsmaterial.</p>`;
   }
   function thermo(t) {
     const x = (v) => clamp((v + 20) / 28, 0, 1) * 100;   // −20 … +8 °C
@@ -18394,6 +18418,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     if (r.speed != null) parts.push(`${fmt1(r.speed)} km/h`);
     return parts.filter(Boolean).join(" · ");
   }
+  let hiTab = "a";
   function fillHillInfo() {
     const Hh = H, d = Hill.HILLS.find((x) => x.key === Hh.key), r = Hh.record;
     txt($("hiKicker"), `${Hh.cls.toUpperCase()} · ${Hh.place.toUpperCase()} · ${(NATION_NAME[Hh.nation] || Hh.nation).toUpperCase()}`);
@@ -18415,13 +18440,15 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     ];
     $("hiFacts").innerHTML = facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("");
     const b = S.bests[Hh.key];
-    $("hiText").innerHTML =
+    /* zwei Seiten statt Scrollen (seit 0.69): Geschichte (Text, Hinweis, Quelle) und Rekorde */
+    segSet("segHiTab", hiTab);
+    $("hiText").innerHTML = hiTab === "a" ?
       `<p class="hi-about">${esc(d.about || "")}</p>` +
       (d.tip ? `<p class="hi-tip">${esc(d.tip)}</p>` : "") +
-      (r ? `<div class="hi-box"><span class="hi-k">SCHANZENREKORD</span><b>${fmt1(r.m)} m</b><span>${esc(recordLine(r))}</span></div>` : "") +
+      `<p class="hi-src">Profil: ${esc(d.source)}</p>`
+      : (r ? `<div class="hi-box"><span class="hi-k">SCHANZENREKORD</span><b>${fmt1(r.m)} m</b><span>${esc(recordLine(r))}</span></div>` : "") +
       `<div class="hi-box"><span class="hi-k">DEINE BESTWEITE</span>${b ? `<b>${fmt1(b.d)} m</b><span>${esc(ownStory(b).replace(/^[^·]*· /, ""))}</span>` : "<span>Noch kein gestandener Sprung auf dieser Schanze.</span>"}</div>` +
-      `<p class="hi-src">Profil: ${esc(d.source)} · Luken und Tempo: FIS-Ergebnislisten 2025/26</p>` +
-      `<p class="hi-src">${esc(FAN_NOTE)}</p>`;
+      `<p class="hi-src">Luken und Tempo: FIS-Ergebnislisten 2025/26</p>`;
     $("hiBody").scrollTop = 0;
   }
 
@@ -19036,10 +19063,12 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
 
   // ------------------------------------------------------------------ Info: Spielstand sichern und laden, Fanspiel, Datenschutz, Impressum
   let infoFrom = null, loadState = null;
-  function openInfo(from) { infoFrom = from; loadState = null; setOverlay("info"); }
+  let infoTab = "a", olTab = "a";   /* a: Spiel bzw. Spielstand, b: Datenschutz (eigene Seite statt Scrollen, seit 0.69) */
+  function openInfo(from) { infoFrom = from; loadState = null; infoTab = "a"; setOverlay("info"); }
   function closeInfo() { setOverlay(infoFrom === "settings" ? "settings" : null); }
   function fillInfo() {
     txt($("ifKicker"), `COLD MEDAL · VERSION ${VERSION}`);
+    segSet("segInfoTab", infoTab); vis($("ifPaneA"), infoTab === "a"); vis($("ifPaneB"), infoTab === "b");
     vis($("btnOnline"), !!ON);
     txt($("ifPriv0"), ON
       ? "Kein Konto, keine Werbung, keine Cookies, keine Analyse. Dein Spielstand bleibt im Browser auf diesem Gerät. Ein Duell-Link enthält Name, Nation und Sprung und geht nur an die, denen du ihn schickst. Online-Gruppen, Online-Spielstand und der Fragebogen zur Rückmeldung sind freiwillig, Details unter Online."
@@ -19103,6 +19132,9 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     rd.readAsText(file);
   }
   on("btnInfo", () => openInfo("title"));
+  seg("segInfoTab", (v) => { infoTab = v; fillInfo(); });
+  seg("segHiTab", (v) => { hiTab = v; fillHillInfo(); });
+  seg("segOlTab", (v) => { olTab = v; fillOnline(); });
   on("btnSetInfo", () => openInfo("settings"));
   on("btnSetFb", () => openFb("settings"));
   on("btnFb", () => openFb(null));
@@ -19120,13 +19152,14 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   });
   // ------------------------------------------------------------------ Online-Fenster: Spielstand per Code, auf dieses Gerät holen, Online-Daten löschen
   let olFrom = null, olLoad = null, olDelArm = 0;
-  function openOnline(from) { olFrom = from; olLoad = null; setOverlay("online"); }
+  function openOnline(from) { olFrom = from; olLoad = null; olTab = "a"; setOverlay("online"); }
   function closeOnline() { setOverlay(olFrom === "info" ? "info" : olFrom === "settings" ? "settings" : null); }
   function fillOnline() {
-    vis($("olOff"), !ON); vis($("olBody"), !!ON);
+    vis($("olOff"), !ON); vis($("olBody"), !!ON); vis($("segOlTab"), !!ON);
+    segSet("segOlTab", olTab); vis($("olPaneA"), olTab === "a"); vis($("olPaneB"), olTab === "b");
     if (!ON) return;
     const saved = !!(S.osave && S.oc), off = !!S.noOnline;
-    txt($("olSaveTxt"), off ? "Online-Funktionen sind aus. Schalte sie rechts ein, um Gruppen und den Online-Spielstand zu nutzen."
+    txt($("olSaveTxt"), off ? "Online-Funktionen sind aus. Schalte sie unter Datenschutz ein, um Gruppen und den Online-Spielstand zu nutzen."
       : saved ? (S.oat ? `Wird automatisch gesichert, zuletzt am ${dateTimeDE(S.oat)}.` : "Wird automatisch gesichert.")
       : "Sichere deinen Spielstand online. Mit deinem Code holst du ihn auf jedes Gerät, auch wenn der Browser ihn löscht.");
     vis($("olCodeBox"), saved); txt($("olCode"), saved ? OL.fmtCode(S.oc) : "");
