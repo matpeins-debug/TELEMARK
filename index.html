@@ -131,8 +131,6 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .hud-tr { position: absolute; right: 24px; top: 18px; display: flex; align-items: flex-start; gap: 8px; }
 .wind-panel { display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; min-width: 128px; }
 .wind-flag { display: block; flex: none; width: 44px; height: 46px; }
-.wind-zones { display: block; flex: none; width: 60px; height: 46px; margin: 0 -6px 0 -2px; }
-.wind-zones[hidden] { display: none; }
 .wind-text { display: flex; flex-direction: column; }
 .wind-val { font-weight: 700; font-size: 20px; line-height: 22px; white-space: nowrap; }
 .wind-lbl { font-size: 12px; line-height: 16px; color: var(--ice); white-space: nowrap; }
@@ -1927,7 +1925,6 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     <div id="windPanel" class="panel wind-panel">
       <canvas id="windFlag" class="wind-flag" width="44" height="46" aria-hidden="true"></canvas>
       <div class="wind-text"><span id="windVal" class="num wind-val">0,0 m/s</span><span id="windLbl" class="wind-lbl">Windstill</span><span id="windSide" class="wind-side" hidden></span></div>
-      <canvas id="windZones" class="wind-zones" width="60" height="46" aria-hidden="true" hidden></canvas>
     </div>
     <button type="button" id="btnPause" class="icon-btn" aria-label="Pause"></button>
   </div>
@@ -13551,7 +13548,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
 (function () {
   "use strict";
   const Hill = window.TMHill, Ph = window.TMPhys, RM = window.TMRender, CP = window.TMComp, FIG = window.CMFigur, PASS = window.CMPass, Bk = window.TMBook, St = window.TMStats;
-  const VERSION = "0.76";
+  const VERSION = "0.77";
   // Seiten-Einstellungen aus dem Build (eigenes Hosting: Adresse, Impressum); im claude.ai-Artefakt leer
   const SITE = Object.assign({ web: false, url: "", impressum: null }, {"web": true, "url": "https://matpeins-debug.github.io/TELEMARK/", "hoster": "GitHub Pages (GitHub Inc., USA)", "drittland": "GitHub ist nach dem EU-US Data Privacy Framework zertifiziert; die Übermittlung in die USA stützt sich auf den Angemessenheitsbeschluss der EU-Kommission dazu.", "impressum": {"name": "", "adresse": "", "mail": ""}, "sb": {"url": "https://pqpvgkslozsekjywpdrf.supabase.co", "key": "sb_publishable_KkKe9jchmXYp_-OEmB8WLQ_gZLXrRhF"}} || {});
   // Online (Supabase): Gruppen mit Live-Rangliste und Spielstand per Code. Nur auf der eigenen Seite eingerichtet, im Artefakt aus.
@@ -14038,7 +14035,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   $("btnPause").innerHTML = icon("pause");
   const hud = $("hud");
   const el = {};
-  ["playerPanel", "ppFlag", "ppName", "ppNation", "ppSub", "windPanel", "windSide", "windVal", "windLbl", "windFlag", "windZones", "distBox", "distVal", "distChip",
+  ["playerPanel", "ppFlag", "ppName", "ppNation", "ppSub", "windPanel", "windSide", "windVal", "windLbl", "windFlag", "distBox", "distVal", "distChip",
     "startBox", "goalBox", "goalKicker", "goalTitle", "goalText", "goalStars", "lightR", "lightG", "startTitle", "startSub", "gateBox", "gateVal", "gateMinus", "gatePlus", "speedBox", "speedVal", "speedLbl", "tachoFill",
     "timingBox", "timingLbl", "timingMark", "landBox", "landMark", "gauge", "flTop", "flL", "flR", "flTarget", "flTrail", "flDot", "pad", "padDot", "padGoal", "tapPill", "tapPillText", "hint", "hintIcon", "hintText",
     "hintSub", "toast", "toastTitle", "toastSub", "replayBadge", "replayHint", "btnPause", "hillStats", "tjFlag", "tjName"].forEach((id) => { el[id] = $(id); });
@@ -15502,29 +15499,6 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     c.fillStyle = "#E3AE45"; c.beginPath(); c.arc(px, top - 4, 2.3, 0, 6.283); c.fill();
     const col = a < 0.05 ? [185, 174, 150] : w > 0 ? [112, 200, 140] : [236, 122, 62];
     RM.flagCloth(c, px + dir, top, 20, 13, dir, Math.min(1, Math.sqrt(a / 2.2)), t, col, 0);
-    drawWindZones(t);
-  }
-  // Drei kleine Fahnen daneben (seit 0.68): Wind am Vorbau, in der Flugmitte und in der Landezone, von links nach rechts wie der Flug.
-  // Im Flug markiert ein Punkt die Zone, in der der Springer gerade ist.
-  const WZ_U = [0.2, 0.6, 1.0];
-  let hudZones = null, hudZoneNow = -1;
-  function drawWindZones(t) {
-    const cv = el.windZones;
-    if (!cv || !hudZones) return;
-    const dpr = Math.min(3, window.devicePixelRatio || 1), Wc = 60, Hc = 46;
-    if (cv.width !== Math.round(Wc * dpr)) { cv.width = Math.round(Wc * dpr); cv.height = Math.round(Hc * dpr); }
-    const c = cv.getContext("2d");
-    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, Wc, Hc);
-    c.lineCap = "round";
-    hudZones.forEach((w, i) => {
-      const a = Math.abs(w), dir = w > 0 ? -1 : 1, px = 10 + i * 20, top = 12 + i * 5, bot = top + 19;   /* Stufen wie der Hang: links oben, rechts unten */
-      c.strokeStyle = "#CFC5AC"; c.lineWidth = 1.5;
-      c.beginPath(); c.moveTo(px, top - 2); c.lineTo(px, bot); c.stroke();
-      const col = a < 0.05 ? [185, 174, 150] : w > 0 ? [112, 200, 140] : [236, 122, 62];
-      RM.flagCloth(c, px + dir * 0.5, top, 11, 8, dir, Math.min(1, Math.sqrt(a / 2.2)), t, col, i * 1.7);
-      c.fillStyle = i === hudZoneNow ? "#E3AE45" : "rgba(207,197,172,0.45)";
-      c.beginPath(); c.arc(px, bot + 4, i === hudZoneNow ? 2.6 : 1.5, 0, 6.283); c.fill();
-    });
   }
   function windInfo(w) {
     const a = Math.abs(w);
@@ -15568,12 +15542,8 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     const assist = (S.assist || (jc && (jc.practice || jc.beginner))) && !(jc && jc.noAssist);   // noAssist: Mission ohne Hilfen oder Expertenmodus
     const ph = st.phase;
     txt(el.ppSub, subLine(st));
-    // vor dem Absprung gilt der Wind am Vorbau (dort kommt der Springer zuerst an), im Flug der an seiner Stelle
-    const w = J.wind.mode === "off" ? 0 : J.windAt(ph === "flight" ? J.x : WZ_U[0] * J.xK);
-    const zonesOn = J.wind.mode !== "off" && !H.era;
-    vis(el.windZones, zonesOn);
-    hudZones = zonesOn ? WZ_U.map((u) => J.windAt(u * J.xK)) : null;
-    hudZoneNow = ph === "flight" ? (J.x < 0.4 * J.xK ? 0 : J.x < 0.8 * J.xK ? 1 : 2) : -1;
+    // eine Fahne (Mat 15.12.2026, wie vor 0.68): vor dem Absprung der Nennwind, im Flug der Wind an der Stelle des Springers
+    const w = J.wind.mode === "off" ? 0 : (ph === "flight" ? J.windVec(Math.max(0, J.x)).w : J.wind.display(J.t));
     const wi = windInfo(w);
     // 1928: kein Messgerät, nur das Gefühl für den Wind
     if (H.era) { const a = Math.abs(w), dir = w > 0 ? "Aufwind" : "Rückenwind"; wi.lbl = a < 0.3 ? "fast windstill" : a < 1 ? `leichter ${dir}` : a < 2 ? dir : `kräftiger ${dir}`; }
