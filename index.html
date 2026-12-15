@@ -11011,7 +11011,6 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   }
   const KIT = FIG.KITS.skispringen, KIT28 = FIG.KITS.skispringen1928;
   const KIT28_OFF = Object.assign({}, KIT28, { head: "hair" });            // 1928 nach dem Sturz: Mütze weggeflogen
-  const KIT_NOSKI = Object.assign({}, KIT, { feet: "skiBoots" });   // Sturz: die Ski sind ab
   const KIT_HELD = Object.assign({}, KIT, { head: "hair", feet: "skiBoots" });   // Siegerehrung: Helm ab, Ski in der Hand
   const KIT28_HELD = Object.assign({}, KIT28, { feet: "skiBoots" });
   // Ski aufrecht in der Hand (Siegerehrung): wie die Ski der Figur, Spitze vom Körper weg gebogen
@@ -11029,14 +11028,14 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   function drawFig(ctx, J, L, cr, o) {
     o = o || {};
     const era = L.era === 1928;
-    let kit = era ? (L.capOff ? KIT28_OFF : KIT28) : L.skiOff ? KIT_NOSKI : KIT;
+    let kit = era ? (L.capOff ? KIT28_OFF : KIT28) : KIT;
     if (J.held) {
       kit = era ? KIT28_HELD : KIT_HELD;
       heldSki(ctx, J.held[0], era ? "#7C5430" : L.skiFar || "#A9B5C6", era);
       heldSki(ctx, J.held[1], era ? "#A8763F" : L.ski || "#E4EAF2", era);
     }
     const ang = (s) => Math.atan2(s[1][1] - s[0][1], s[1][0] - s[0][0]) * R2D;
-    FIG.draw(ctx, { x: J.af[0], y: J.af[1], s: FK, pose: figPose(J), look: figLook(L), kit, ski: J.held || L.skiOff ? null : { n: ang(J.sn), f: ang(J.sf) },
+    FIG.draw(ctx, { x: J.af[0], y: J.af[1], s: FK, pose: figPose(J), look: figLook(L), kit, ski: J.held ? null : { n: ang(J.sn), f: ang(J.sf) },
       lw: cr == null ? undefined : cr, mood: o.mood, face: o.face });
   }
 
@@ -11313,7 +11312,6 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
         this.jumper(S, cam, k, v.jumper);
       }
       if (v.cap) this.cap28(S, cam, k, v.cap, this.look);
-      if (v.loose) this.looseSkis(S, cam, v.loose, this.look);
       if (v.particles) this.particles(S, cam, k, v.particles);
       if (SI) root.TMSights.draw(ctx, v.sights, SI, "front");
       // Vordergrund der Plakat-Orte (Bande, Zweige): vor dem Hang, hinter dem HUD
@@ -12370,20 +12368,6 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     }
 
     // Mütze, die beim Sturz wegfliegt (Welt: x, y in m, a Drehung in Grad): Strickmütze der gemeinsamen Figur mit Bund und Bommel
-    // Ski, die sich beim Sturz gelöst haben: fliegen, drehen sich, bleiben im Schnee liegen
-    looseSkis(S, cam, list, look) {
-      const ctx = this.ctx, len = 2.45 * cam.ppm * JSCALE, w = Math.max(2, 0.11 * cam.ppm * JSCALE);
-      for (const s of list) {
-        const [x, y] = S(s.x, s.y);
-        ctx.save(); ctx.translate(x, y); ctx.rotate(s.a * DEG);
-        ctx.lineCap = "round";
-        for (const [c, lw] of [[C.skiEdge, w + 1.8], [s.far ? look.skiFar || C.skiFar : look.ski || C.ski, w]]) {
-          ctx.strokeStyle = c; ctx.lineWidth = lw;
-          ctx.beginPath(); ctx.moveTo(-len * 0.45, 0); ctx.lineTo(len * 0.42, 0); ctx.quadraticCurveTo(len * 0.5, 0, len * 0.55, -w * 1.6); ctx.stroke();
-        }
-        ctx.restore();
-      }
-    }
     cap28(S, cam, k, c, look) {
       const ctx = this.ctx, [x, y] = S(c.x, c.y), sc = Math.max(0.5, cam.ppm / 27 * JSCALE) * FK;
       const capC = look.helmet || "#F2F6FB", ink = FIG.INK;
@@ -13567,7 +13551,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
 (function () {
   "use strict";
   const Hill = window.TMHill, Ph = window.TMPhys, RM = window.TMRender, CP = window.TMComp, FIG = window.CMFigur, PASS = window.CMPass, Bk = window.TMBook, St = window.TMStats;
-  const VERSION = "0.75";
+  const VERSION = "0.76";
   // Seiten-Einstellungen aus dem Build (eigenes Hosting: Adresse, Impressum); im claude.ai-Artefakt leer
   const SITE = Object.assign({ web: false, url: "", impressum: null }, {"web": true, "url": "https://matpeins-debug.github.io/TELEMARK/", "hoster": "GitHub Pages (GitHub Inc., USA)", "drittland": "GitHub ist nach dem EU-US Data Privacy Framework zertifiziert; die Übermittlung in die USA stützt sich auf den Angemessenheitsbeschluss der EU-Kommission dazu.", "impressum": {"name": "", "adresse": "", "mail": ""}, "sb": {"url": "https://pqpvgkslozsekjywpdrf.supabase.co", "key": "sb_publishable_KkKe9jchmXYp_-OEmB8WLQ_gZLXrRhF"}} || {});
   // Online (Supabase): Gruppen mit Live-Rangliste und Spielstand per Code. Nur auf der eigenen Seite eingerichtet, im Artefakt aus.
@@ -14284,16 +14268,9 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
         }
       } else {
         pose = RM.blend(POSES.prep, POSES.fall, smooth(tl / 0.3));
-        const fx = opt.fx;
-        if (fx) {
-          // live: Überschläge und Hüpfer, solange er rutscht; bleibt er liegen, rappelt er sich auf
-          rot = st.beta + fx.rot; y += fx.y;
-          if (fx.done) { const td = tAnim - (fx.tDone || (fx.tDone = tAnim)); pose = td < 0.9 ? POSES.sitSnow : G.fallUp(td - 0.9); if (td >= 0.9) rot = st.beta; }
-        } else {
-          rot = st.beta + 360 * (1 - Math.pow(1 - clamp(tl / 0.95, 0, 1), 2));
-          y += Math.sin(clamp(tl / 0.95, 0, 1) * Math.PI) * 0.9;
-          if (st.phase === "done") { pose = G.fallUp(st.tPhase); rot = st.beta; }
-        }
+        rot = st.beta + 360 * (1 - Math.pow(1 - clamp(tl / 0.95, 0, 1), 2));
+        y += Math.sin(clamp(tl / 0.95, 0, 1) * Math.PI) * 0.9;
+        if (st.phase === "done") { pose = G.fallUp(st.tPhase); rot = st.beta; }
       }
     }
     return { x, y, pose, rot, bench, shadow, air, bar };
@@ -15257,59 +15234,6 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     sightAdd(pick);
   }
 
-  // ---- Sturz als Schauspiel (seit 0.74): der Springer überschlägt sich und hüpft den Hang hinunter, die Ski lösen sich und fliegen davon,
-  // Schnee stiebt bei jedem Aufschlag, die Kamera wackelt, der Einschlag läuft kurz in Zeitlupe. Reine Schau, die Physik rechnet wie zuvor.
-  function puff(x, y, n, sp) {
-    for (let i = 0; i < n; i++) {
-      const a = Math.random() * Math.PI, v = sp * (0.2 + Math.random() * 0.8);
-      particles.push({ x: x + (Math.random() - 0.5) * 1.6, y: y + 0.3 + Math.random() * 0.6, vx: Math.cos(a) * v + 3, vy: Math.sin(a) * v * 0.7 + 1, r: 3.5 + Math.random() * 5.5, a: 0.8, life: 0.9 + Math.random() * 1.1 });
-    }
-  }
-  function crashStart(L) {
-    const hard = clamp(Math.sqrt(L.hEq || 0.5), 0.6, 3), v = Math.max(8, L.vt || 20), b = L.beta * DEG, tx = Math.cos(b), ty = -Math.sin(b);
-    const ski = (i) => ({ x: J.x, y: J.y + 0.3, vx: tx * v * (0.55 + 0.35 * Math.random()) + (i ? 2.5 : -1.5), vy: ty * v * 0.5 + 4.5 + 3 * hard * Math.random() + i * 1.5, a: -L.beta, va: (i ? 1 : -1) * (420 + Math.random() * 520), rest: false, n: 0, far: i === 0 });
-    jc.crashFx = { t0: tAnim, rot: 0, y: 0, vy: 3.2 + 2.4 * hard, n: 0, done: false, end: 0, skis: [ski(0), ski(1)] };
-    jc.shake = Math.min(1.6, 0.7 + 0.35 * hard);
-    spray(L.x, J.y, 110 + Math.round(40 * hard), Math.min(13, 5 + L.vt * 0.25), -L.beta);
-    puff(L.x, J.y, 16 + Math.round(8 * hard), 4 + 2 * hard);
-  }
-  function crashStep(dt) {
-    const f = jc.crashFx;
-    if (!f) return;
-    const v = J.outV || 0, g = Hill.groundAt(H, Math.max(0, J.x));
-    if (!f.done) {
-      f.vy -= 17 * dt; f.y += f.vy * dt;
-      f.rot += (150 + v * 24) * dt * (f.y > 0.05 ? 1 : 0.55);
-      if (f.y <= 0 && f.vy < 0) {
-        f.y = 0; f.n++;
-        if (v > 3 && J.phase === "crash") {
-          f.vy = Math.min(7.5, 1.4 + v * 0.24) * (0.82 + 0.3 * Math.random());
-          spray(J.x, J.y, 28, 4 + v * 0.18, -g.beta); puff(J.x, J.y, 5, 3.5);
-          jc.shake = Math.max(jc.shake || 0, Math.min(0.8, 0.25 + v * 0.02)); vib(25);
-        } else { f.vy = 0; f.done = true; f.end = Math.round(f.rot / 360) * 360; }
-      }
-    } else f.rot += (f.end - f.rot) * Math.min(1, dt * 9);
-    for (const s of f.skis) {
-      if (s.rest) continue;
-      s.vy -= 9.81 * dt; s.vx *= 1 - 0.25 * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.a += s.va * dt;
-      const gs = Hill.groundAt(H, Math.max(0, s.x));
-      if (s.y <= gs.y + 0.08 && s.vy < 0) {
-        const b = gs.beta * DEG, tx = Math.cos(b), ty = -Math.sin(b), vt = s.vx * tx + s.vy * ty, vn = s.vx * -ty + s.vy * tx;
-        s.y = gs.y + 0.08; s.n++;
-        if (Math.abs(vn) > 2.2 && s.n < 7) { const vn2 = -vn * 0.48, vt2 = vt * 0.8; s.vx = tx * vt2 - ty * vn2; s.vy = ty * vt2 + tx * vn2; s.va *= -0.7; spray(s.x, s.y, 7, 3, -gs.beta); }
-        else if (vt > 2.5 && s.n < 40) { s.vx = tx * vt * 0.93; s.vy = ty * vt * 0.93; s.va *= 0.5; s.a += (-gs.beta - s.a) * 0.5; if (Math.random() < 0.3) spray(s.x, s.y, 1, 2, -gs.beta); }
-        else { s.rest = true; s.a = -gs.beta; s.vx = s.vy = 0; }
-      }
-    }
-    if (jc.shake > 0) jc.shake = Math.max(0, jc.shake - dt * 2.4);
-  }
-  function shakeCam(c) {
-    const a = jc && jc.shake > 0 && (mode === "jump" || mode === "result") ? jc.shake : 0;
-    if (!a) return c;
-    const k = Hs / 390, t = tAnim * 47;
-    return Object.assign({}, c, { ax: c.ax + Math.sin(t * 1.3) * 7 * a * k, ay: c.ay + Math.cos(t * 1.7) * 6 * a * k });
-  }
-
   // Luke verstellen: Fehltipps neben die Knöpfe starten den Sprung nicht (Schutzzone um den Kasten, kurz nach dem Verstellen kein Start)
   let gateTapT = 0;
   function nearGateBox(e) {
@@ -15405,14 +15329,13 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       if (ev.type === "touchdown") {
         const L = J.landing;
         jc.mood = jumpMood(L);
-        if (L.kind !== "fall" || H.era) spray(L.x, J.y, L.kind === "fall" ? 120 : 34, Math.min(9, 3 + L.vt * 0.2), -L.beta);
+        spray(L.x, J.y, L.kind === "fall" ? (H.era ? 120 : 70) : 34, Math.min(9, 3 + L.vt * 0.2), -L.beta);
         if (H.era && L.kind === "fall") { jc.cap28 = { x: J.x, y: J.y + 1.4, vx: J.vx * 0.45, vy: 4.5 + Math.random() * 1.5, a: 0, va: (Math.random() < 0.5 ? -1 : 1) * 620, rest: false }; renderer.look.capOff = true; }
         Snd.touchdown(L.kind, clamp((L.dist - H.K * 0.75) / (H.HS - H.K * 0.75), 0, 1.2), L.why);
         if (jc.quiet) vib(L.kind === "telemark" ? [20, 40, 30] : L.kind === "twofoot" ? 45 : [70, 50, 120]);   // Nostalgie: nur fühlen, Wertung auf der Tafel
         else if (L.kind === "telemark") { showToast("TELEMARK!", L.early ? "zu früh vorbereitet" : "saubere Landung", "", 1.6, true); vib([20, 40, 30]); }
         else if (L.kind === "twofoot") { showToast("OHNE TELEMARK", L.why === "hard" ? "zu weit: harte Landung" : L.why === "late" ? "zu spät getippt" : L.why === "roll" ? "zu schräg aufgesetzt" : "nicht zur Landung getippt", "warn", 2.2, true); vib(45); }
         else {
-          if (!H.era) crashStart(L);
           const cw = J.crashWhy;
           const sub = cw === "roll" ? "Balance verloren" : cw === "rollLand" ? "schräg aufgesetzt" : J.noseDive ? "zu viel Vorlage" : (L.dtL != null && L.dtL < 0.12 ? "zu spät getippt" : "zu harte Landung");
           showToast("STURZ", sub, "warn", 2.4, true); vib([70, 50, 120]);
@@ -15469,8 +15392,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     sightStep();
     // Anfänger im Flug in Zeitlupe (mit Finger 70 %, ohne 35 %); das Tempo gleitet über, statt zu springen (sonst stockt der Springer)
     const tsGoal = ctxMode === "drill" && drillFast() ? 1.8 : jc.beginner && J.phase === "flight" ? Math.min(jc.slow, (drag && drag.flight) || keys.up || keys.down || keys.left || keys.right ? 0.7 : 0.35) : jc.slow;
-    const cs = jc.crashFx && tAnim - jc.crashFx.t0 < 0.55;   // Einschlag kurz in Zeitlupe
-    jc.ts = jc.ts == null ? tsGoal : cs ? Math.min(jc.ts, 0.28 * tsGoal) : jc.ts + (tsGoal - jc.ts) * (1 - Math.exp(-dtReal / (jc.crashFx ? 0.4 : 0.18)));
+    jc.ts = jc.ts == null ? tsGoal : jc.ts + (tsGoal - jc.ts) * (1 - Math.exp(-dtReal / 0.18));
     const dt = dtReal * jc.ts;
     if (J.phase === "gate") { jc.gt = (jc.gt || 0) + dtReal; if (jc.light === "green") jc.gg = (jc.gg || 0) + dtReal; }
     if (jc.intro) introStep(dtReal);
@@ -15528,7 +15450,6 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     if (jc.toastT > 0) { jc.toastT -= dtReal; if (jc.toastT <= 0) vis(el.toast, false); }
     if (jc.speedT > 0) jc.speedT -= dtReal;
     if (jc.cap28) stepCap28(dt);
-    crashStep(dt);
     if (J.phase === "done") {
       jc.doneT += dtReal;
       if (jc.doneT > (H.era && J.landing && J.landing.kind === "fall" ? 2.9 : 0.8) && !jc.finished) finishJump();
@@ -19937,7 +19858,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       good = J.landing && J.landing.kind !== "fall" && J.landing.dist >= H.K - 5;
       if (jc.intro) introCam(st); else updateCam(camTarget(st), dtReal, false);
       updateHud(st, true);
-      jv = jumperVisual(bodySpring(st, dtReal * jc.slow), good, { mood: jc.mood, gt: jc.gt || 0, gg: jc.light === "green" ? jc.gg || 0 : -1, from: jc.gatePose, fx: jc.crashFx });
+      jv = jumperVisual(bodySpring(st, dtReal * jc.slow), good, { mood: jc.mood, gt: jc.gt || 0, gg: jc.light === "green" ? jc.gg || 0 : -1, from: jc.gatePose });
       if (st.phase === "gate") jc.gatePose = jv.pose;
       if (jc.intro) jv.minScale = 0.05;   // Eröffnungsfahrt: in der Totale maßstäblich winzig, wächst beim Anflug (Mat 15.11.2026)
       if (jc.expert) jv.air = null;
@@ -19976,9 +19897,8 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       drawWindFlag(hudWind, tAnim);
     } else if (mode === "result" && J) {
       if (J.phase === "outrun" || J.phase === "crash") { resAcc += dtReal; let n = 0; while (resAcc >= STEP && n < 60) { J.step(STEP); resAcc -= STEP; n++; } J.events.length = 0; }
-      st = snapLive(J, resAcc); jv = jumperVisual(st, J.landing && J.landing.kind !== "fall" && J.landing.dist >= H.K - 5, { mood: jc && jc.mood, fx: jc && jc.crashFx });
+      st = snapLive(J, resAcc); jv = jumperVisual(st, J.landing && J.landing.kind !== "fall" && J.landing.dist >= H.K - 5, { mood: jc && jc.mood });
       if (jc && jc.cap28) stepCap28(dtReal);
-      if (jc) crashStep(dtReal);
       updateCam(camTarget(st), dtReal, false);
       stepParticles(dtReal);
     } else {
@@ -20002,9 +19922,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     if (mode !== "jump" && mode !== "replay" && mode !== "title" && menuAcc < 1 / 31) return;   // die Vorschau im Fenster „Deine Figur“ zeichnet sich selbst
     menuAcc = 0;
     if (mode === "final" || mode === "champ") drawPodium(tAnim);
-    const cfx = (mode === "jump" || mode === "result") && jc && jc.crashFx ? jc.crashFx : null;
-    if (renderer.look) renderer.look.skiOff = !!cfx;
-    renderer.draw({ hill: H, cam: shakeCam(cam), loose: cfx ? cfx.skis : null, t: tAnim, jumper: jv, ghost, ghosts, gate: J && J.phase === "gate" ? J.gate : null, best,
+    renderer.draw({ hill: H, cam, t: tAnim, jumper: jv, ghost, ghosts, gate: J && J.phase === "gate" ? J.gate : null, best,
       ideal: mode === "jump" && jc && jc.ideal && J && J.phase !== "gate" ? jc.ideal : null,
       sights: jc && jc.sights && jc.sights.length ? jc.sights : null,
       particles, flags: true, windNow: wNow, windAt: mode === "jump" && J && J.wind.mode !== "off" ? (x) => J.windAt(x) : null, snow, focus, screen: screenText(st), fore: mode === "jump" ? introFore() : null,
