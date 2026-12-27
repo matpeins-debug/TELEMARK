@@ -1664,6 +1664,26 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
 .ss-k { display: block; flex: none; }
 .ss-rt4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 4px; flex: none; }
 
+/* Anleitung je Planet (seit 0.80): Art déco mit doppelter Goldlinie und Fächerecken */
+.wdlg { width: 780px; gap: 8px; position: relative; }
+.wdlg::before, .wdlg::after { content: ""; position: absolute; top: 5px; width: 34px; height: 34px; pointer-events: none; background: repeating-radial-gradient(circle at 0 0, transparent 0 5px, #C9962E 5px 6px); }
+.wdlg::before { left: 5px; } .wdlg::after { right: 5px; transform: scaleX(-1); }
+.wdlg .hi-head { padding-left: 32px; } .wdlg .hi-nav { padding-right: 32px; }
+.wd-body { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 18px; min-height: 0; flex: 1 1 auto; align-items: center; border-top: 3px double #C9962E; border-bottom: 3px double #C9962E; padding: 8px 0; }
+.wd-pic svg { display: block; width: 100%; height: auto; font-family: inherit; }
+.wd-pic svg .lb { paint-order: stroke; stroke: #EFE5CF; stroke-width: 5px; stroke-linejoin: round; }
+.wd-pic canvas { display: block; width: 100%; height: auto; border: 2px solid #C9962E; outline: 1px solid #C9962E; outline-offset: 2px; }
+.wd-pic.sky { padding: 4px; }
+.wd-motto { margin: 0 0 6px; font-size: 15px; line-height: 19px; font-weight: 700; }
+.wd-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 14px; margin: 0; font-size: 13px; line-height: 18px; }
+.wd-facts dt { color: var(--muted); display: flex; align-items: center; gap: 6px; white-space: nowrap; } .wd-facts dd { margin: 0; font-weight: 700; text-align: right; }
+.wd-steps { list-style: none; counter-reset: wd; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; font-size: 13px; line-height: 17px; }
+.wd-steps li { counter-increment: wd; display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; align-items: start; }
+.wd-steps li::before { content: counter(wd); width: 20px; height: 20px; border: 1.5px solid #C9962E; border-radius: 50%; text-align: center; font-weight: 700; font-size: 12px; line-height: 17px; box-sizing: border-box; }
+.wd-btns { display: flex; gap: 8px; align-items: center; flex: none; } .wd-sp { flex: 1 1 auto; }
+.wd-row { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 6px; flex: none; }
+.wd-q { min-height: 44px; border: 1.5px solid #C9962E; border-radius: 3px; background: rgba(201, 150, 46, 0.14); color: inherit; font: inherit; font-size: 18px; font-weight: 700; cursor: pointer; }
+
 /* Cold Medal Games · Fenster „Deine Figur“ (pass/pass.css)
    Aussehen wie die Menüs des Skispringens: Papier mit Doppelrahmen, Knöpfe wie Druckmarken, Futura für Titel und Knöpfe,
    Buchschrift für Lesetext. Farben und Schriften kommen aus den Variablen des Spiels (alle Spiele der Reihe haben sie),
@@ -2577,6 +2597,18 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
         <form id="jcForm" class="jc-form" autocomplete="off"><input id="jcIn" type="text" maxlength="80" enterkeyhint="send" placeholder="Schreib was dazu …" aria-label="Kommentar"><button type="submit" id="btnJcSend" class="btn btn-secondary btn-s"><span>Senden</span></button></form>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- ============ Anleitung je Planet (seit 0.80) ============ -->
+<section id="scrWorld" class="screen screen-dim3 center" hidden>
+  <div class="dialog hillinfo wdlg panel-strong" role="dialog" aria-labelledby="wdTitle">
+    <div class="set-head">
+      <div class="hi-head"><span class="kicker">ANLEITUNG</span><h2 id="wdTitle" class="h1">Mond</h2></div>
+      <div class="hi-nav"><div id="segWdTab" class="seg set-tabs" role="tablist" aria-label="Bereich"><button type="button" data-v="w">Welt</button><button type="button" data-v="a">Absprung</button><button type="button" data-v="f">Flug</button><button type="button" data-v="l">Landung</button></div></div>
+    </div>
+    <div class="wd-body"><div id="wdPic" class="wd-pic"></div><div id="wdText" class="wd-text"></div></div>
+    <div class="wd-btns"><button type="button" id="btnWdClose" class="btn btn-secondary btn-s"><span>Zurück</span></button><span class="wd-sp"></span><button type="button" id="btnWdPrac" class="btn btn-secondary btn-s"><span>Üben mit Anhalten</span></button><button type="button" id="btnWdGo" class="btn btn-primary btn-s"><span>Springen</span></button><button type="button" id="btnWdNext" class="btn btn-primary btn-s"><span>Weiter</span></button></div>
   </div>
 </section>
 
@@ -4562,7 +4594,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   else root.TMSights = api;
 })(typeof window !== "undefined" ? window : globalThis);
 
-/* Cold Medal – Planetenspringen (seit 0.78): Himmel, Horizont und Boden der fünf Himmelskörper im Plakatstil (flache Farben, klare Kanten).
+/* Cold Medal – Planetenspringen (seit 0.78): Himmel, Horizont und Boden der fünf Himmelskörper im Plakatstil, seit 0.80 als Art déco.
  * TMPlanets.palette(id, base): Druckfarben für render.js · sky(ctx, id, o): Himmel mit Gestirnen und Bergzug · ground(ctx, id, o): Krater, Dünen, Wolken am Hang.
  * o.dpr, W, H, k (Maßstab), hor (Horizont in px), cam, t. Der ruhende Himmel wird je Welt und Bildgröße einmal gezeichnet, dann kopiert. */
 (function (root) {
@@ -4583,112 +4615,196 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   }
   const disc = (c, x, y, r, f) => { c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = f; c.fill(); };
   const ell = (c, x, y, a, b, r, f) => { c.beginPath(); c.ellipse(x, y, a, b, r, 0, TAU); c.fillStyle = f; c.fill(); };
-  // Band mit gewellten Rändern (Wolkengürtel, Nebelbänke)
-  function band(c, x0, x1, y, h, amp, len, ph, f) {
-    c.beginPath(); c.moveTo(x0, y);
-    for (let x = x0; x <= x1; x += 8) c.lineTo(x, y + Math.sin(x / len + ph) * amp);
-    for (let x = x1; x >= x0; x -= 8) c.lineTo(x, y + h + Math.sin(x / (len * 0.8) + ph * 1.7) * amp);
-    c.closePath(); c.fillStyle = f; c.fill();
+  // ---- Art déco (seit 0.80, Mat 27.12.2026): Strahlenkranz, Ringe mit Goldrand, gestufte und gefächerte Formen, vierzackige Sterne
+  const GOLD = { mond: "#E8C36A", mars: "#FFD9A0", titan: "#FBE3A2", jupiter: "#F6D48A", sonne: "#FFE38A" };
+  // Strahlen aus (x, y): n Keile, abwechselnd getönt
+  function rays(c, x, y, R, n, f, a0) {
+    c.beginPath();
+    for (let i = 0; i < n; i++) { const a = (a0 || 0) + i * TAU / n, d = TAU / n / 2; c.moveTo(x, y); c.lineTo(x + Math.cos(a) * R, y + Math.sin(a) * R); c.lineTo(x + Math.cos(a + d) * R, y + Math.sin(a + d) * R); c.closePath(); }
+    c.fillStyle = f; c.fill();
+  }
+  const ring = (c, x, y, r, w, f) => { c.beginPath(); c.arc(x, y, r, 0, TAU); c.strokeStyle = f; c.lineWidth = w; c.stroke(); };
+  function star(c, x, y, r, f) { c.beginPath(); for (let i = 0; i < 8; i++) { const a = i * TAU / 8, q = i % 2 ? r * 0.16 : i % 4 ? r * 0.55 : r; c.lineTo(x + Math.sin(a) * q, y - Math.cos(a) * q); } c.closePath(); c.fillStyle = f; c.fill(); }
+  // Fächer (Muschelform) mit Rippen
+  function fan(c, x, y, r, n, f, line, lw) {
+    c.beginPath(); c.arc(x, y, r, Math.PI, TAU); c.closePath(); c.fillStyle = f; c.fill();
+    c.strokeStyle = line; c.lineWidth = lw; c.beginPath(); c.arc(x, y, r, Math.PI, TAU); c.moveTo(x + r * 0.45, y); c.arc(x, y, r * 0.45, 0, Math.PI, true);
+    for (let i = 1; i < n; i++) { const a = Math.PI + i * Math.PI / n; c.moveTo(x + Math.cos(a) * r * 0.45, y + Math.sin(a) * r * 0.45); c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); }
+    c.stroke();
   }
 
   // ---- ruhender Himmel
-  function still(c, id, W, H, k) {
-    const w = W0[id], r = rng(w.seed * 7919), n = 7, hor = H * 0.8;
+  // Teil "sky": Himmel, Teil "body": Gestirn; dazwischen drehen sich die Strahlen
+  function still(c, id, W, H, k, part) {
+    const w = W0[id], r = rng(w.seed * 7919), g = GOLD[id], hor = H * 0.8, px = W * 0.7, py = H * 0.36, D = Math.hypot(W, H);
+    const cy = id === "sonne" ? hor + 30 * k : py, cx = id === "sonne" ? W * 0.62 : px, n = 7;
+    if (part === "sky") {
+    c.fillStyle = w.sky[0]; c.fillRect(0, 0, W, H);
+    // Himmel als große Bögen um das Gestirn, nach unten heller
     const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
     const mix = (a, b, t) => { const A = hex(a), B = hex(b); return "rgb(" + A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(",") + ")"; };
-    for (let i = 0; i < n; i++) {   // gestufter Verlauf wie im Druck
-      const t = i / (n - 1);
-      c.fillStyle = t < 0.5 ? mix(w.sky[0], w.sky[1], t * 2) : mix(w.sky[1], w.sky[2], t * 2 - 1);
-      c.fillRect(0, Math.floor(hor * i / n), W, i === n - 1 ? H : Math.ceil(hor / n) + 1);
-    }
-    if (w.stars) for (let i = 0; i < 130; i++) disc(c, r() * W, r() * H, (0.45 + r() * r() * 1.3) * k, `rgba(245,237,218,${(0.35 + r() * 0.6).toFixed(2)})`);
-    const px = W * 0.7, py = H * 0.32;
-    if (id === "mond") {
-      // Erde, von links beleuchtet
-      const R = 38 * k;
-      c.save(); c.beginPath(); c.arc(px, py, R, 0, TAU); c.clip();
-      disc(c, px, py, R, "#2F6EA8");
-      for (const [x, y, a, b, q] of [[-0.35, -0.3, 0.42, 0.24, 0.5], [-0.1, 0.25, 0.22, 0.42, 0.2], [0.45, -0.1, 0.3, 0.2, -0.4]]) ell(c, px + x * R, py + y * R, a * R, b * R, q, "#5E8C58");
-      for (const [x, y, a, b, q] of [[-0.2, -0.75, 0.6, 0.12, 0.1], [0.1, 0.02, 0.7, 0.07, -0.25], [-0.4, 0.55, 0.45, 0.08, 0.2], [0, 0.95, 0.7, 0.16, 0]]) ell(c, px + x * R, py + y * R, a * R, b * R, q, "#F4EEDF");
-      c.beginPath(); c.arc(px, py, R * 1.02, -Math.PI / 2, Math.PI / 2); c.ellipse(px, py, R * 0.42, R * 1.02, 0, Math.PI / 2, -Math.PI / 2, true); c.closePath(); c.fillStyle = "rgba(8,12,26,0.72)"; c.fill();
-      c.restore();
-    } else if (id === "mars") {
-      disc(c, px, py, 25 * k, "rgba(255,240,214,0.25)"); disc(c, px, py, 12 * k, "#FFF3DC");
-      ell(c, W * 0.36, H * 0.3, 7 * k, 5 * k, 0.4, "#8E5238");
-      for (let i = 0; i < 4; i++) band(c, 0, W, H * (0.4 + i * 0.09), 3.5 * k, 2 * k, 70 * k, i * 2, "rgba(255,226,184,0.35)");
-    } else if (id === "titan") {
-      // Saturn hinter dem Dunst
-      const R = 47 * k, q = -0.32;
-      c.save(); c.globalAlpha = 0.72; c.translate(px, py); c.rotate(q);
-      const ring = (a0, a1) => { for (const [a, b, f] of [[2.15, 1.75, "#F0D79A"], [1.68, 1.35, "#D6B068"]]) { c.beginPath(); c.ellipse(0, 0, R * a, R * a * 0.24, 0, a0, a1); c.ellipse(0, 0, R * b, R * b * 0.24, 0, a1, a0, true); c.closePath(); c.fillStyle = f; c.fill(); } };
-      ring(Math.PI, TAU);
-      c.save(); c.beginPath(); c.arc(0, 0, R, 0, TAU); c.clip(); c.fillStyle = "#EBCB86"; c.fillRect(-R, -R, 2 * R, 2 * R);
-      for (const [y, h, f] of [[-0.62, 0.16, "#D9B068"], [-0.2, 0.2, "#D6A95E"], [0.34, 0.14, "#DDB56E"], [0.7, 0.3, "#CB9C52"]]) { c.fillStyle = f; c.fillRect(-R, y * R, 2 * R, h * R); }
-      c.restore(); ring(0, Math.PI); c.restore();
-      for (let i = 0; i < 6; i++) band(c, 0, W, H * (0.16 + i * 0.1), 8 * k, 3 * k, 110 * k, i * 1.9, "rgba(228,184,98,0.32)");
-    } else if (id === "jupiter") {
+    for (let i = 0; i < n; i++) { const t = i / (n - 1); disc(c, cx, cy, D * 0.78 * (1 - t * 0.86), t < 0.5 ? mix(w.sky[0], w.sky[1], t * 2) : mix(w.sky[1], w.sky[2], (t - 0.5) * (id === "mond" ? 1.3 : 1.7))); }
+    if (w.stars) for (let i = 0; i < 90; i++) { const q = r(), x = r() * W, y = r() * hor; if (q > 0.84) star(c, x, y, (3.4 + r() * 4) * k, g); else disc(c, x, y, (0.5 + r() * 0.8) * k, `rgba(245,237,218,${(0.35 + r() * 0.55).toFixed(2)})`); }
+    if (id === "jupiter") {   // Wolkengürtel als glatte Bänder mit Goldkante
       const cols = ["#8E5F49", "#D8AC82", "#A56E50", "#EBD0A6", "#B97F5B", "#F1DDB9", "#C99468"];
-      let y = H * 0.1; for (let i = 0; y < H * 0.9; i++) { const h = (15 + r() * 24) * k; band(c, 0, W, y, h, 4 * k, (46 + r() * 50) * k, i * 2.3, cols[i % cols.length]); y += h + 4 * k; }
-      // der große rote Fleck
-      for (const [a, f] of [[1.28, "#F1DDB9"], [1, "#B4482F"], [0.68, "#CC6B48"], [0.36, "#B4482F"]]) ell(c, px, py + 14 * k, 56 * k * a, 27 * k * a, -0.06, f);
-      disc(c, W * 0.38, H * 0.27, 8 * k, "#F3D98C"); disc(c, W * 0.38 + 2 * k, H * 0.27 + 1.5 * k, 2 * k, "#B9803E");
+      let y = H * 0.12; for (let i = 0; y < hor; i++) { const h = (13 + r() * 20) * k; c.fillStyle = cols[i % 7]; c.fillRect(0, y, W, h); c.fillStyle = g; c.fillRect(0, y + h + 2 * k, W, 1.2 * k); y += h + 6 * k; }
+    }
+    return; }
+    if (id === "mond") {
+      // Erde: Scheibe mit stilisierten Bändern, Schatten rechts, Goldringe
+      const R = 38 * k;
+      ring(c, px, py, R * 1.2, 1.6 * k, g); ring(c, px, py, R * 1.36, 0.8 * k, g);
+      c.save(); c.beginPath(); c.arc(px, py, R, 0, TAU); c.clip(); disc(c, px, py, R, "#2C6BA6");
+      for (const [y, h, f] of [[-0.95, 0.2, "#F4EEDF"], [-0.55, 0.24, "#5E9160"], [-0.12, 0.1, "#F4EEDF"], [0.12, 0.3, "#5E9160"], [0.72, 0.3, "#F4EEDF"]]) { c.beginPath(); c.ellipse(px, py + y * R, R * 1.1, R * 0.16, 0, 0, TAU); c.rect(px - R * 1.1, py + y * R, R * 2.2, h * R); c.fillStyle = f; c.fill(); }
+      c.beginPath(); c.arc(px, py, R * 1.02, -Math.PI / 2, Math.PI / 2); c.ellipse(px, py, R * 0.42, R * 1.02, 0, Math.PI / 2, -Math.PI / 2, true); c.closePath(); c.fillStyle = "rgba(8,12,26,0.7)"; c.fill();
+      c.restore(); ring(c, px, py, R, 1.6 * k, g);
+    } else if (id === "mars") {
+      for (const [q, f] of [[46, "rgba(255,240,214,0.22)"], [33, "rgba(255,240,214,0.34)"], [20, "#FFF3DC"]]) disc(c, px, py, q * k, f);
+      ring(c, px, py, 26 * k, 1.4 * k, g); ring(c, px, py, 40 * k, 1 * k, g); ring(c, px, py, 58 * k, 0.8 * k, g);
+      disc(c, W * 0.36, H * 0.3, 7 * k, "#8E5238"); ring(c, W * 0.36, H * 0.3, 10 * k, 1 * k, g);
+    } else if (id === "titan") {
+      // Saturn: gestreifte Scheibe, klar abgesetzte Ringe
+      const R = 47 * k;
+      c.save(); c.translate(px, py); c.rotate(-0.32);
+      const rg = (a0, a1) => { for (const [a, q, f] of [[2.2, 1.86, "#F3DDA4"], [1.8, 1.58, "#C99C50"], [1.52, 1.3, "#F3DDA4"]]) { c.beginPath(); c.ellipse(0, 0, R * a, R * a * 0.24, 0, a0, a1); c.ellipse(0, 0, R * q, R * q * 0.24, 0, a1, a0, true); c.closePath(); c.fillStyle = f; c.fill(); c.strokeStyle = "#7A5524"; c.lineWidth = 0.8 * k; c.stroke(); } };
+      rg(Math.PI, TAU);
+      c.save(); c.beginPath(); c.arc(0, 0, R, 0, TAU); c.clip(); c.fillStyle = "#EFD08A"; c.fillRect(-R, -R, 2 * R, 2 * R);
+      for (const [y, h] of [[-0.78, 0.12], [-0.5, 0.18], [-0.12, 0.1], [0.12, 0.22], [0.52, 0.12], [0.76, 0.2]]) { c.fillStyle = "#CC9A4C"; c.fillRect(-R, y * R, 2 * R, h * R); }
+      c.restore(); ring(c, 0, 0, R, 1.4 * k, "#7A5524"); rg(0, Math.PI); c.restore();
+    } else if (id === "jupiter") {
+      // der große rote Fleck als Auge aus Ovalen
+      for (const [q, f] of [[1.42, "#F1DDB9"], [1.24, "#8E3B28"], [1.12, "#F1DDB9"], [0.95, "#B4482F"], [0.66, "#E08A5E"], [0.36, "#8E3B28"]]) ell(c, px, py + 10 * k, 56 * k * q, 27 * k * q, 0, f);
+      disc(c, W * 0.38, H * 0.27, 8 * k, "#F3D98C"); ring(c, W * 0.38, H * 0.27, 11 * k, 1 * k, g);
     } else if (id === "sonne") {
-      for (const [R, f] of [[330, "rgba(255,150,50,0.22)"], [240, "rgba(255,176,70,0.25)"], [160, "rgba(255,206,110,0.28)"]]) disc(c, W * 0.6, H * 0.95, R * k, f);
-      disc(c, W * 0.38, H * 0.27, 2.6 * k, "#3A0E0C"); disc(c, W * 0.72, H * 0.2, 1.8 * k, "#3A0E0C");   // Merkur und Venus als Punkte
+      for (const [q, f] of [[250, "rgba(255,150,50,0.3)"], [196, "rgba(255,186,80,0.34)"], [142, "rgba(255,220,130,0.4)"]]) disc(c, cx, cy, q * k, f);
+      for (const q of [142, 150, 196, 250, 256]) ring(c, cx, cy, q * k, 1.3 * k, g);
+      disc(c, W * 0.38, H * 0.27, 3 * k, "#3A0E0C"); ring(c, W * 0.38, H * 0.27, 7 * k, 1 * k, g); disc(c, W * 0.72, H * 0.2, 2.2 * k, "#3A0E0C");
     }
   }
-  const cache = {};
+  // ---- Bewegtes im Art déco (seit 0.80, Mat 27.12.2026). Alles aus der Zeit t gerechnet, ohne Zustand; „weniger Bewegung“ am Gerät hält es an.
+  const CALM = typeof window !== "undefined" && !!window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const fr = (x) => x - Math.floor(x), sm = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+  // Stromlinien-Rakete, Spitze in Richtung a
+  function rocket(c, x, y, a, s, t) {
+    c.save(); c.translate(x, y); c.rotate(a); c.scale(s, s);
+    for (const dy of [-5, 0, 5]) { c.beginPath(); c.moveTo(-20, dy * 0.7); c.lineTo(-74 - 12 * Math.sin(t * 9 + dy), dy * 1.5); c.strokeStyle = "rgba(232,195,106,0.75)"; c.lineWidth = dy ? 1 : 2; c.stroke(); }
+    c.fillStyle = "#C0392B"; c.beginPath(); c.moveTo(-8, 0); c.lineTo(-24, -14); c.lineTo(-17, 0); c.lineTo(-24, 14); c.closePath(); c.fill();
+    c.fillStyle = "#EFE5CF"; c.beginPath(); c.moveTo(28, 0); c.quadraticCurveTo(8, -11, -18, -5); c.lineTo(-18, 5); c.quadraticCurveTo(8, 11, 28, 0); c.fill();
+    c.fillStyle = "#C0392B"; c.beginPath(); c.moveTo(28, 0); c.quadraticCurveTo(19, -5.5, 13, -7); c.lineTo(13, 7); c.quadraticCurveTo(19, 5.5, 28, 0); c.fill();
+    c.strokeStyle = "#E8C36A"; c.lineWidth = 1; c.beginPath(); c.moveTo(-18, 0); c.lineTo(12, 0); c.stroke(); disc(c, 5, 0, 2.6, "#2C6BA6"); c.restore();
+  }
+  // Luftschiff mit Rippen und Goldstreifen
+  function airship(c, x, y, s, t) {
+    c.save(); c.translate(x, y); c.scale(s, s);
+    c.fillStyle = "#7A3520"; c.beginPath(); c.moveTo(-40, 0); c.lineTo(-58, -13); c.lineTo(-50, 0); c.lineTo(-58, 13); c.closePath(); c.fill(); c.fillRect(-10, 12, 22, 6);
+    ell(c, 0, 0, 48, 14, 0, "#F3D9B0"); c.save(); c.beginPath(); c.ellipse(0, 0, 48, 14, 0, 0, TAU); c.clip(); c.fillStyle = "#C0603A"; c.fillRect(-50, 3, 100, 12); c.restore();
+    c.strokeStyle = "#8E4A2C"; c.lineWidth = 0.9; for (const q of [48, 32, 15]) { c.beginPath(); c.ellipse(0, 0, q, 14, 0, 0, TAU); c.stroke(); }
+    c.strokeStyle = "#FFD9A0"; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-46, 3); c.lineTo(46, 3); c.stroke();
+    c.strokeStyle = "#54281F"; c.lineWidth = 1.4; const h = 7 * Math.cos(t * 14); c.beginPath(); c.moveTo(-60, -h); c.lineTo(-60, h); c.stroke(); c.restore();
+  }
+  // hinter dem Gestirn
+  function behind(c, id, W, H, k, t, x, y) {
+    const g = GOLD[id];
+    if (id === "mond") {   // funkelnde Sterne
+      const r = rng(4711); for (let i = 0; i < 9; i++) { const sx = r() * W, sy = r() * H * 0.55, q = Math.pow(Math.max(0, Math.sin(t * (0.5 + r() * 0.6) + r() * 6)), 3); if (q > 0.03) star(c, sx, sy, (3 + 7 * q) * k, g); }
+    } else if (id === "mars") {   // zwei Monde auf goldenen Bahnen
+      for (const [q, sp, m] of [[84, 0.22, 4], [118, -0.13, 6]]) { c.globalAlpha = 0.5; ring(c, x, y, q * k, 0.9 * k, g); c.globalAlpha = 1; const a = t * sp + q; disc(c, x + Math.cos(a) * q * k, y + Math.sin(a) * q * k, m * k, "#8E5238"); ring(c, x + Math.cos(a) * q * k, y + Math.sin(a) * q * k, (m + 2.5) * k, k, g); }
+    } else if (id === "titan" || id === "sonne") {   // Ringe wandern nach außen
+      const n = 4, R0 = id === "sonne" ? 256 : 62, R1 = id === "sonne" ? 520 : 260;
+      for (let i = 0; i < n; i++) { const u = fr(t * 0.05 + i / n); c.globalAlpha = 0.55 * Math.sin(u * Math.PI); ring(c, x, y, (R0 + (R1 - R0) * u) * k, 1.4 * k, g); } c.globalAlpha = 1;
+    } else if (id === "jupiter") {   // Stromlinien ziehen in den Bändern gegenläufig
+      c.strokeStyle = g; c.lineCap = "round"; const r = rng(99);
+      for (let i = 0; i < 16; i++) { const L = (50 + r() * 90) * k, yy = H * (0.14 + r() * 0.6), sp = (i % 2 ? -1 : 1) * (9 + r() * 16) * k, w = W + 2 * L, xx = fr((r() * w + t * sp) / w) * w - L; c.globalAlpha = 0.6; c.lineWidth = 1.8 * k; c.beginPath(); c.moveTo(xx, yy); c.lineTo(xx + L, yy); c.moveTo(xx + L * 0.2, yy + 4 * k); c.lineTo(xx + L * 0.75, yy + 4 * k); c.stroke(); }
+      c.globalAlpha = 1;
+    }
+  }
+  // vor dem Gestirn
+  function before(c, id, W, H, k, t, x, y) {
+    const g = GOLD[id];
+    if (id === "mond") {   // Rakete im weiten Bogen, alle 26 s
+      const u = fr(t / 26 + 0.12) * 26 / 9; if (u < 1) { const q = (v) => [W * (-0.12 + 1.24 * v), H * (0.62 - 0.5 * Math.sin(v * Math.PI * 0.8))], a = q(u), b = q(u + 0.01); rocket(c, a[0], a[1], Math.atan2(b[1] - a[1], b[0] - a[0]), 0.72 * k, t); }
+    } else if (id === "mars") airship(c, fr(t / 70 + 0.35) * W * 1.3 - W * 0.15, H * 0.47 + Math.sin(t * 0.5) * 4 * k, 0.8 * k, t);
+    else if (id === "titan") {   // Methantropfen: langsam fallende Goldtropfen; ein Mond läuft auf dem Ring
+      const r = rng(271); for (let i = 0; i < 20; i++) { const dx = r() * W, v = fr(r() + t * (0.035 + r() * 0.025)), yy = v * H * 0.85, q = (3 + r() * 3) * k; c.globalAlpha = 0.75 * Math.sin(v * Math.PI); c.beginPath(); c.moveTo(dx, yy - q * 2); c.quadraticCurveTo(dx + q * 1.1, yy, dx, yy + q * 0.7); c.quadraticCurveTo(dx - q * 1.1, yy, dx, yy - q * 2); c.fillStyle = g; c.fill(); }
+      c.globalAlpha = 1; const a = t * 0.35, ex = Math.cos(a) * 47 * 2.5 * k, ey = Math.sin(a) * 47 * 0.6 * k; if (Math.sin(a) > -0.15 || Math.abs(ex) > 52 * k) { const co = Math.cos(-0.32), si = Math.sin(-0.32); disc(c, x + ex * co - ey * si, y + ex * si + ey * co, 4.5 * k, "#FFF3CF"); ring(c, x + ex * co - ey * si, y + ex * si + ey * co, 7 * k, k, g); }
+    } else if (id === "jupiter") {   // Blitz als Zickzack, etwa alle 7 s; das Auge pulst
+      for (let i = 0; i < 3; i++) { const u = fr(t * 0.12 + i / 3); c.globalAlpha = 0.8 * (1 - u); c.strokeStyle = "#F6D48A"; c.lineWidth = 1.6 * k; c.beginPath(); c.ellipse(x, y, 56 * k * (1.42 + u * 0.7), 27 * k * (1.42 + u * 0.7), 0, 0, TAU); c.stroke(); } c.globalAlpha = 1;
+      const p = Math.floor(t / 7), u = t - p * 7, h = Math.abs(Math.sin(p * 91.7)) ; if (u < 0.42) { const lx = W * (0.2 + 0.7 * h); c.globalAlpha = 1 - u / 0.42; c.fillStyle = "#FFF3CF"; c.beginPath(); for (const [a, b] of [[8, 0.08], [-9, 0.34], [2, 0.34], [-8, 0.6], [22, 0.28], [10, 0.28], [24, 0.08]]) c.lineTo(lx + a * k * 1.4, H * b + 20 * k); c.closePath(); c.fill(); c.strokeStyle = g; c.lineWidth = 1.4 * k; c.stroke(); c.globalAlpha = 1; }
+    }
+  }
+  // Medaille gelandet: ein Fächer aus Strahlen geht hinter dem Gestirn auf. b = { age, medal }
+  function burst(c, id, W, H, k, b, x, y) {
+    const u = sm(b.age / 0.7), al = 1 - sm((b.age - 2.2) / 1.2); if (al <= 0) return;
+    const col = ["", "#C98A55", "#E3E8EE", "#FFCE5C"][b.medal] || GOLD[id], n = 16, R = Math.hypot(W, H) * u;
+    c.save(); c.globalAlpha = 0.42 * al; rays(c, x, y, R, n, col, b.age * 0.12); c.globalAlpha = 0.9 * al; for (const q of [70, 92, 100]) ring(c, x, y, q * k * (0.4 + 0.6 * u), 2 * k, col); c.restore();
+  }
+  const cache0 = {};
   function sky(ctx, id, o) {
-    const { W, H, k, hor, cam, t, dpr } = o, w = W0[id], key = id + "|" + W + "x" + H + "@" + dpr;
+    const { W, H, k, hor, cam, t, dpr } = o, cache = o.cache || cache0, w = W0[id], key = id + "|" + W + "x" + H + "@" + dpr;
     if (cache.key !== key) {
-      const cv = cache.cv || (cache.cv = document.createElement("canvas"));
-      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-      const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0);
-      still(c, id, W, H, k); cache.key = key;
+      const lay = (n) => { const cv = cache[n] || (cache[n] = document.createElement("canvas")); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); still(c, id, W, H, k, n); };
+      lay("sky"); lay("body"); cache.key = key;
     }
-    ctx.drawImage(cache.cv, 0, 0, W, H);
-    if (id === "sonne") {   // Protuberanzen: glühende Bögen, die langsam atmen
-      ctx.lineCap = "round";
+    const tm = CALM ? 0 : t, bx = id === "sonne" ? W * 0.62 : W * 0.7, by = id === "sonne" ? H * 0.8 + 30 * k : H * 0.36 + (id === "jupiter" ? 10 * k : 0);
+    ctx.drawImage(cache.sky, 0, 0, W, H);
+    rays(ctx, bx, by, Math.hypot(W, H), id === "sonne" ? 28 : 24, id === "mond" ? "rgba(232,195,106,0.075)" : "rgba(255,240,205,0.13)", 0.06 + tm * (id === "sonne" ? 0.035 : 0.016));
+    behind(ctx, id, W, H, k, tm, bx, by);
+    if (o.burst) burst(ctx, id, W, H, k, o.burst, bx, by);
+    ctx.drawImage(cache.body, 0, 0, W, H);
+    before(ctx, id, W, H, k, tm, bx, by);
+    if (id === "sonne") {   // Protuberanzen: doppelte Bögen, die langsam atmen
       for (let i = 0; i < 3; i++) {
-        const x = W * (0.3 + i * 0.27) - ((cam.cx * 0.5 * k) % (W * 0.1)), a = (36 + i * 13) * k, b = (66 + 22 * Math.sin(t * 0.5 + i * 2) + i * 12) * k;
-        for (const [lw, f] of [[11, "#E2571C"], [5, "#FFC04A"]]) { ctx.strokeStyle = f; ctx.lineWidth = lw * k; ctx.beginPath(); ctx.ellipse(x, hor + 14 * k, a, b, 0.1 * (i - 1), Math.PI, TAU); ctx.stroke(); }
+        const x = W * (0.3 + i * 0.27) - ((cam.cx * 0.5 * k) % (W * 0.1)), a = (34 + i * 12) * k, b = (66 + 18 * Math.sin(tm * 0.5 + i * 2) + i * 12) * k;
+        for (const [q, lw, f] of [[1, 9, "#E2571C"], [1, 3, "#FFE38A"], [0.66, 5, "#E2571C"], [0.66, 1.6, "#FFE38A"]]) { ctx.strokeStyle = f; ctx.lineWidth = lw * k; ctx.beginPath(); ctx.ellipse(x, hor + 14 * k, a * q, b * q, 0, Math.PI, TAU); ctx.stroke(); }
       }
     }
-    // Horizont: zwei Züge, die beim Mitfahren verschieden schnell ziehen
-    const shape = { mond: [30, 0], mars: [44, 1], titan: [15, 2], jupiter: [24, 3], sonne: [16, 3] }[id];
+    // Horizont: zwei Züge aus wiederholten Formen, dazu Goldkante und Echolinien; sie ziehen beim Mitfahren verschieden schnell
+    const [amp0, per] = { mond: [44, 190], mars: [62, 230], titan: [30, 120], jupiter: [34, 104], sonne: [54, 110] }[id];
+    const form = (x, i) => {   // x −0,5 … 0,5 innerhalb einer Form, i = Nummer
+      const d = Math.abs(x) * 2, hi = [1, 0.62, 0.82, 0.5][((i % 4) + 4) % 4];
+      if (id === "mars") return hi * (1 - Math.min(5, Math.floor(d * 6)) / 5);          // Stufenpyramide
+      if (id === "sonne") return hi * Math.pow(1 - d, 1.7);                              // Flammenspitzen
+      return (id === "mond" ? hi : 0.75 + 0.25 * hi) * Math.sqrt(Math.max(0, 1 - d * d)); // Kuppeln, Schuppen, Wolkenfächer
+    };
     for (let z = 0; z < 2; z++) {
-      const off = cam.cx * (0.45 + z * 0.5) * k, amp = shape[0] * (1 - z * 0.3) * k, base = hor + (z * 22 - 4) * k;
-      ctx.beginPath(); ctx.moveTo(0, H);
-      for (let x = 0; x <= W + 6; x += 6) {
-        const q = (x + off) / k + z * 400;
-        let v = 0.5 + 0.3 * Math.sin(q * 0.011) + 0.2 * Math.sin(q * 0.027 + 1.3);
-        if (shape[1] === 1) v = Math.max(0, Math.min(1, (v - 0.42) * 5)) * 0.8 + v * 0.2;            // Tafelberge
-        if (shape[1] === 3) v = Math.abs(Math.sin(q * 0.021)) * 0.6 + Math.abs(Math.sin(q * 0.05 + 1)) * 0.4;   // Wolkenballen, Glut
-        ctx.lineTo(x, base - v * amp);
-      }
-      ctx.lineTo(W, H); ctx.closePath(); ctx.fillStyle = w.ridge[z]; ctx.fill();
+      const off = cam.cx * (0.45 + z * 0.5) * k, amp = amp0 * (1 - z * 0.38) * k, base = hor + (z * 26 - 2) * k, p = per * (1 - z * 0.2) * k, top = new Path2D();
+      for (let x = -4; x <= W + 6; x += 2.5) { const q = (x + off) / p + z * 0.37, i = Math.floor(q); const y = base - form(q - i - 0.5, i + z * 2) * amp; x === -4 ? top.moveTo(x, y) : top.lineTo(x, y); }
+      const body = new Path2D(top); body.lineTo(W + 8, H); body.lineTo(-4, H); body.closePath();
+      ctx.fillStyle = w.ridge[z]; ctx.fill(body);
+      ctx.save(); ctx.lineJoin = "round"; ctx.strokeStyle = GOLD[id]; ctx.lineWidth = 1.6 * k; ctx.stroke(top);
+      ctx.globalAlpha = 0.45; ctx.lineWidth = 1 * k; for (const dy of [6, 11]) { ctx.translate(0, dy === 6 ? 6 * k : 5 * k); ctx.stroke(top); }
+      ctx.restore();
     }
   }
 
   // ---- Boden: am Hang verankerte Formen unter der Kante. o: X(x), Y(y), E(x) = Kante, x0/x1 = sichtbarer Bereich, pp = px je m
   function ground(ctx, id, o) {
-    const { X, Y, E, x0, x1, pp } = o, w = W0[id], D = id === "titan" ? 6 : id === "jupiter" ? 8 : 5;
+    const { X, Y, E, x0, x1, pp } = o, w = W0[id], g = GOLD[id], lw = Math.max(0.8, 0.05 * pp), D = id === "titan" ? 6 : id === "jupiter" ? 8 : 5;
     const h = (i, j) => { const f = Math.sin(i * 12.9898 + j * 78.233 + w.seed) * 43758.5453; return f - Math.floor(f); };
+    // Zierlinien parallel zur Kante
+    ctx.strokeStyle = g; ctx.lineJoin = "round";
+    for (const [d, q, al] of [[1.1, 0.09, 0.9], [1.5, 0.04, 0.8], [6.4, 0.05, 0.4]]) {
+      ctx.globalAlpha = al; ctx.lineWidth = Math.max(0.8, q * pp); ctx.beginPath();
+      for (let x = Math.max(0.4, x0), n = 0; x <= x1 + 2; x += Math.max(0.8, 10 / pp), n++) n ? ctx.lineTo(X(x), Y(E(x) - d)) : ctx.moveTo(X(x), Y(E(x) - d));
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    const rim = (x, y, a, b, q) => { ctx.beginPath(); ctx.ellipse(x, y, a, b, q, 0, TAU); ctx.strokeStyle = g; ctx.lineWidth = lw; ctx.stroke(); };
     for (let i = Math.floor(x0 / D) - 2; i <= Math.ceil(x1 / D) + 2; i++) {
       const x = (i + h(i, 1) * 0.8) * D, deep = 2 + h(i, 2) * h(i, 5) * 24, s = 0.6 + h(i, 3) * 1.9 + deep * 0.05;
       const sx = X(x), sy = Y(E(x) - deep), a = Math.atan2(Y(E(x + 2)) - Y(E(x - 2)), 4 * pp), R = s * pp;
       if (R < 1.2) continue;
       if (id === "mond" || (id === "mars" && h(i, 4) < 0.35)) {
-        ell(ctx, sx, sy, R, R * 0.42, a, w.hill[0]); ell(ctx, sx + R * 0.05, sy + R * 0.05, R * 0.86, R * 0.33, a, w.kante); ell(ctx, sx + R * 0.14, sy + R * 0.11, R * 0.66, R * 0.22, a, w.mulde);
+        ell(ctx, sx, sy, R, R * 0.42, a, w.hill[0]); ell(ctx, sx + R * 0.05, sy + R * 0.05, R * 0.86, R * 0.33, a, w.kante); ell(ctx, sx + R * 0.14, sy + R * 0.11, R * 0.66, R * 0.22, a, w.mulde); rim(sx, sy, R, R * 0.42, a); rim(sx + R * 0.14, sy + R * 0.11, R * 0.4, R * 0.13, a);
       } else if (id === "mars") {   // Felsbrocken
         const q = R * 0.55; ctx.beginPath(); ctx.moveTo(sx - q, sy + q * 0.35); ctx.lineTo(sx - q * 0.5, sy - q * 0.5); ctx.lineTo(sx + q * 0.3, sy - q * 0.62); ctx.lineTo(sx + q, sy + q * 0.5); ctx.closePath(); ctx.fillStyle = w.hill[3]; ctx.fill();
         ctx.beginPath(); ctx.moveTo(sx - q, sy + q * 0.35); ctx.lineTo(sx - q * 0.5, sy - q * 0.5); ctx.lineTo(sx + q * 0.3, sy - q * 0.62); ctx.lineTo(sx, sy + q * 0.1); ctx.closePath(); ctx.fillStyle = w.kante; ctx.fill();
-      } else if (id === "titan") {   // Dünen aus dunklem Sand
-        ctx.beginPath(); ctx.ellipse(sx, sy, R * 2.4, R * 0.5, a, Math.PI, TAU); ctx.ellipse(sx, sy, R * 2.4, R * 0.16, a, TAU, Math.PI, true); ctx.closePath(); ctx.fillStyle = w.kante; ctx.fill();
+      } else if (id === "titan") {   // Dünen als Fächer
+        ctx.save(); ctx.translate(sx, sy); ctx.rotate(a); fan(ctx, 0, 0, R * 1.5, 7, w.kante, g, lw); ctx.restore();
       } else if (id === "jupiter") {   // Wolkenwirbel
-        ell(ctx, sx, sy, R * 1.9, R * 0.6, a, w.hill[0]); ell(ctx, sx, sy, R * 1.3, R * 0.36, a, w.mulde); ell(ctx, sx, sy, R * 0.6, R * 0.15, a, w.kante);
+        ell(ctx, sx, sy, R * 1.9, R * 0.6, a, w.hill[0]); ell(ctx, sx, sy, R * 1.3, R * 0.36, a, w.mulde); ell(ctx, sx, sy, R * 0.6, R * 0.15, a, w.kante); rim(sx, sy, R * 1.9, R * 0.6, a);
       } else if (h(i, 4) < 0.3) {   // Sonnenflecken
-        ell(ctx, sx, sy, R * 1.1, R * 0.5, a, w.kante); ell(ctx, sx, sy, R * 0.6, R * 0.26, a, "#5C160E");
+        ell(ctx, sx, sy, R * 1.1, R * 0.5, a, w.kante); ell(ctx, sx, sy, R * 0.6, R * 0.26, a, "#5C160E"); rim(sx, sy, R * 1.1, R * 0.5, a);
       } else { ell(ctx, sx, sy, R * 1.2, R * 0.5, a, w.hill[0]); ell(ctx, sx, sy + R * 0.06, R * 0.95, R * 0.36, a, w.hill[1]); }   // Granulen
     }
   }
@@ -4698,7 +4814,81 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     ctx.beginPath(); ctx.arc(x, y, 7.6, 0, TAU); ctx.fillStyle = "rgba(190,226,244,0.26)"; ctx.fill(); ctx.strokeStyle = "rgba(244,248,250,0.9)"; ctx.lineWidth = 0.8; ctx.stroke();
     ctx.beginPath(); ctx.arc(x, y, 5.9, -2.6, -1.5); ctx.strokeStyle = "rgba(255,255,255,0.95)"; ctx.lineWidth = 1; ctx.lineCap = "round"; ctx.stroke();
   }
-  root.TMPlanets = { has, palette, sky, ground, bubble, W0 };
+  root.TMPlanets = { has, GOLD, palette, sky, ground, bubble, W0 };
+})(typeof window !== "undefined" ? window : globalThis);
+
+/* Cold Medal – Anleitung je Himmelskörper (seit 0.80): vier Seiten (Welt, Absprung, Flug, Landung) und die Hinweise im geführten Übungssprung.
+ * Zahlen aus der Simulation (41 Sprünge je Wert, Median); test/unit.js rechnet sie nach. d: Weite in m bei Zeitfehler früh 60/40/20, perfekt, spät 20/40/60 ms. */
+(function (root) {
+  "use strict";
+  const N = (v) => String(v).replace(".", ",");
+  const G = {
+    mond: { v: 46, air: "keine", d: [162.5, 168, 171.5, 172.5, 170, 163.5, 151.5], motto: "Ein guter Absprung, dann 7 Sekunden ruhig bleiben.",
+      take: ["Nichts trägt dich: Nach der Kante fliegst du wie ein geworfener Ball. Der Absprung entscheidet die ganze Weite.", "Lieber einen Hauch zu früh: 60 ms zu spät kosten 21 m, 60 ms zu früh nur 10 m."],
+      fly: ["Finger nach dem Absprung gleich auflegen und liegen lassen.", "Ohne Luft bremst nichts die Drehung. Du kippst langsam, aber immer weiter.", "Früh und in kleinen Wegen gegensteuern: Kippt der Punkt nach rechts, schieb den Daumen nach links.", "Haltung bringt hier keinen Meter. Kippst du zu weit, stürzt du: ohne Lenken zwei von drei Springern."],
+      land: ["Die Landung ist weich, auch aus großer Höhe.", "Tippe, sobald der Ring erscheint: Danach bringt dich längeres Schrägliegen nicht mehr zu Sturz."],
+      hint: { fly: "Ohne Luft kippst du immer weiter", hold: ["Kleine Wege, früh lenken", "Der Kreis wandert langsam, der Daumen geht mit"], good: ["Ruhig, so bleiben", "Haltung bringt hier nichts, nur nicht kippen"], land: "Am Mond landest du weich" } },
+    mars: { v: 70, air: "1/60 der Erde", d: [121, 125, 127, 128, 126, 121, 113], motto: "Fast perfekt abspringen und die Böen abfangen.",
+      take: ["Die Luft ist zu dünn zum Fliegen. Auch hier macht der Absprung fast die ganze Weite.", "60 ms zu spät kosten 15 m, 60 ms zu früh 7 m. Für Gold (125 m) darfst du höchstens rund 20 ms zu spät oder 40 ms zu früh sein."],
+      fly: ["Finger nach dem Absprung gleich auflegen und liegen lassen.", "Staubböen und Seitenwind kippen dich schneller als am Mond. Oben rechts siehst du, woher der Seitenwind kommt.", "Kippt der Punkt nach rechts, schieb den Daumen nach links, sonst umgekehrt.", "Haltung bringt höchstens einen Meter. Zu viel Vorlage ist aber ein Sturz."],
+      land: ["Der Flug dauert nur 5 Sekunden, der Ring kommt schnell.", "Setz gerade auf: Zu schräg gelandet ist ein Sturz, und der zählt nicht."],
+      hint: { fly: "Staubböen kippen dich zur Seite", hold: ["Böe! Dem Kreis folgen", "Gegen die Kipprichtung schieben"], good: ["Gut so, halten!", "Die nächste Böe kommt bestimmt"], land: "Gerade aufsetzen" } },
+    titan: { v: 28, air: "4-mal so dicht wie auf der Erde", d: [223, 242, 249, 255.5, 256, 248, 237], motto: "Hier fliegst du wirklich: Lage finden, einrasten, gleiten.",
+      take: ["Du springst langsam, fast wie im Wasser. Die Weite kommt erst im Gleitflug.", "20 ms daneben machen fast nichts. 60 ms zu früh kosten rund 30 m, zu spät rund 20 m."],
+      fly: ["Sofort Finger auflegen und den Punkt in den goldenen Kreis schieben.", "Dort kurz halten: Die Lage rastet ein. Das muss auf den ersten 100 Metern klappen.", "Danach hält der Springer die Lage selbst. Nur noch fein nachstellen, nicht mehr wild lenken.", "Nase zu hoch bremst am stärksten: Schon ein kleines Stück kostet 55 m. Kommt „Strömungsabriss“, Finger nach oben."],
+      land: ["Tippe, sobald der Ring erscheint. Der Springer zieht die Nase hoch und gleitet noch bis zu 2 m weiter.", "Auf- und Abwind liegen fest über dem Hang. Deshalb schwankt auch ein perfekter Flug zwischen 235 und 280 m."],
+      hint: { fly: "Im Kreis halten, dann rastet die Lage ein", hold: ["Zurück in den goldenen Kreis", "Kurz halten, dann rastet der Gleitflug ein"], good: ["Genau so halten", "Gleich rastet die Lage ein"], land: "Das Abfangen bringt noch ein paar Meter" } },
+    jupiter: { v: 178, air: "1/8 der Erde, stürmisch", d: [97, 100, 102, 102.5, 101.5, 97.5, 92], motto: "Schnell sein: Absprung, eine Korrektur, Landung.",
+      take: ["Mit 178 km/h kommt die Kante schnell. Schau auf die Leiste, nicht auf den Springer.", "Alles läuft leicht in Zeitlupe. 60 ms zu spät kosten 11 m, zu früh 6 m."],
+      fly: ["Nur 3 Sekunden Flug. Leg den Finger sofort auf.", "Der Sturm reißt seitlich. Eine schnelle Korrektur genügt meist.", "Nicht weit nach oben schieben: Zu viel Vorlage ist hier fast immer ein Sturz.", "Lieber etwas zu aufrecht als zu weit vorn: Das kostet höchstens 2 m."],
+      land: ["Der Ring erscheint, kaum dass du fliegst.", "Nicht zu früh tippen: Im ersten Moment kostet es bis zu 3 m. Warte auf das goldene Band."],
+      hint: { fly: "Nur drei Sekunden: gleich ruhig stellen", hold: ["Schnell gegenlenken", "Nicht zu weit nach oben schieben"], good: ["Passt, gleich landen", "Der Ring kommt sofort"], land: "Am goldenen Band tippen" } },
+    sonne: { v: 602, air: "fast keine", d: [84.5, 87, 88, 88.5, 87, 85, 79], motto: "Zwei Tipps, sonst nichts: abspringen, landen.",
+      take: ["Mit 602 km/h über die Kante. In echt dauert die Anfahrt 1,2 Sekunden, hier siehst du sie in Zeitlupe.", "Gold (86 m) verlangt Genauigkeit: 40 ms zu spät sind schon nur noch Silber."],
+      fly: ["Der Flug dauert in echt eine halbe Sekunde, im Bild rund 3 Sekunden.", "Lenken brauchst du nicht: So schnell kippt niemand um.", "Haltung und Balance ändern die Weite nicht.", "Halte den Finger nur bereit für die Landung."],
+      land: ["Der Ring ist sofort da. Tippe gleich nach dem Abheben.", "Verpasst du ihn, ist nichts verloren: Die Weite zählt trotzdem."],
+      hint: { fly: "Lenken ist hier nicht nötig", hold: ["Einfach fliegen", "Lenken brauchst du hier nicht"], good: ["Einfach fliegen", "Gleich kommt die Landung"], land: "Der Ring ist sofort da" } },
+  };
+  const TABS = [["w", "Welt"], ["a", "Absprung"], ["f", "Flug"], ["l", "Landung"]];
+  const INK = "#1E2734", RED = "#C0392B", GO = "#C9962E", MU = "#8A7F6C";
+  const T = (x, y, t, o) => { o = o || {}; return `<text${o.c ? ` class="${o.c}"` : ""} x="${x}" y="${y}" font-size="${o.s || 13}" font-weight="${o.w || 700}" fill="${o.f || INK}" text-anchor="${o.a || "middle"}">${t}</text>`; };
+  const svg = (inner, label) => `<svg viewBox="0 0 340 190" role="img" aria-label="${label}">${inner}</svg>`;
+  // Balken: Weite je Zeitfehler
+  function picTake(g, med) {
+    const lo = Math.min(...g.d, med[2]) * 0.86, hi = Math.max(...g.d), Y = (d) => 146 - (d - lo) / (hi - lo) * 104, lbl = ["60", "40", "20", "0", "20", "40", "60"];
+    let s = `<line x1="14" x2="326" y1="${Y(med[2]).toFixed(1)}" y2="${Y(med[2]).toFixed(1)}" stroke="${GO}" stroke-width="2" stroke-dasharray="5 4"/>`;
+    g.d.forEach((d, i) => { const x = 20 + i * 44, y = Y(d); s += `<rect x="${x}" y="${y.toFixed(1)}" width="36" height="${(146 - y).toFixed(1)}" fill="${i === 3 ? GO : d >= med[2] ? "#D9B566" : i < 3 ? "#7E8DA3" : RED}"/>` + T(x + 18, (y - 6).toFixed(1), N(d), { s: 12, c: "lb" }) + T(x + 18, 161, lbl[i], { s: 12, w: 600 }); });
+    return svg(s + T(20, 180, "ms zu früh", { a: "start", s: 12, f: MU }) + T(170, 180, "perfekt", { s: 12, f: GO }) + T(320, 180, "ms zu spät", { a: "end", s: 12, f: MU }) + T(326, 14, `gestrichelt: Gold ab ${N(med[2])} m`, { a: "end", s: 12, f: MU }), "Weite je Zeitfehler beim Absprung");
+  }
+  // Steuerkreis: Punkt, Zielkreis, vier Richtungen
+  function picFly(id) {
+    const on = id !== "sonne", c = [170, 94];
+    let s = `<circle cx="170" cy="94" r="58" fill="rgba(30,39,52,0.06)" stroke="${INK}" stroke-width="2"/><circle cx="170" cy="94" r="64" fill="none" stroke="${GO}" stroke-width="1"/>`;
+    s += `<path d="M170 36v116M112 94h116" stroke="${INK}" stroke-width="1" opacity="0.25"/>`;
+    const goal = id === "titan" ? [170, 72] : c, dot = id === "titan" ? [150, 118] : [206, 104];
+    if (on) s += `<circle cx="${goal[0]}" cy="${goal[1]}" r="17" fill="rgba(201,150,46,0.25)" stroke="${GO}" stroke-width="3"/><circle cx="${dot[0]}" cy="${dot[1]}" r="10" fill="${INK}"/>` +
+      `<path d="M${dot[0] + (goal[0] - dot[0]) * 0.34} ${dot[1] + (goal[1] - dot[1]) * 0.34}L${dot[0] + (goal[0] - dot[0]) * 0.72} ${dot[1] + (goal[1] - dot[1]) * 0.72}" stroke="${RED}" stroke-width="4" stroke-linecap="round"/>`;
+    else s += `<circle cx="170" cy="94" r="10" fill="${INK}"/>` + T(170, 130, "bleibt in der Mitte", { s: 12, f: MU });
+    s += T(170, 22, id === "titan" ? "oben: Nase runter, schneller" : "oben: Vorlage", { s: 12 }) + T(170, 176, id === "titan" ? "unten: Nase hoch, bremst" : "unten: aufrecht", { s: 12 });
+    return svg(s + T(100, 98, "links", { a: "end", s: 12 }) + T(240, 98, "rechts", { a: "start", s: 12 }), "Steuerkreis unter dem Finger");
+  }
+  // drei Momente des Rings
+  function picLand() {
+    const one = (x, r, t, u, hot) => `<circle cx="${x}" cy="74" r="26" fill="none" stroke="${GO}" stroke-width="9" opacity="0.55"/><circle cx="${x}" cy="74" r="${r}" fill="none" stroke="${hot ? RED : INK}" stroke-width="3"/><path d="M${x - 12} 80l24-9" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><circle cx="${x + 2}" cy="66" r="5" fill="${INK}"/>` + T(x, 136, t, { s: 13, f: hot ? RED : INK }) + T(x, 153, u, { s: 12, w: 500, f: MU });
+    return svg(one(58, 44, "Ring erscheint", "Finger bereit") + one(170, 26, "Goldenes Band", "jetzt tippen", true) + one(282, 13, "zu spät", "ohne Telemark"), "Ring um den Springer vor der Landung");
+  }
+  // Seite tab für die Welt H: { pic (HTML oder null = Himmel zeichnen), facts, steps }
+  function page(H, tab) {
+    const id = H.world.id, g = G[id], Tm = H.world.tempo, med = H.world.med, sec = (x) => N(Math.round(x));
+    if (tab === "a") return { pic: picTake(g, med), steps: [`Bei Grün tippen. Die Anfahrt läuft von selbst und dauert im Bild rund ${sec(SEEN[id][0])} Sekunden.`, "Kurz vor der Kante erscheint die Leiste „Absprung“. Tippe, wenn die Marke in der Mitte des hellen Felds ist: 0,2 Sekunden vor der Kante."].concat(g.take) };
+    if (tab === "f") return { pic: picFly(id), steps: g.fly };
+    if (tab === "l") return { pic: picLand(), steps: ["Vor dem Aufsetzen zieht sich ein Ring um den Springer zusammen. Tippe, wenn er das goldene Band erreicht."].concat(g.land, ["Es zählt nur die Weite. Ohne Tipp fehlt der Telemark, die Meter bleiben."]) };
+    return { pic: null, motto: g.motto, facts: [["Schwerkraft", `${N(Math.round(H.g * 100) / 100)} m/s² (Erde 9,81)`], ["Luft", g.air], ["Tempo am Tisch", `${g.v} km/h`], ["Flug im Bild", `rund ${sec(SEEN[id][1])} Sekunden${Tm.fl > 1.2 ? ", Zeitraffer" : Tm.fl < 0.9 ? ", Zeitlupe" : ""}`],
+      ["Bronze", `ab ${N(med[0])} m`], ["Silber", `ab ${N(med[1])} m`], ["Gold", `ab ${N(med[2])} m`]] };
+  }
+  const SEEN = { mond: [8, 7.4], mars: [7.5, 5.2], titan: [8.3, 19.5], jupiter: [5.5, 3.1], sonne: [4.1, 3] };   // Anfahrt und Flug in Sekunden, wie man sie sieht
+  const api = { G, TABS, SEEN, page };
+  if (typeof module !== "undefined" && module.exports) module.exports = api; else root.TMGuide = api;
 })(typeof window !== "undefined" ? window : globalThis);
 
 /* COLD MEDAL – Plakat-Landschaft im Stil von 1928: gemeinsame Druckfarben, Berge aus natürlichen Gratlinien, Ortskerne, Wald,
@@ -11541,7 +11731,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       const hor = H * 0.64 + vs;
       this.hor = hor; this.vs = vs;
       const key = G.H.key;
-      if (this.world) { root.TMPlanets.sky(ctx, this.world, { W, H, k, hor, cam, t: v.t || 0, dpr: this.dpr }); return; }
+      if (this.world) { root.TMPlanets.sky(ctx, this.world, { W, H, k, hor, cam, t: v.t || 0, dpr: this.dpr, burst: v.burst }); return; }
       // Neu bauen nur bei anderem Ort, anderer Tageszeit oder Bildgröße, oder wenn die Bildschärfe über die gebaute steigt. Sinkt sie
       // (Bildrate halten), wird die vorhandene Fassung verkleinert kopiert: kein Bau mitten im Sprung.
       if (!this.pano || this.pano.key !== key || this.pano.W !== W || this.pano.H !== H || this.dpr > this.pano.built + 0.01 || this.pano.theme !== Scene.themeName()) {
@@ -13755,7 +13945,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
 (function () {
   "use strict";
   const Hill = window.TMHill, Ph = window.TMPhys, RM = window.TMRender, CP = window.TMComp, FIG = window.CMFigur, PASS = window.CMPass, Bk = window.TMBook, St = window.TMStats;
-  const VERSION = "0.79";
+  const VERSION = "0.80";
   // Seiten-Einstellungen aus dem Build (eigenes Hosting: Adresse, Impressum); im claude.ai-Artefakt leer
   const SITE = Object.assign({ web: false, url: "", impressum: null }, {"web": true, "url": "https://matpeins-debug.github.io/TELEMARK/", "hoster": "GitHub Pages (GitHub Inc., USA)", "drittland": "GitHub ist nach dem EU-US Data Privacy Framework zertifiziert; die Übermittlung in die USA stützt sich auf den Angemessenheitsbeschluss der EU-Kommission dazu.", "impressum": {"name": "", "adresse": "", "mail": ""}, "sb": {"url": "https://pqpvgkslozsekjywpdrf.supabase.co", "key": "sb_publishable_KkKe9jchmXYp_-OEmB8WLQ_gZLXrRhF"}} || {});
   // Online (Supabase): Gruppen mit Live-Rangliste und Spielstand per Code. Nur auf der eigenen Seite eingerichtet, im Artefakt aus.
@@ -13929,7 +14119,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     hot: { n: 2, names: ["SPIELER 1", "SPIELER 2", "SPIELER 3", "SPIELER 4", "SPIELER 5", "SPIELER 6", "SPIELER 7", "SPIELER 8"], rounds: 2, wind: "var", fmt: "one" },
     chFmt: "tour", chLevel: "mid", chWind: "var", champ: null, party: null, champBest: {},
     gaugeLeft: false, gaugeSide: "off", flv: 4, hand: "right", sens: 1, ghosts: {}, tops: {}, tod: "auto", missions: {}, daily: null, look: null, expert: false, beginner: false,
-    oc: null, osave: false, oat: "", groups: [], tours: [], opend: [], noOnline: false, onlineAsked: false, qdpr: 0, fps: false, n28: null,
+    wTut: {}, oc: null, osave: false, oat: "", groups: [], tours: [], opend: [], noOnline: false, onlineAsked: false, qdpr: 0, fps: false, n28: null,
     taler: 0, gear: { ski: 0, suit: 0, bind: 0 }, ws: { own: [], eq: {} }, openB: {}, sights: {}, waxes: [], wax: "u", svc: false, paid: {}, tlog: [], eco: 0, tseen: {}, clubs: [], cseen: {}, crank: {}, pass: 0 };
   let S = JSON.parse(JSON.stringify(DEF));
   try {
@@ -14033,6 +14223,8 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     if (!Array.isArray(o.ws.own) || !isObj(o.ws.eq)) { o.ws = { own: [], eq: {} }; fixed++; }
     o.ws.own = o.ws.own.filter((id, i) => typeof id === "string" && !!WS[id] && o.ws.own.indexOf(id) === i);
     for (const k of Object.keys(o.ws.eq)) if (!(WS[o.ws.eq[k]] && WS[o.ws.eq[k]].slot === k && o.ws.own.includes(o.ws.eq[k]))) delete o.ws.eq[k];
+    if (!isObj(o.wTut)) { o.wTut = {}; fixed++; }
+    keep(o.wTut, (v) => v === 1);
     keep(o.openB, (b) => isObj(b) && num(b.d));
     keep(o.sights, (n) => num(n) && n >= 0);
     const wOk = (w) => w === "k" || w === "m" || w === "w";
@@ -14663,6 +14855,8 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     vis($("scrShop"), name === "shop");
     vis($("scrJcard"), name === "jcard");
     vis($("scrAdd"), name === "add");
+    vis($("scrWorld"), name === "world");
+    if (name === "world") fillWorld();
     if (name === "jcard") fillJcard();
     if (name === "add") fillAdd();
     if (name === "settings") fillSettings();
@@ -14807,12 +15001,13 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       // dritter Übungssprung: nur Seitenwind, damit die Balance einmal geübt ist
       if (practice && practiceLeft === 1) wind = Object.assign(wind, { mode: "side", side: (seed & 1 ? 1 : -1) * 0.42, gustR: 0.06 });
     }
-    const expert = !!S.expert && ctxMode !== "hot" && !practice && !(ctxMode === "drill" && drill.auto.take);
+    const expert = !!S.expert && !(wGuide && H.world) && ctxMode !== "hot" && !practice && !(ctxMode === "drill" && drill.auto.take);
     // Anfängerhilfen in allen Modi für einen allein (auch Wettkampf, Meisterschaft, Arcade, Party). Online, in der Tageschallenge und
     // beim Anlegen einer Gruppe springen alle unter gleichen Bedingungen; eine Mission „Ohne Hilfen“ bleibt ohne.
     const fair = ctxMode === "chal" || ctxMode === "daily" || ctxMode === "drill" || ctxMode === "open" || grpNew;
     // Nostalgie (alte Schanze, Wochenschau): während des Sprungs keine Einblendungen; ohne Text gäbe es auch kein Anhalten für Anfänger
-    const beginner = !!S.beginner && !expert && !fair && !(ctxMode === "mission" && ms.m.noAssist) && !H.era;
+    const guide = wGuide && ctxMode === "open" && !!H.world; wGuide = false;
+    const beginner = guide || !!S.beginner && !expert && !fair && !(ctxMode === "mission" && ms.m.noAssist) && !H.era;
     // Tageszeit und Schnee des Tages; Material aus dem Shop (Einheitsmaterial online, in der Tageschallenge, in der Party, 1928, im Übungssprung)
     const tod = ctxMode === "mission" ? ms.m.tod || todFor(H) : ctxMode === "daily" ? dc.tod : ctxMode === "chal" ? chal.t : todFor(H);
     const wm = wind.mode === "side" ? "var" : wind.mode;
@@ -14823,12 +15018,12 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     jc = { seed: jseed, practice, light: "red", tLight: 0.9 + Math.random() * 1.2, rec: [], recT: -1, slow: practice ? [0.5, 0.7, 1][clamp(3 - practiceLeft, 0, 2)] : (ctxMode === "training" ? trainSpeed() : 1),
       drag: null, timing: null, toastT: 0, doneT: 0, dragged: false, finished: false, who, colors,
       countdown: ctxMode === "comp" || ctxMode === "hot" ? 10 : null, ghostRec: [], ghostT: -1, toLead: null, speedT: 0,
-      noAssist: (ctxMode === "mission" && !!ms.m.noAssist) || expert, expert, beginner, grpNew, freeze: null, quiet: !!H.era, target: ctxMode === "mission" ? missionTarget(ms.m, H) : null,
+      noAssist: (ctxMode === "mission" && !!ms.m.noAssist) || expert, expert, beginner, guide, grpNew, freeze: null, quiet: !!H.era, target: ctxMode === "mission" ? missionTarget(ms.m, H) : null,
       prevBest: ctxMode === "open" ? (S.openB[H.key] ? S.openB[H.key].d : null) : S.bests[H.key] ? S.bests[H.key].d : null, gear, tod, wx };
     vis($("ppMode"), expert || beginner); txt($("ppMode"), expert ? "EXPERTENMODUS" : beginner ? "ANFÄNGERMODUS" : "");
     $("ppMode").classList.toggle("beg", beginner);
     jc.sights = []; jc.sightHad = {}; jc.sightAt = Math.random() < (window.__tmSightP != null ? window.__tmSightP : SIGHT_P) ? 300 + Math.random() * 420 : null;
-    if (ctxMode === "open" || H.open) { vis($("ppMode"), true); txt($("ppMode"), H.world ? H.name.toUpperCase() : "OFFENE KLASSE"); $("ppMode").classList.remove("beg"); }
+    if (ctxMode === "open" || H.open) { vis($("ppMode"), true); txt($("ppMode"), jc.guide ? "ÜBUNGSSPRUNG" : H.world ? H.name.toUpperCase() : "OFFENE KLASSE"); $("ppMode").classList.remove("beg"); }
     if (ctxMode === "drill") { jc.tLight = 0.45; vis($("ppMode"), true); txt($("ppMode"), `${Bk.DRILLS[drill.kind].name.toUpperCase()} ${drill.res.length + 1}/${drill.n}`); }
     jc.toLead = toLeadDist();
     jc.duel = ctxMode === "comp" && comp.ko && comp.round === 1 && comp.duelOf("me") && comp.res[comp.duelOf("me")].r1 ? comp.byId[comp.duelOf("me")].name : null;
@@ -14872,7 +15067,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   // Ideale Flugkurve für Anfänger: derselbe Sprung, aber perfekt gesprungen (wie die KI-Spitze ohne Fehler)
   function idealFlight() {
     try {
-      const j = new Ph.Jump(H, { gate: J.gate, refGate: J.refGate, wind: CP.shiftWind(J.wind, J.t), seed: jc.seed, upright: J.upright, muK: J.muK, aero: J.aeroK / (H.airK || 1), rollK: J.rollK });
+      const j = new Ph.Jump(H, Object.assign({ gate: J.gate, refGate: J.refGate, wind: CP.shiftWind(J.wind, J.t), seed: jc.seed, upright: J.upright, muK: J.muK, aero: J.aeroK / (H.airK || 1), rollK: J.rollK }, H.world ? openFx() : null));
       j.start();
       const path = [], dt = 1 / 120;
       for (let i = 0; i < 120 * 40 && !j.landing; i++) {
@@ -15359,6 +15554,37 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     const T = H.world.tempo;
     return J.phase === "gate" || J.phase === "inrun" ? T.in : T.fl;
   }
+  // ---- Anleitung je Planet (seit 0.80, Texte in planetguide.js): öffnet sich vor dem ersten Sprung auf einer Welt, danach über das Fragezeichen
+  // im Arcade-Fenster. back "chal": aus einer Gruppe, dorthin geht es nach dem Üben zurück.
+  const GU = window.TMGuide;
+  let wdG = null, wGuide = false, wBack = null;
+  const worldSeen = (key) => !!S.wTut[key];
+  function openWorld(key, back) { wdG = { key, tab: "w", back: back || null }; setOverlay("world"); }
+  function fillWorld() {
+    if (!wdG) return;
+    const Hw = Hill.getHill(wdG.key), id = Hw.world.id, P = GU.page(Hw, wdG.tab);
+    txt($("wdTitle"), Hw.name); segSet("segWdTab", wdG.tab);
+    const pic = $("wdPic"); pic.innerHTML = P.pic || "<canvas></canvas>"; pic.classList.toggle("sky", !P.pic);
+    if (!P.pic) {
+      const cv = pic.firstChild, w = 360, h = 220, d = 2; cv.width = w * d; cv.height = h * d;
+      const c = cv.getContext("2d"); c.setTransform(d, 0, 0, d, 0, 0);
+      const cache = {}, t0 = performance.now(), paint = () => { if (!cv.isConnected || overlay !== "world") return; window.TMPlanets.sky(c, id, { W: w, H: h, k: 0.72, hor: h * 0.8, cam: { cx: 0 }, t: (performance.now() - t0) / 1000, dpr: d, cache }); setTimeout(() => requestAnimationFrame(paint), 30); };
+      paint();
+    }
+    $("wdText").innerHTML = P.facts ? `<p class="wd-motto">${esc(nb(P.motto))}</p><dl class="wd-facts">${P.facts.map(([a, b], i) => `<dt>${i > 3 ? medalHtml(i - 3) : ""}${esc(a)}</dt><dd>${esc(nb(b))}</dd>`).join("")}</dl>`
+      : `<ol class="wd-steps">${P.steps.map((t) => `<li><span>${esc(nb(t))}</span></li>`).join("")}</ol>`;
+    const i = GU.TABS.findIndex((t) => t[0] === wdG.tab), last = i === GU.TABS.length - 1;
+    vis($("btnWdNext"), !last); vis($("btnWdGo"), last || worldSeen(wdG.key));
+  }
+  function worldTab(d) { if (!wdG) return; const i = clamp(GU.TABS.findIndex((t) => t[0] === wdG.tab) + d, 0, GU.TABS.length - 1); wdG.tab = GU.TABS[i][0]; fillWorld(); }
+  function closeWorld() { wdG = null; setOverlay(null); }
+  // guide: Übungssprung mit Anhalten, zählt nicht
+  function worldGo(guide) {
+    if (!wdG) return;
+    const { key, back } = wdG;
+    S.wTut[key] = 1; save(); wdG = null; setOverlay(null);
+    if (guide) { wBack = back; wGuide = true; startOpen(key); } else if (back === "chal") startChal(); else startOpen(key);
+  }
   // Wirkung des montierten Setups (Produkt je Wert); all = jedes Teil frei (Runde „alle Teile frei“, später online)
   function wsFx() {
     const f = { aero: 1, muK: 1, rollK: 1, gustP: 1, landK: 1, push: 0, jet: null };
@@ -15403,10 +15629,11 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   function startOpen(key) {
     if (!Hill.HILLS.some((h) => h.key === key)) return;
     setOverlay(null);
+    if (!wGuide) wBack = null;
     H = Hill.getHill(key);
     ctxMode = "open"; practiceLeft = 0; session = [];
     newJump();
-    if (H.world) { showToast(H.name.toUpperCase(), H.world.fact, "cyan", 3, false); return; }
+    if (H.world) { showToast(jc.guide ? "ÜBUNGSSPRUNG" : H.name.toUpperCase(), jc.guide ? "zählt nicht, das Spiel hält für dich an" : H.world.fact, "cyan", 3, false); return; }
     showToast("OFFENE KLASSE", wsNames().length ? wsNames().slice(0, 3).join(" · ") + (wsNames().length > 3 ? " …" : "") : "Serienmaterial · Teile gibt es in der Werkstatt", "cyan", 2.8, false);
   }
   // Ergebnis eines offenen Sprungs: eigener Rekord je Schanze, Prämien für Rekord und neue 100-Meter-Marken am Giganten
@@ -15540,7 +15767,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
         jc.timing = jc.timing || { pos: 1, zone: z };
         jc.timing.zone = z; jc.timing.final = lbl;
         if (z === "none") jc.timing.pos = 1;
-        if (!jc.expert && !jc.quiet) showToast(lbl, z === "perfect" ? "voller Abdruck" : z === "good" ? "fast perfekt" : z === "none" ? "vor der Kante tippen" : "kostet Weite", z === "perfect" || z === "good" ? "cyan" : "warn", 1.4, true);   // seitlich: der Springer bleibt beim Abheben frei sichtbar
+        if (!jc.expert && !jc.quiet && !jc.guide) showToast(lbl, z === "perfect" ? "voller Abdruck" : z === "good" ? "fast perfekt" : z === "none" ? "vor der Kante tippen" : "kostet Weite", z === "perfect" || z === "good" ? "cyan" : "warn", 1.4, true);   // seitlich: der Springer bleibt beim Abheben frei sichtbar
         vib(z === "perfect" ? [15, 40, 15] : z === "good" ? 20 : 45);   // gut: kurz und knackig, daneben: länger
         Snd.takeoff(z);
         jc.speedT = 1.1;
@@ -15554,6 +15781,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       if (ev.type === "touchdown") {
         const L = J.landing;
         jc.mood = jumpMood(L);
+        if (H.world && L.kind !== "fall" && !jc.guide) { const m = worldMedal(H, L.dist); if (m) jc.fest = { t: tAnim, m }; }   // Strahlenfächer in der Farbe der Medaille
         spray(L.x, J.y, L.kind === "fall" ? (H.era ? 120 : 70) : 34, Math.min(9, 3 + L.vt * 0.2), -L.beta);
         if (H.era && L.kind === "fall") { jc.cap28 = { x: J.x, y: J.y + 1.4, vx: J.vx * 0.45, vy: 4.5 + Math.random() * 1.5, a: 0, va: (Math.random() < 0.5 ? -1 : 1) * 620, rest: false }; renderer.look.capOff = true; }
         Snd.touchdown(L.kind, clamp((L.dist - H.K * 0.75) / (H.HS - H.K * 0.75), 0, 1.2), L.why);
@@ -15608,7 +15836,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   const flyOff = () => Math.hypot(J.u + (J.dist || 0) - (J.pOpt || 0), J.ur + (J.distR || 0));
   function beginnerStop() {
     if (jc.freeze) return true;
-    if (J.phase === "inrun" && J.tapTime == null && jc.pendTap == null && J.s / Math.max(1, J.v) <= Ph.P.tauIdeal) { jc.freeze = "takeoff"; Snd.beep(880, 0.08, 0.06); vib(20); return true; }
+    if (J.phase === "inrun" && J.tapTime == null && jc.pendTap == null && J.s / Math.max(1, J.v) <= Ph.P.tauIdeal * J.tapK) { jc.freeze = "takeoff"; Snd.beep(880, 0.08, 0.06); vib(20); return true; }
     if (J.phase === "flight" && !jc.flyStop && J.tf >= 0.3 && J.prepTime == null && !J.noseDive) { jc.freeze = "fly"; jc.flyStop = true; jc.flyIn = 0; Snd.beep(880, 0.08, 0.06); vib(20); return true; }
     if (J.phase === "flight" && J.prepTime == null && !J.noseDive && J.tau != null && J.tau <= Ph.P.teleBest) { jc.freeze = "land"; Snd.beep(880, 0.08, 0.06); vib(20); return true; }
     return false;
@@ -15617,7 +15845,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     sightStep();
     // Anfänger im Flug in Zeitlupe (mit Finger 70 %, ohne 35 %); das Tempo gleitet über, statt zu springen (sonst stockt der Springer)
     if (H.world) { jc.slow = worldTempo(); if (J.phase === "flight" && J.stats.pT < 0.05) jc.ts = Math.min(jc.ts || 1, jc.slow); }
-    const tsGoal = ctxMode === "drill" && drillFast() ? 1.8 : jc.beginner && J.phase === "flight" ? Math.min(jc.slow, (drag && drag.flight) || keys.up || keys.down || keys.left || keys.right ? 0.7 : 0.35) : jc.slow;
+    const tsGoal = ctxMode === "drill" && drillFast() ? 1.8 : jc.guide && J.phase === "flight" ? jc.slow * ((drag && drag.flight) || keys.up || keys.down || keys.left || keys.right ? 0.8 : 0.45) : jc.beginner && J.phase === "flight" ? Math.min(jc.slow, (drag && drag.flight) || keys.up || keys.down || keys.left || keys.right ? 0.7 : 0.35) : jc.slow;
     jc.ts = jc.ts == null ? tsGoal : jc.ts + (tsGoal - jc.ts) * (1 - Math.exp(-dtReal / 0.18));
     const dt = dtReal * jc.ts;
     if (J.phase === "gate") { jc.gt = (jc.gt || 0) + dtReal; if (jc.light === "green") jc.gg = (jc.gg || 0) + dtReal; }
@@ -15863,7 +16091,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
         jc.goalOff = Math.hypot(du - gu, dr - gr);
         el.padGoal.classList.toggle("in", jc.goalOff < 0.17);
       }
-      vis(el.padGoal, !!jc.beginner || glSet);
+      vis(el.padGoal, (!!jc.beginner && !J.lock) || glSet);
       el.pad.classList.toggle("lock", !!J.lock);
       el.pad.classList.toggle("call", jc.freeze === "fly");
       // nach dem Mitgehen tritt der Ring zurück; am Rand leuchtet er auf
@@ -15896,7 +16124,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     if (live && !hint && jc.beginner && inFlight && !drag && J.prepTime == null && !J.noseDive && !lz)
       hint = ["pad", "Finger auflegen und halten", "Der Kreis erscheint unter deinem Finger, damit lenkst du", "center"];
     // Anfänger: dem goldenen Kreis folgen (oben = flacher liegen, unten = aufrichten, seitlich = Balance gegen Seitenwind)
-    if (live && !hint && jc.beginner && inFlight && padOn && !lz && J.prepTime == null && !J.noseDive && jc.goalOff != null) {
+    if (live && !hint && jc.beginner && inFlight && padOn && !lz && J.prepTime == null && !J.noseDive && jc.goalOff != null && !J.lock) {
       if (st.tf < 1.6 && !jc.goalSeen) hint = ["pad", "Daumen in den gelben Kreis", "oben = flacher liegen · unten = aufrichten · seitlich = Balance", "center"];
       else if (jc.goalOff >= 0.17) {
         const sw = Math.abs(J.distR || 0) > 0.22;
@@ -15932,6 +16160,14 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     if (live && !hint && inFlight && !lz && !jc.expert && S.lookNew > 0 && ((jc.airQ || 0) > 0.6 || jc.lookT)) {
       if (!jc.lookT) { jc.lookT = J.t; S.lookNew--; save(); }
       if (J.t - jc.lookT < 3.2) hint = ["pad", "Neu: Goldene Linien unter den Ski", "perfekte Fluglage", "center"];
+    }
+    if (live && jc.guide && inFlight && !J.noseDive && J.prepTime == null) {   // geführter Sprung: Sätze dieser Welt (planetguide.js)
+      const Q = GU.G[H.world.id].hint, side = drag && drag.x < W / 2 ? "right" : "left";
+      if (jc.freeze === "land") hint = [hint[0], hint[1].replace("Telemark!", "Landung!"), Q.land, "center"];
+      else if (jc.freeze === "fly") { if (drag || jc.kb) { if (flyOff() >= FLY_IN) hint = [hint[0], hint[1], Q.fly, side]; } else hint = [hint[0], hint[1], Q.fly, "center"]; }
+      else if (J.lock && !lz) hint = ["pad", "Eingerastet: du gleitest", "Finger ruhig lassen, nur fein nachstellen", "center"];
+      else if (J.lockMiss && !lz) hint = ["drag", "Nicht eingerastet", "Fluglage bis zur Landung selbst halten", "center"];
+      else if (!lz && padOn && jc.goalOff != null) hint = ["pad", ...(jc.goalOff < 0.17 ? Q.good : Q.hold), side];
     }
     if (jc && jc.quiet) hint = null;
     vis(el.hint, !!hint);
@@ -16056,7 +16292,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       hot.record(sc);
     }
     if (champ || party) saveChamp();
-    if (openJ) openRecord(entry, sc);
+    if (jc.guide) { entry.guide = true; entry.open = { best: worldBest(H.key), rec: false, medal: 0, parts: [] }; entry.tip = sc.kind === "fall" ? worldTip(sc) : "Genau so geht es. Jetzt ohne Anhalten, dann zählt die Weite."; } else if (openJ) openRecord(entry, sc);
     if (ctxMode === "training" || ctxMode === "open") { session.unshift(entry); if (session.length > 30) session.length = 30; }
     if (ctxMode === "mission") missionRecord(entry);
     if (ctxMode === "daily") dailyRecord(entry);
@@ -16285,6 +16521,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     else if (ctxMode === "daily") { chip.className = r.dailyBest ? "chip chip-cyan" : "chip chip-dim"; chip.textContent = r.dailyBest ? "BESTER VERSUCH" : `VERSUCH ${dc.tries.length}/3`; }
     else if (ctxMode === "chal" && chal && chal.grp) grpChip(r, chip);
     else if (ctxMode === "chal") { chip.className = r.chalWin > 0 ? "chip chip-cyan" : r.chalWin < 0 ? "chip chip-warn" : "chip chip-dim"; chip.textContent = r.chalWin > 0 ? "GEWONNEN" : r.chalWin < 0 ? "VERLOREN" : "GLEICHSTAND"; }
+    else if (r.guide) { chip.className = "chip chip-dim"; chip.textContent = "ÜBUNG · ZÄHLT NICHT"; }
     else if (ctxMode === "open" && H.world) { const m = r.open ? r.open.medal : 0; chip.className = r.kind === "fall" ? "chip chip-warn" : m || (r.open && r.open.rec) ? "chip chip-cyan" : "chip chip-dim"; chip.textContent = r.kind === "fall" ? "STURZ · ZÄHLT NICHT" : m ? `${MEDAL_NAME[m].toUpperCase()}${r.open.rec ? " · REKORD" : ""}` : r.open && r.open.rec ? "REKORD" : "KEINE MEDAILLE"; }
     else if (ctxMode === "open") { chip.className = r.open && r.open.rec ? "chip chip-cyan" : r.kind === "fall" ? "chip chip-warn" : "chip chip-dim"; chip.textContent = r.open && r.open.rec ? "OFFENER REKORD" : r.kind === "fall" ? "STURZ · ZÄHLT NICHT" : "OFFENE KLASSE"; }
     else if (r.beginner && r.kind !== "fall") { chip.className = "chip chip-dim"; chip.textContent = "ANFÄNGERMODUS"; }
@@ -16319,8 +16556,8 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     const op = ctxMode === "open";
     vis($("rsJudges").parentElement, !op); vis($("rsStyleWhy"), !op); vis($("rsWindTxt").parentElement, !op);
     if (op) {
-      const parts = (r.open && r.open.parts) || [], bestNow = Math.max(r.open && r.open.best != null ? r.open.best : 0, r.kind === "fall" ? 0 : r.dist);
-      txt($("rsDistTxt"), r.kind === "fall" ? "Sturz: zählt nicht" : "gestanden, nur die Weite zählt"); txt($("rsDistPts"), "");
+      const parts = (r.open && r.open.parts) || [], bestNow = Math.max(r.open && r.open.best != null ? r.open.best : 0, r.kind === "fall" || r.guide ? 0 : r.dist);
+      txt($("rsDistTxt"), r.guide ? "Übungssprung: zählt nicht" : r.kind === "fall" ? "Sturz: zählt nicht" : "gestanden, nur die Weite zählt"); txt($("rsDistPts"), "");
       txt($("rsGateLbl"), "Setup"); txt($("rsGateTxt"), parts.length ? parts.slice(0, 2).join(" · ") + (parts.length > 2 ? ` · +${parts.length - 2}` : "") : "Serienmaterial"); txt($("rsGatePts"), "");
       if (H.world) { txt($("rsGateLbl"), "Medaillen"); txt($("rsGateTxt"), H.world.med.map((m) => fmtInt(m)).join(" · ") + " m"); }
       txt($("rsTotal"), bestNow > 0 ? fmt1(bestNow) : "–");
@@ -16447,6 +16684,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     else if (ctxMode === "mission") next = !r.mission.done ? `Sprung ${ms.res.length + 1}/${missionJumps(ms.m)}` : (r.mission.stars === 3 && nextMission(ms.m) ? "Nächste Mission" : "Nochmal");
     if (ctxMode === "daily") next = dc.tries.length < 3 ? `Versuch ${dc.tries.length + 1}/3` : "Teilen";
     if (r.grpNew) next = grpNextTxt(r);
+    if (r.guide) next = "Jetzt echt";
     txt($("btnNext").querySelector("span"), next);
     Snd.results(resultSound(r));
     setTimeout(() => { if (mode === "result") $("btnNext").focus({ preventScroll: true }); }, 50);
@@ -16468,6 +16706,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
 
   function resultNext() {
     const r = lastResult;
+    if (r && r.guide && wBack === "chal" && chal) { wBack = null; startChal(); return; }
     if (r && r.grpNew && r.chal && !r.grpSent) { grpSend(r); return; }
     if (r && r.grpNew && r.grpSent && r.grpChal) { openClub(r.grpChal.grp); return; }
     if (r && r.grpNew && !r.chal) grpNewPending = true;   // Sturz: nochmal, die Gruppe startet mit dem nächsten Sprung
@@ -16785,6 +17024,8 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       if (chal.grp && chal.board[0] && chal.board[0].me) return [`DEIN BESTER ${where}`, `${fmt1(chal.p)} Punkte`, `${fmt1(chal.d)} m. Gleicher Wind wie damals, schaffst du mehr?`];
       return [chal.grp ? (many ? `${chal.n} FÜHRT ${where}` : `${chal.n} FÜHRT DIE GRUPPE`) : `${chal.n} FORDERT DICH HERAUS`, `Über ${fmt1(chal.p)} Punkte`, `${chal.n} sprang ${fmt1(chal.d)} m. Gleicher Wind: Mit guten Haltungsnoten reicht etwas mehr.`];
     }
+    if (ctxMode === "open" && H.world) return jc.guide ? [`ÜBUNGSSPRUNG ${H.name.toUpperCase()}`, "Das Spiel hält an, wenn du dran bist", GU.G[H.world.id].motto]
+      : [`${H.name.toUpperCase()} · GOLD AB ${fmtInt(H.world.med[2])} m`, jc.prevBest != null ? `Dein Rekord: ${fmt1(jc.prevBest)} m` : "Noch kein Rekord", GU.G[H.world.id].motto];
     if (ctxMode === "training") {
       if (jc.grpNew) return ["GRUPPE STARTEN", "Dein Sprung legt die Gruppe an", "Danach schickst du den Link. Alle springen mit demselben Wind wie du."];
       if (jc.beginner) return ["ANFÄNGERMODUS", "Das Spiel hält an, wenn du etwas tun musst", "Beim Absprung, am Anfang des Flugs und vor der Landung. Die gelbe Linie zeigt den perfekten Flug."];
@@ -18362,7 +18603,9 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   }
   function startChal() {
     chalPending = false;
-    H = Hill.getHill(chal.h);
+    const Hc = Hill.getHill(chal.h);
+    if (Hc.world && !worldSeen(Hc.key)) { openWorld(Hc.key, "chal"); return; }   // erste Runde auf dieser Welt: zuerst die Anleitung
+    H = Hc;
     ctxMode = "chal"; practiceLeft = 0;
     newJump();
   }
@@ -18397,8 +18640,8 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     let h = `<div class="ms-tier"><span>PLANETENSPRINGEN</span><small>eine Schanze, fünf Welten</small></div>`;
     for (const id of Hill.WORLDS) {
       const Hw = Hill.getHill("pl-" + id), b = worldBest(Hw.key);
-      h += `<button type="button" class="ms-row" data-world="${Hw.key}"><span class="ms-n">${medalHtml(worldMedal(Hw, b))}</span><span class="ms-t"><b>${esc(Hw.name)}</b>` +
-        `<small>${glue(esc(Hw.world.fact))}</small></span><span class="ms-s">${b != null ? `${fmt1(b)} m` : "neu"}</span></button>`;
+      h += `<div class="wd-row"><button type="button" class="ms-row" data-world="${Hw.key}"><span class="ms-n">${medalHtml(worldMedal(Hw, b))}</span><span class="ms-t"><b>${esc(Hw.name)}</b>` +
+        `<small>${glue(esc(Hw.world.fact))}</small></span><span class="ms-s">${b != null ? `${fmt1(b)} m` : "neu"}</span></button><button type="button" class="wd-q" data-guide="${Hw.key}" aria-label="Anleitung ${esc(Hw.name)}">?</button></div>`;
     }
     h += `<div class="ms-tier"><span>NOSTALGIE</span><small>St. Moritz, 18. Februar 1928</small></div>` +
       `<button type="button" class="ms-row n28-pick" data-n28="1"><span class="ms-n">${medalHtml(nb ? nb.medal : 0)}</span><span class="ms-t"><b>Winterspiele 1928</b>` +
@@ -19635,7 +19878,8 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   on("btnDyGo", () => startDaily());
   on("btnDyShare", () => shareDaily());
   $("msList").addEventListener("click", (e) => {
-    const w = e.target.closest("button[data-world]"); if (w) { startOpen(w.dataset.world); return; }
+    const w = e.target.closest("button[data-world]"); if (w) { if (worldSeen(w.dataset.world)) startOpen(w.dataset.world); else openWorld(w.dataset.world); return; }
+    const q = e.target.closest("button[data-guide]"); if (q) { openWorld(q.dataset.guide); return; }
     if (e.target.closest("button[data-n28]")) { startN28(); return; }
     const c = e.target.closest("button[data-cup]"); if (c) { startCup(c.dataset.cup); return; }
     const b = e.target.closest("button[data-id]"); if (b && !b.disabled) startMission(b.dataset.id);
@@ -19691,6 +19935,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     const w = e.target.closest("[data-watch]"); if (w) { const c = chal; watchGhost(c, +w.dataset.watch, () => backToResult()); return; }
     const c = e.target.closest("[data-card]"); if (c) openJcard(chal.grp, c.dataset.card);
   });
+  on("btnWdClose", () => closeWorld()); on("btnWdNext", () => worldTab(1)); on("btnWdPrac", () => worldGo(true)); on("btnWdGo", () => worldGo(false));
   on("adWorld", () => toggleWorlds());
   on("adOpen", () => { if (addCtx && addCtx.list) { addCtx.open = !addCtx.open; fillAdd(); } });
   on("adPrev", () => cycleAdd(-1));
@@ -19723,6 +19968,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   on("hotMinus", () => { readHotNames(); S.hot.n = clamp(S.hot.n - 1, 2, 8); save(); fillHotNames(); });
   on("hotPlus", () => { readHotNames(); S.hot.n = clamp(S.hot.n + 1, 2, 8); save(); fillHotNames(); });
   const seg = (id, f) => $(id).addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; f(b.dataset.v); });
+  seg("segWdTab", (v) => { if (wdG) { wdG.tab = v; fillWorld(); } });
   seg("segClView", (v) => { clubView = v === "tot" ? "tot" : v === "stat" ? "stat" : "round"; $("clRows").scrollTop = 0; fillClub(); });
   seg("segClSide", (v) => { clubSide = v === "mem" ? "mem" : "talk"; leaveArm = 0; $("clFeed").scrollTop = 0; clubLists(); });
   // Shop und Wachs am Start
@@ -19788,12 +20034,12 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     else showToastSafe();
   });
   on("btnPauseSettings", () => openSettings("pause"));
-  on("btnQuit", () => { if (ctxMode === "mission" || ctxMode === "daily" || (ctxMode === "open" && H.world)) { setOverlay(null); openArcade(); } else if (ctxMode === "chal" && chal && chal.grp) { setOverlay(null); openChal(chal); } else goTitle(); });
+  on("btnQuit", () => { if (wBack === "chal" && chal && ctxMode === "open" && H.world) { wBack = null; setOverlay(null); openChal(chal); } else if (ctxMode === "mission" || ctxMode === "daily" || (ctxMode === "open" && H.world)) { setOverlay(null); openArcade(); } else if (ctxMode === "chal" && chal && chal.grp) { setOverlay(null); openChal(chal); } else goTitle(); });
   on("btnNext", () => resultNext());
   on("btnReplay", () => startReplay());
   on("btnMenu", () => {
     if (ctxMode === "chal" && chal && chal.grp) { openChal(chal); return; }   // zurück in die Gruppe
-    if (ctxMode === "open" && H.world) { openArcade(); return; }
+    if (ctxMode === "open" && H.world) { if (wBack === "chal" && chal) { wBack = null; openChal(chal); } else openArcade(); return; }
     if (ctxMode === "open") { goTitle(); openShop("ws"); return; }   /* zurück in die Werkstatt: Setup ändern, wieder springen */
     if (ctxMode === "training" || ctxMode === "chal") { goTitle(); return; }
     if (ctxMode === "mission" || ctxMode === "daily") { openArcade(); return; }
@@ -20005,7 +20251,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       return;
     }
     if (e.key === "Escape" || e.key === "p" || e.key === "P") {
-      if (overlay === "jcard") closeJcard(); else if (overlay === "add") { addCtx = null; setOverlay(null); } else if (overlay === "settings") closeSettings(); else if (overlay === "shop") closeShop(); else if (overlay === "jumper") closeJumper(); else if (overlay === "pause" || overlay === "records" || overlay === "hill" || overlay === "book") { if (overlay === "book" && bookTab === "stats" && statSel != null) { statSel = null; fillBook(); } else setOverlay(null); } else if (overlay === "info") closeInfo(); else if (overlay === "pic") setOverlay(null); else if (overlay === "fb") { if (fb) fb.close(); else setOverlay(null); } else if (mode === "club") { clearTimeout(clubT); openMulti(); } else if (mode === "arcade" || mode === "chal" || mode === "multi") goTitle(); else pause();
+      if (overlay === "jcard") closeJcard(); else if (overlay === "world") closeWorld(); else if (overlay === "add") { addCtx = null; setOverlay(null); } else if (overlay === "settings") closeSettings(); else if (overlay === "shop") closeShop(); else if (overlay === "jumper") closeJumper(); else if (overlay === "pause" || overlay === "records" || overlay === "hill" || overlay === "book") { if (overlay === "book" && bookTab === "stats" && statSel != null) { statSel = null; fillBook(); } else setOverlay(null); } else if (overlay === "info") closeInfo(); else if (overlay === "pic") setOverlay(null); else if (overlay === "fb") { if (fb) fb.close(); else setOverlay(null); } else if (mode === "club") { clearTimeout(clubT); openMulti(); } else if (mode === "arcade" || mode === "chal" || mode === "multi") goTitle(); else pause();
       return;
     }
     if (overlay) return;
@@ -20161,6 +20407,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     renderer.draw({ hill: H, cam, t: tAnim, jumper: jv, ghost, ghosts, gate: J && J.phase === "gate" ? J.gate : null, best,
       ideal: mode === "jump" && jc && jc.ideal && J && J.phase !== "gate" ? jc.ideal : null,
       sights: jc && jc.sights && jc.sights.length ? jc.sights : null,
+      burst: H.world && jc && jc.fest && tAnim - jc.fest.t < 3.4 ? { age: tAnim - jc.fest.t, medal: jc.fest.m } : null,
       particles, flags: true, windNow: wNow, windAt: mode === "jump" && J && J.wind.mode !== "off" ? (x) => J.windAt(x) : null, snow, focus, screen: screenText(st), fore: mode === "jump" ? introFore() : null,
       speedLines: st && st.phase === "inrun" ? { a: clamp((st.v - 3) / 20, 0, 1) * 0.85, ang: st.ang } : null,
       cap: (mode === "jump" || mode === "result") && jc && jc.cap28 ? jc.cap28 : null, dim });
@@ -20418,7 +20665,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
 
   // für Tests
   window.__tm = { get J() { return J; }, WS, wsFx, startOpen, sightAdd, get book() { return book; }, get stats() { return stats; }, statsSet(l, lo) { const o = St.blank(); (l || []).forEach((e) => St.add(o.n, e)); (lo || []).forEach((e) => St.add(o.o, e, St.MAX_OPEN)); Object.assign(stats, o); statsSave(); }, St, get drill() { return drill; }, startDrill, bookSet(l) { book.j = Bk.clean(l); book.seen = 0; bookSave(); refreshTitle(); }, get mode() { return mode; }, get comp() { return comp; }, get hot() { return hot; }, get bd() { return bd; },
-    onAction, newJump, get H() { return H; }, get cam() { return cam; }, S, finishJump, setWx, wxFor, get wx() { return wxNow; }, get drag() { return drag; }, padScale: () => padK() * uiS, get chal() { return chal; }, get club() { return club; }, openClub, openGroup: openClub, get lastResult() { return lastResult; }, chalUrl, chalDecode, Hap, setHill, get online() { return { on: !!ON, oc: S.oc, osave: S.osave, clubs: S.clubs, cseen: S.cseen, opend: S.opend }; }, cloudNow, get cam() { return cam; }, get st() { return lastSt; }, get Q() { return Q; }, get jc() { return jc; }, renderer, Snd, startWatch, ghostPack2, ghostUnpack2, get rp() { return rp; }, talkPost, openFb, fbCheck: (n) => { fbRun = n; fbMaybe(); }, get overlay() { return overlay; }, INTRO, INTRO_T };
+    onAction, newJump, get H() { return H; }, get cam() { return cam; }, get jc() { return jc; }, S, finishJump, setWx, wxFor, get wx() { return wxNow; }, get drag() { return drag; }, padScale: () => padK() * uiS, get chal() { return chal; }, get club() { return club; }, openClub, openGroup: openClub, get lastResult() { return lastResult; }, chalUrl, chalDecode, Hap, setHill, get online() { return { on: !!ON, oc: S.oc, osave: S.osave, clubs: S.clubs, cseen: S.cseen, opend: S.opend }; }, cloudNow, get cam() { return cam; }, get st() { return lastSt; }, get Q() { return Q; }, get jc() { return jc; }, renderer, Snd, startWatch, ghostPack2, ghostUnpack2, get rp() { return rp; }, talkPost, openFb, fbCheck: (n) => { fbRun = n; fbMaybe(); }, get overlay() { return overlay; }, INTRO, INTRO_T };
 })();
 
 </script>
