@@ -3451,6 +3451,11 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
 
     // Vorhersage der Zeit bis zum Aufsetzen bei unveränderter Haltung
     predictTau() {
+      const A0 = this._A, g0 = this._gam, t = this.fallTau();   // die Vorschau rechnet weit voraus und darf die Bahn des echten Springers nicht überschreiben (sonst zittert er im Gleitflug, Mat 27.12.2026)
+      this._A = A0; this._gam = g0;
+      return t;
+    }
+    fallTau() {
       let x = this.x, y = this.y, vx = this.vx, vy = this.vy, tf = this.tf;
       const dt = 1 / 50;
       for (let i = 0; i < 125; i++) {
@@ -14090,7 +14095,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
 (function () {
   "use strict";
   const Hill = window.TMHill, Ph = window.TMPhys, RM = window.TMRender, CP = window.TMComp, FIG = window.CMFigur, PASS = window.CMPass, Bk = window.TMBook, St = window.TMStats;
-  const VERSION = "0.83";
+  const VERSION = "0.84";
   // Seiten-Einstellungen aus dem Build (eigenes Hosting: Adresse, Impressum); im claude.ai-Artefakt leer
   const SITE = Object.assign({ web: false, url: "", impressum: null }, {"web": true, "url": "https://matpeins-debug.github.io/TELEMARK/", "hoster": "GitHub Pages (GitHub Inc., USA)", "drittland": "GitHub ist nach dem EU-US Data Privacy Framework zertifiziert; die Übermittlung in die USA stützt sich auf den Angemessenheitsbeschluss der EU-Kommission dazu.", "impressum": {"name": "", "adresse": "", "mail": ""}, "sb": {"url": "https://pqpvgkslozsekjywpdrf.supabase.co", "key": "sb_publishable_KkKe9jchmXYp_-OEmB8WLQ_gZLXrRhF"}} || {});
   // Online (Supabase): Gruppen mit Live-Rangliste und Spielstand per Code. Nur auf der eigenen Seite eingerichtet, im Artefakt aus.
