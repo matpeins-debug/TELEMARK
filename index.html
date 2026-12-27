@@ -1264,6 +1264,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
 
 .ad-hill { margin: 2px 0; }
 .ad-hill .mu-hill-n { font-size: 17px; }
+.ad-pills { display: flex; justify-content: center; gap: 8px; }
 .ad-open { display: flex; align-items: center; gap: 8px; align-self: center; min-height: 32px; padding: 4px 14px; border: 1.5px solid rgba(30, 39, 52, 0.35); border-radius: 16px; background: rgba(255, 255, 255, 0.35); color: inherit; font: inherit; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; cursor: pointer; white-space: nowrap; }
 .ad-open-dot { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid currentColor; }
 .ad-open.on { background: #E0692B; border-color: #E0692B; color: #fff; }
@@ -2029,7 +2030,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       </div>
       <div class="btn-row btn-row-ch">
         <button type="button" id="btnMulti" class="btn btn-secondary" aria-label="Mehrspieler: online mit Freunden oder an einem Handy"><span class="btn-two"><span>Mehrspieler</span><span id="muBadge" class="btn-badge" hidden></span></span><span class="ico" data-icon="chev-right"></span></button>
-        <button type="button" id="btnArcade" class="btn btn-secondary btn-arcade" aria-label="Arcade: Schanzen-Challenge, Missionen, Tageschallenge, Skiflug"><span>Arcade</span><span id="arcNote" class="btn-note" hidden></span><span class="ico" data-icon="chev-right"></span></button>
+        <button type="button" id="btnArcade" class="btn btn-secondary btn-arcade" aria-label="Arcade: Planetenspringen, Schanzen-Challenge, Missionen, Tageschallenge, Skiflug"><span>Arcade</span><span id="arcNote" class="btn-note" hidden></span><span class="ico" data-icon="chev-right"></span></button>
       </div>
     </div>
     <div class="panel hill-card">
@@ -2586,7 +2587,8 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     <h2 id="adTitle" class="h1">Neue Gruppe</h2>
     <input id="adName" class="ch-in ad-name" type="text" maxlength="24" autocomplete="off" enterkeyhint="done" placeholder="Name, z. B. Stammtisch" aria-label="Name der Gruppe">
     <div id="adHillRow" class="mu-hill ad-hill"><button type="button" id="adPrev" class="ghost-btn" aria-label="Vorherige Schanze"><span class="ico" data-icon="chev-left" data-size="18"></span></button><span id="adHill" class="mu-hill-n"></span><button type="button" id="adNext" class="ghost-btn" aria-label="Nächste Schanze"><span class="ico" data-icon="chev-right" data-size="18"></span></button></div>
-    <button type="button" id="adOpen" class="ad-open" aria-pressed="false"><span class="ad-open-dot"></span><span id="adOpenTxt">Offene Klasse: aus</span></button>
+    <div id="adPills" class="ad-pills"><button type="button" id="adWorld" class="ad-open" aria-pressed="false"><span class="ad-open-dot"></span><span id="adWorldTxt">Planeten: aus</span></button>
+    <button type="button" id="adOpen" class="ad-open" aria-pressed="false"><span class="ad-open-dot"></span><span id="adOpenTxt">Offene Klasse: aus</span></button></div>
     <p id="adTxt" class="hd-text"></p>
     <div class="hd-btns"><button type="button" id="btnAdNo" class="btn btn-secondary btn-s"><span>Abbrechen</span></button><button type="button" id="btnAdYes" class="btn btn-primary btn-wide"><span id="adGoTxt">Anlegen und teilen</span><span class="ico" data-icon="arrow-right"></span></button></div>
   </div>
@@ -2792,6 +2794,29 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     tip: "Der Flug dauert bis zu 35 Sekunden. Wer ruhig liegt, gewinnt Meter um Meter; hinter der 1000-Meter-Marke wird der Hang schnell flach und die Landung hart.",
   }));
 
+  // Planetenspringen (seit 0.78): dieselbe Schanze auf fünf Himmelskörpern. Anlauf und Kuppe wie die Flugschanze in Planica, der Hang läuft
+  // länger aus. Anders sind nur Schwerkraft g (m/s²), Luftdichte rho (kg/m³) und Wind.
+  //   Mond und Sonne ohne tragende Luft (Wurfparabel), Titan 5,4 kg/m³ bei 1/7 der Erdschwere (Gleitflug), Jupiter auf Höhe des 1-bar-Drucks.
+  //   power: Abdruck. Dieselben Beine drücken bei wenig Schwerkraft schneller ab: v² = 2,75² + 2 · 0,4 m · (9,81 − g). Jupiter und Sonne: Kraftanzug (1).
+  //   landK: welche Fallhöhe man stehen kann (bei wenig Schwerkraft entsprechend mehr). driftTau: ohne Luft dreht der Körper langsam und lange weiter.
+  //   tempo: Zeitraffer (> 1) oder Zeitlupe (< 1) in der ganzen Anfahrt (in) und im Flug (fl); med: Meter für Bronze, Silber, Gold.
+  const WORLDS = ["mond", "mars", "titan", "jupiter", "sonne"];
+  const WORLD_DEF = {
+    mond: { name: "Mond", g: 1.62, rho: 0, driftTau: 2.4, gustK: { p: 1, r: 1 }, w: { power: 1.37, landK: 9, glide: false, wind: { k: 0, gust: 0.55, gustR: 0.75 }, tempo: { in: 2, fl: 1.5 }, med: [140, 158, 168], fact: "Schwerkraft 1/6 · keine Luft", tip: "Nur der Absprung zählt. Lage ruhig halten." } },
+    mars: { name: "Mars", g: 3.71, rho: 0.02, driftTau: 1.3, gustK: { p: 1, r: 1 }, w: { power: 1.28, landK: 4, glide: false, wind: { k: 0.6, side: 0.8, gust: 0.45, gustR: 0.6 }, tempo: { in: 1.4, fl: 1.1 }, med: [100, 115, 125], fact: "Schwerkraft 38 % · hauchdünne Luft", tip: "Staubböen: Balance halten." } },
+    titan: { name: "Titan", g: 1.352, rho: 5.4, airK: 0.93, gustK: { p: 1, r: 1 }, w: { power: 1.38, landK: 7, glide: true, wind: { k: 0.12, side: 0.4, gust: 0.2, gustR: 0.17 }, tempo: { in: 2.4, fl: 2.4 }, med: [140, 195, 230], fact: "Schwerkraft 1/7 · dichte Luft", tip: "Gleiten: Punkt früh ins Feld, dann ruhig." } },
+    jupiter: { name: "Jupiter", g: 24.79, rho: 0.16, gustK: { p: 1, r: 1 }, w: { power: 2, landK: 2, glide: false, wind: { k: 1.5, side: 1, gust: 0.4, gustR: 0.4 }, tempo: { in: 0.75, fl: 0.6 }, med: [80, 92, 99], fact: "2,5-fache Schwerkraft · Sturm", tip: "Kurzer Flug: sofort landen." } },
+    sonne: { name: "Sonne", g: 274, rho: 0.0002, gustK: { p: 1, r: 1 }, w: { power: 6, landK: 2.2, glide: false, wind: { k: 0, gust: 0.1, gustR: 0.1 }, tempo: { in: 0.3, fl: 0.16 }, med: [70, 81, 86], fact: "28-fache Schwerkraft · 5.500 °C", tip: "Alles in Zeitlupe. Blinzeln verboten." } },
+  };
+  WORLDS.forEach((id) => {
+    const D = WORLD_DEF[id];
+    HILLS.push(Object.assign({}, HILLS.find((h) => h.key === "planica"), {
+      key: "pl-" + id, open: true, world: Object.assign({ id }, D.w), g: D.g, rho: D.rho, driftTau: D.driftTau || 0, gustK: D.gustK,
+      name: D.name, fullName: D.name, short: D.name, place: D.name, nation: null, cls: "Skiflugschanze",
+      K: 360, HS: 440, l1: 177, betaP: 35.6, beta: 30, betaL: 26.5, n: 305.139, h: 188.449, r2L: 420, r2: 200, outrun: 200, refGate: 12,
+      airK: D.airK || 1, windKH: 1, windKT: 1, record: null, source: "erfunden", meterValue: 0.25, about: D.w.fact, tip: D.w.tip }));
+  });
+
   // Fehlende Profilwerte nach FIS-Norm ergänzen (Mitte des erlaubten h/n-Bereichs, Landebereich als Kreis)
   function deriveDefaults(d) {
     const o = Object.assign({ r2: 80, outrun: 125, knollK: 2.0, gates: 30, gateStep: 0.5 }, d, CALIB[d.key] || {});
@@ -2883,7 +2908,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     const H = Object.assign({}, def);
     H.ds = ds;
     // Luftdichte aus der Höhenlage (Auslauf, etwa −3 °C)
-    H.rho = def.alt != null ? 1.30 * Math.exp(-def.alt / 7900) : 1.25;
+    H.rho = def.rho != null ? def.rho : def.alt != null ? 1.30 * Math.exp(-def.alt / 7900) : 1.25;
     H.w = def.K;
     H.n = Math.sqrt(def.K * def.K - def.h * def.h);
 
@@ -3031,7 +3056,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   }
 
   const HOLMENKOLLEN = HILLS[0];
-  const api = { HILLS, CALIB, HOLMENKOLLEN, buildHill, getHill, deriveDefaults, groundAt, landAtS, landAtD, inrunAt, DEG };
+  const api = { HILLS, WORLDS, CALIB, HOLMENKOLLEN, buildHill, getHill, deriveDefaults, groundAt, landAtS, landAtD, inrunAt, DEG };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.TMHill = api;
 })(typeof window !== "undefined" ? window : globalThis);
@@ -3178,6 +3203,13 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     return { mode, mean, at, gust: strong ? 0.26 : 0.17, side, gustR: strong ? 0.22 : 0.15, display: (t) => mean + amp * 0.6 * Math.sin(t * 0.37 + ph1) };
   }
 
+  // Planetenspringen: Wind je Himmelskörper. k = Stärke gegenüber der Offenen Klasse (0 = keine Luft, die drückt), gust/gustR = Unruhe am Körper
+  function worldWind(hill, seed) {
+    const w = hill.world.wind || {}, k = w.k || 0, base = makeWind("open", seed, Hill.landAtD(hill, hill.K).x);
+    const at = (x, t) => k * base.at(x, t);
+    return { mode: k ? "open" : "off", mean: k * base.mean, at, gust: w.gust || 0.1, side: k ? base.side * (w.side || 0) : 0, gustR: w.gustR || 0.1, display: (t) => at(0, t) };
+  }
+
   // Abgleich des Schanzenprofils je Schanze: idealer Sprung bei ±1 m/s gleichmäßigem Nennwind, einmal ohne und einmal mit Profil;
   // der Faktor (Aufwind h, Rückenwind t) stellt die Weite ohne Profil wieder her. Einmal je Schanze, dann gemerkt.
   function zoneCal(hill) {
@@ -3232,7 +3264,12 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       // stärkere Böen auf alten Schanzen (Haltung p, Seitenlage r)
       this.gustK = hill.gustK || { p: 1, r: 1 };
       // Luftdichte am Schanzenort (Höhenlage, etwa −3 °C): dünnere Luft trägt weniger
-      this.rho = hill.rho || P.rho;
+      this.rho = hill.rho != null ? hill.rho : P.rho;
+      // Schwerkraft am Schanzenort: Erde, außer beim Planetenspringen (hill.world)
+      this.g = hill.g || P.g;
+      // Planetenspringen: die ganze Anfahrt läuft im Bild mit einem Tempo (hill.world.tempo.in); Zeitpunkt und Fenster des Absprungs gelten in
+      // der Zeit, die man sieht, damit der Tipp überall gleich schwer ist
+      this.tapK = hill.world ? hill.world.tempo.in : 1;
       this.rand = rng(opts.seed || 12345);
       // Expertenmodus: Anfahrtshaltung selbst halten (eigener Zufall, damit Wind und Böen im Flug gleich bleiben)
       this.inCtl = !!opts.inrunCtl;
@@ -3310,7 +3347,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       const L = q * A.LA * this.aeroK / P.m, D = q * A.DA / P.m;
       const ux = rx / V, uy = ry / V;
       const jk = this.jet && tf < this.jet.t ? this.jet.a * Math.min(1, (this.jet.t - tf) / 0.6) / (Math.hypot(vx, vy) || 1) : 0;
-      return { ax: -D * ux + L * -uy + jk * vx, ay: -D * uy + L * ux - P.g + jk * vy, stall: A.stall, alpha: A.alpha };
+      return { ax: -D * ux + L * -uy + jk * vx, ay: -D * uy + L * ux - this.g + jk * vy, stall: A.stall, alpha: A.alpha };
     }
 
     // Vorhersage der Zeit bis zum Aufsetzen bei unveränderter Haltung
@@ -3349,7 +3386,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
         const cda = cIn + (P.cdaExt - cIn) * ext;
         const W = this.wind.at(Math.max(0, tr.x), this.t) * 0.35; // im Anlauf windgeschützt
         const vr = this.v + W;
-        const acc = P.g * Math.sin(th) - P.muIn * this.muK * (P.g * Math.cos(th) + this.v * this.v * tr.k)
+        const acc = this.g * Math.sin(th) - P.muIn * this.muK * (this.g * Math.cos(th) + this.v * this.v * tr.k)
           - 0.5 * this.rho * cda * vr * Math.abs(vr) / P.m + this.push;
         this.v = Math.max(0, this.v + acc * dt);
         if (inK > 1) this.stats.vLoss += 0.5 * this.rho * P.cdaCrouch * (inK - 1) * vr * Math.abs(vr) / P.m * dt;   // Tempo, das die Haltung gekostet hat
@@ -3365,7 +3402,8 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
         this.tf += dt;
         // Haltung = Eingabe + Störung
         const gz = gustZone(Math.max(0, this.x) / this.xK), gs = this.wind.gust * this.gustK.p * gz * this.gustP;
-        this.gust += (-this.gust / P.gustTau) * dt + gs * Math.sqrt(2 * dt / P.gustTau) * this.rand.gauss();
+        const tP = this.hill.driftTau || P.gustTau, tR = this.hill.driftTau || P.gustTauR;   /* ohne Luft dämpft nichts: der Körper dreht langsam und lange weiter */
+        this.gust += (-this.gust / tP) * dt + gs * Math.sqrt(2 * dt / tP) * this.rand.gauss();
         // Gleitflug: die Feldmitte zeigt die Lage des besten Gleitens bei der jetzigen Bahn (Richtwert, kein Muss)
         this.pOpt = this.glide ? clamp((P.glTheta0 + (this._gam != null ? this._gam : 30) - P.glBest) / P.glTheta, -1.2, 1.2) * smooth(this.tf / 0.9) : P.optEarly * (1 - smooth(this.tf / P.optT));
         const startD = this.follow ? this.pOpt : P.startDist * Math.exp(-this.tf / P.startDecay);
@@ -3374,7 +3412,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
         this.p = clamp(this.u + this.dist, -1.6, 1.6);
         // Balance: Seitenwind (baut sich nach dem Absprung auf) + Böen; die Seitenlage ist rollstabil und kehrt langsam zur Mitte zurück
         const gR = (this.wind.gustR != null ? this.wind.gustR : 0.1) * this.gustK.r * this.rollK * gz;
-        this.gustR += (-this.gustR / P.gustTauR) * dt + gR * Math.sqrt(2 * dt / P.gustTauR) * this.rand.gauss();
+        this.gustR += (-this.gustR / tR) * dt + gR * Math.sqrt(2 * dt / tR) * this.rand.gauss();
         this.distR = (this.wind.side || 0) * smooth(this.tf / 0.8) + this.gustR + (this.kickR || 0);
         if (this.kickR) this.kickR *= Math.exp(-dt / 0.5);
         this.r = clamp(this.ur + this.distR, -1.6, 1.6);
@@ -3441,7 +3479,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
         const L = Hill.landAtS(H, this.outS);
         const b = L.beta * DEG;
         const crash = this.phase === "crash";
-        let acc = P.g * Math.sin(b) - (crash ? 0.32 : P.muSnow) * P.g * Math.cos(b)
+        let acc = this.g * Math.sin(b) - (crash ? 0.32 : P.muSnow) * this.g * Math.cos(b)
           - 0.5 * this.rho * P.cdaStand * this.outV * this.outV / P.m;
         if (this.outS > H.sU - 8) acc -= crash ? 2.5 : P.brake * smooth((this.outS - H.sU + 8) / 18);
         this.outV = Math.max(0, this.outV + acc * dt);
@@ -3459,7 +3497,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       const H = this.hill;
       const tau = this.tapTime != null ? this.t - this.tapTime : null;
       this.tauTap = tau;
-      const tq = takeoffQuality(tau);
+      const tq = takeoffQuality(tau == null ? null : tau / this.tapK);
       this.takeoffQ = tq;
       // zu frühes Strecken kostet Tempo am Tisch
       let vpar = this.v;
@@ -3481,7 +3519,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       const tx = Math.cos(b), ty = -Math.sin(b);
       const vt = this.vx * tx + this.vy * ty;
       const vn = -(this.vx * -ty + this.vy * tx); // Komponente in den Hang
-      const hEq = (vn * vn) / (2 * P.g);
+      const hEq = (vn * vn) / (2 * this.g);
       const dist = Math.floor(gr.d * 2) / 2;
       this.stats.vLand = Math.hypot(this.vx, this.vy);
       this.touchT = this.t;
@@ -3564,7 +3602,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     }
   }
 
-  const api = { P, Jump, makeWind, takeoffQuality, aero, rng, smooth, clamp };
+  const api = { P, Jump, makeWind, worldWind, takeoffQuality, aero, rng, smooth, clamp };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.TMPhys = api;
 })(typeof window !== "undefined" ? window : globalThis);
@@ -4522,6 +4560,145 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   const api = { draw, NAMES, DUR, LAYER, TYPES: Object.keys(NAMES) };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.TMSights = api;
+})(typeof window !== "undefined" ? window : globalThis);
+
+/* Cold Medal – Planetenspringen (seit 0.78): Himmel, Horizont und Boden der fünf Himmelskörper im Plakatstil (flache Farben, klare Kanten).
+ * TMPlanets.palette(id, base): Druckfarben für render.js · sky(ctx, id, o): Himmel mit Gestirnen und Bergzug · ground(ctx, id, o): Krater, Dünen, Wolken am Hang.
+ * o.dpr, W, H, k (Maßstab), hor (Horizont in px), cam, t. Der ruhende Himmel wird je Welt und Bildgröße einmal gezeichnet, dann kopiert. */
+(function (root) {
+  "use strict";
+  const TAU = 6.2832;
+  const rng = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  const W0 = {
+    mond: { sky: ["#0B1020", "#10172B", "#1A2338"], hill: ["#D9D5CB", "#B4B1AB", "#83838A", "#555966"], kante: "#6E7079", mulde: "#A19F9B", key: "#3B404E", ridge: ["#4A4F5E", "#6C707C"], stars: 1, seed: 11 },
+    mars: { sky: ["#B8734A", "#D79A68", "#EBC293"], hill: ["#E2A274", "#CB7C4E", "#A35537", "#6E3529"], kante: "#8A432F", mulde: "#BE7049", key: "#54281F", ridge: ["#B9704A", "#93482F"], seed: 23 },
+    titan: { sky: ["#8A5A24", "#BC8434", "#DDAF58"], hill: ["#E3C27C", "#BE934C", "#8C6532", "#54401F"], kante: "#77552A", mulde: "#A98142", key: "#40301A", ridge: ["#B07C34", "#86602C"], seed: 37 },
+    jupiter: { sky: ["#6D4A3C", "#B98560", "#EAD2AC"], hill: ["#F7EBD3", "#E2C197", "#BD8660", "#80503F"], kante: "#A06C4F", mulde: "#D3A97F", key: "#643E32", ridge: ["#D9B187", "#B77E5C"], seed: 41 },
+    sonne: { sky: ["#6A1410", "#B8321A", "#EE7A22"], hill: ["#FFF0B0", "#FFCB4E", "#F28A24", "#B93C17"], kante: "#D9601B", mulde: "#FFB13A", key: "#8C2612", ridge: ["#F08A28", "#D4501A"], seed: 53 },
+  };
+  const has = (id) => !!W0[id];
+  function palette(id, base) {
+    const w = W0[id], P = Object.assign({}, base.pal, { hill: w.hill, kante: w.kante, mulde: w.mulde, key: w.key, hillShadow: w.key, lip: null, sky: [w.sky[0], w.sky[0], w.sky[1], w.sky[2], w.sky[2]] });
+    return Object.assign({}, base, { pal: P, skyTop: w.sky[0], skyMid: w.sky[1], skyLow: w.sky[2], ground: w.hill[3], snow: w.hill[0], snowBody: w.hill[3], flood: false });
+  }
+  const disc = (c, x, y, r, f) => { c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = f; c.fill(); };
+  const ell = (c, x, y, a, b, r, f) => { c.beginPath(); c.ellipse(x, y, a, b, r, 0, TAU); c.fillStyle = f; c.fill(); };
+  // Band mit gewellten Rändern (Wolkengürtel, Nebelbänke)
+  function band(c, x0, x1, y, h, amp, len, ph, f) {
+    c.beginPath(); c.moveTo(x0, y);
+    for (let x = x0; x <= x1; x += 8) c.lineTo(x, y + Math.sin(x / len + ph) * amp);
+    for (let x = x1; x >= x0; x -= 8) c.lineTo(x, y + h + Math.sin(x / (len * 0.8) + ph * 1.7) * amp);
+    c.closePath(); c.fillStyle = f; c.fill();
+  }
+
+  // ---- ruhender Himmel
+  function still(c, id, W, H, k) {
+    const w = W0[id], r = rng(w.seed * 7919), n = 7, hor = H * 0.8;
+    const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+    const mix = (a, b, t) => { const A = hex(a), B = hex(b); return "rgb(" + A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(",") + ")"; };
+    for (let i = 0; i < n; i++) {   // gestufter Verlauf wie im Druck
+      const t = i / (n - 1);
+      c.fillStyle = t < 0.5 ? mix(w.sky[0], w.sky[1], t * 2) : mix(w.sky[1], w.sky[2], t * 2 - 1);
+      c.fillRect(0, Math.floor(hor * i / n), W, i === n - 1 ? H : Math.ceil(hor / n) + 1);
+    }
+    if (w.stars) for (let i = 0; i < 130; i++) disc(c, r() * W, r() * H, (0.45 + r() * r() * 1.3) * k, `rgba(245,237,218,${(0.35 + r() * 0.6).toFixed(2)})`);
+    const px = W * 0.7, py = H * 0.32;
+    if (id === "mond") {
+      // Erde, von links beleuchtet
+      const R = 38 * k;
+      c.save(); c.beginPath(); c.arc(px, py, R, 0, TAU); c.clip();
+      disc(c, px, py, R, "#2F6EA8");
+      for (const [x, y, a, b, q] of [[-0.35, -0.3, 0.42, 0.24, 0.5], [-0.1, 0.25, 0.22, 0.42, 0.2], [0.45, -0.1, 0.3, 0.2, -0.4]]) ell(c, px + x * R, py + y * R, a * R, b * R, q, "#5E8C58");
+      for (const [x, y, a, b, q] of [[-0.2, -0.75, 0.6, 0.12, 0.1], [0.1, 0.02, 0.7, 0.07, -0.25], [-0.4, 0.55, 0.45, 0.08, 0.2], [0, 0.95, 0.7, 0.16, 0]]) ell(c, px + x * R, py + y * R, a * R, b * R, q, "#F4EEDF");
+      c.beginPath(); c.arc(px, py, R * 1.02, -Math.PI / 2, Math.PI / 2); c.ellipse(px, py, R * 0.42, R * 1.02, 0, Math.PI / 2, -Math.PI / 2, true); c.closePath(); c.fillStyle = "rgba(8,12,26,0.72)"; c.fill();
+      c.restore();
+    } else if (id === "mars") {
+      disc(c, px, py, 25 * k, "rgba(255,240,214,0.25)"); disc(c, px, py, 12 * k, "#FFF3DC");
+      ell(c, W * 0.36, H * 0.3, 7 * k, 5 * k, 0.4, "#8E5238");
+      for (let i = 0; i < 4; i++) band(c, 0, W, H * (0.4 + i * 0.09), 3.5 * k, 2 * k, 70 * k, i * 2, "rgba(255,226,184,0.35)");
+    } else if (id === "titan") {
+      // Saturn hinter dem Dunst
+      const R = 47 * k, q = -0.32;
+      c.save(); c.globalAlpha = 0.72; c.translate(px, py); c.rotate(q);
+      const ring = (a0, a1) => { for (const [a, b, f] of [[2.15, 1.75, "#F0D79A"], [1.68, 1.35, "#D6B068"]]) { c.beginPath(); c.ellipse(0, 0, R * a, R * a * 0.24, 0, a0, a1); c.ellipse(0, 0, R * b, R * b * 0.24, 0, a1, a0, true); c.closePath(); c.fillStyle = f; c.fill(); } };
+      ring(Math.PI, TAU);
+      c.save(); c.beginPath(); c.arc(0, 0, R, 0, TAU); c.clip(); c.fillStyle = "#EBCB86"; c.fillRect(-R, -R, 2 * R, 2 * R);
+      for (const [y, h, f] of [[-0.62, 0.16, "#D9B068"], [-0.2, 0.2, "#D6A95E"], [0.34, 0.14, "#DDB56E"], [0.7, 0.3, "#CB9C52"]]) { c.fillStyle = f; c.fillRect(-R, y * R, 2 * R, h * R); }
+      c.restore(); ring(0, Math.PI); c.restore();
+      for (let i = 0; i < 6; i++) band(c, 0, W, H * (0.16 + i * 0.1), 8 * k, 3 * k, 110 * k, i * 1.9, "rgba(228,184,98,0.32)");
+    } else if (id === "jupiter") {
+      const cols = ["#8E5F49", "#D8AC82", "#A56E50", "#EBD0A6", "#B97F5B", "#F1DDB9", "#C99468"];
+      let y = H * 0.1; for (let i = 0; y < H * 0.9; i++) { const h = (15 + r() * 24) * k; band(c, 0, W, y, h, 4 * k, (46 + r() * 50) * k, i * 2.3, cols[i % cols.length]); y += h + 4 * k; }
+      // der große rote Fleck
+      for (const [a, f] of [[1.28, "#F1DDB9"], [1, "#B4482F"], [0.68, "#CC6B48"], [0.36, "#B4482F"]]) ell(c, px, py + 14 * k, 56 * k * a, 27 * k * a, -0.06, f);
+      disc(c, W * 0.38, H * 0.27, 8 * k, "#F3D98C"); disc(c, W * 0.38 + 2 * k, H * 0.27 + 1.5 * k, 2 * k, "#B9803E");
+    } else if (id === "sonne") {
+      for (const [R, f] of [[330, "rgba(255,150,50,0.22)"], [240, "rgba(255,176,70,0.25)"], [160, "rgba(255,206,110,0.28)"]]) disc(c, W * 0.6, H * 0.95, R * k, f);
+      disc(c, W * 0.38, H * 0.27, 2.6 * k, "#3A0E0C"); disc(c, W * 0.72, H * 0.2, 1.8 * k, "#3A0E0C");   // Merkur und Venus als Punkte
+    }
+  }
+  const cache = {};
+  function sky(ctx, id, o) {
+    const { W, H, k, hor, cam, t, dpr } = o, w = W0[id], key = id + "|" + W + "x" + H + "@" + dpr;
+    if (cache.key !== key) {
+      const cv = cache.cv || (cache.cv = document.createElement("canvas"));
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      still(c, id, W, H, k); cache.key = key;
+    }
+    ctx.drawImage(cache.cv, 0, 0, W, H);
+    if (id === "sonne") {   // Protuberanzen: glühende Bögen, die langsam atmen
+      ctx.lineCap = "round";
+      for (let i = 0; i < 3; i++) {
+        const x = W * (0.3 + i * 0.27) - ((cam.cx * 0.5 * k) % (W * 0.1)), a = (36 + i * 13) * k, b = (66 + 22 * Math.sin(t * 0.5 + i * 2) + i * 12) * k;
+        for (const [lw, f] of [[11, "#E2571C"], [5, "#FFC04A"]]) { ctx.strokeStyle = f; ctx.lineWidth = lw * k; ctx.beginPath(); ctx.ellipse(x, hor + 14 * k, a, b, 0.1 * (i - 1), Math.PI, TAU); ctx.stroke(); }
+      }
+    }
+    // Horizont: zwei Züge, die beim Mitfahren verschieden schnell ziehen
+    const shape = { mond: [30, 0], mars: [44, 1], titan: [15, 2], jupiter: [24, 3], sonne: [16, 3] }[id];
+    for (let z = 0; z < 2; z++) {
+      const off = cam.cx * (0.45 + z * 0.5) * k, amp = shape[0] * (1 - z * 0.3) * k, base = hor + (z * 22 - 4) * k;
+      ctx.beginPath(); ctx.moveTo(0, H);
+      for (let x = 0; x <= W + 6; x += 6) {
+        const q = (x + off) / k + z * 400;
+        let v = 0.5 + 0.3 * Math.sin(q * 0.011) + 0.2 * Math.sin(q * 0.027 + 1.3);
+        if (shape[1] === 1) v = Math.max(0, Math.min(1, (v - 0.42) * 5)) * 0.8 + v * 0.2;            // Tafelberge
+        if (shape[1] === 3) v = Math.abs(Math.sin(q * 0.021)) * 0.6 + Math.abs(Math.sin(q * 0.05 + 1)) * 0.4;   // Wolkenballen, Glut
+        ctx.lineTo(x, base - v * amp);
+      }
+      ctx.lineTo(W, H); ctx.closePath(); ctx.fillStyle = w.ridge[z]; ctx.fill();
+    }
+  }
+
+  // ---- Boden: am Hang verankerte Formen unter der Kante. o: X(x), Y(y), E(x) = Kante, x0/x1 = sichtbarer Bereich, pp = px je m
+  function ground(ctx, id, o) {
+    const { X, Y, E, x0, x1, pp } = o, w = W0[id], D = id === "titan" ? 6 : id === "jupiter" ? 8 : 5;
+    const h = (i, j) => { const f = Math.sin(i * 12.9898 + j * 78.233 + w.seed) * 43758.5453; return f - Math.floor(f); };
+    for (let i = Math.floor(x0 / D) - 2; i <= Math.ceil(x1 / D) + 2; i++) {
+      const x = (i + h(i, 1) * 0.8) * D, deep = 2 + h(i, 2) * h(i, 5) * 24, s = 0.6 + h(i, 3) * 1.9 + deep * 0.05;
+      const sx = X(x), sy = Y(E(x) - deep), a = Math.atan2(Y(E(x + 2)) - Y(E(x - 2)), 4 * pp), R = s * pp;
+      if (R < 1.2) continue;
+      if (id === "mond" || (id === "mars" && h(i, 4) < 0.35)) {
+        ell(ctx, sx, sy, R, R * 0.42, a, w.hill[0]); ell(ctx, sx + R * 0.05, sy + R * 0.05, R * 0.86, R * 0.33, a, w.kante); ell(ctx, sx + R * 0.14, sy + R * 0.11, R * 0.66, R * 0.22, a, w.mulde);
+      } else if (id === "mars") {   // Felsbrocken
+        const q = R * 0.55; ctx.beginPath(); ctx.moveTo(sx - q, sy + q * 0.35); ctx.lineTo(sx - q * 0.5, sy - q * 0.5); ctx.lineTo(sx + q * 0.3, sy - q * 0.62); ctx.lineTo(sx + q, sy + q * 0.5); ctx.closePath(); ctx.fillStyle = w.hill[3]; ctx.fill();
+        ctx.beginPath(); ctx.moveTo(sx - q, sy + q * 0.35); ctx.lineTo(sx - q * 0.5, sy - q * 0.5); ctx.lineTo(sx + q * 0.3, sy - q * 0.62); ctx.lineTo(sx, sy + q * 0.1); ctx.closePath(); ctx.fillStyle = w.kante; ctx.fill();
+      } else if (id === "titan") {   // Dünen aus dunklem Sand
+        ctx.beginPath(); ctx.ellipse(sx, sy, R * 2.4, R * 0.5, a, Math.PI, TAU); ctx.ellipse(sx, sy, R * 2.4, R * 0.16, a, TAU, Math.PI, true); ctx.closePath(); ctx.fillStyle = w.kante; ctx.fill();
+      } else if (id === "jupiter") {   // Wolkenwirbel
+        ell(ctx, sx, sy, R * 1.9, R * 0.6, a, w.hill[0]); ell(ctx, sx, sy, R * 1.3, R * 0.36, a, w.mulde); ell(ctx, sx, sy, R * 0.6, R * 0.15, a, w.kante);
+      } else if (h(i, 4) < 0.3) {   // Sonnenflecken
+        ell(ctx, sx, sy, R * 1.1, R * 0.5, a, w.kante); ell(ctx, sx, sy, R * 0.6, R * 0.26, a, "#5C160E");
+      } else { ell(ctx, sx, sy, R * 1.2, R * 0.5, a, w.hill[0]); ell(ctx, sx, sy + R * 0.06, R * 0.95, R * 0.36, a, w.hill[1]); }   // Granulen
+    }
+  }
+  // Glashelm um den Kopf (Posen-Einheiten)
+  function bubble(ctx, head) {
+    const [x, y] = head;
+    ctx.beginPath(); ctx.arc(x, y, 7.6, 0, TAU); ctx.fillStyle = "rgba(190,226,244,0.26)"; ctx.fill(); ctx.strokeStyle = "rgba(244,248,250,0.9)"; ctx.lineWidth = 0.8; ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y, 5.9, -2.6, -1.5); ctx.strokeStyle = "rgba(255,255,255,0.95)"; ctx.lineWidth = 1; ctx.lineCap = "round"; ctx.stroke();
+  }
+  root.TMPlanets = { has, palette, sky, ground, bubble, W0 };
 })(typeof window !== "undefined" ? window : globalThis);
 
 /* COLD MEDAL – Plakat-Landschaft im Stil von 1928: gemeinsame Druckfarben, Berge aus natürlichen Gratlinien, Ortskerne, Wald,
@@ -11080,6 +11257,9 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     engelberg: { sup: "solid", side: "#7E5D41", line: "#5A422E", rail: "boards", hut: "chalet", table: "block", acc: "#D52B1E", acc2: "#F4F1EA", text: "ENGELBERG", swiss: true },
     planica: { sup: "solid", side: "#AFA99D", line: "#827C71", rail: "net", hut: "roof", table: "block", acc: "#1E8A4C", acc2: "#F4F1EA", text: "LETALNICA" },
   };
+  // Planetenspringen: Stahlfachwerk, der Name des Himmelskörpers an der Seitenwand
+  for (const [id, acc] of [["mond", "#2F6EA8"], ["mars", "#A35537"], ["titan", "#8C6532"], ["jupiter", "#B4482F"], ["sonne", "#B93C17"]])
+    ARCH["pl-" + id] = { sup: "truss", side: "#C9CDD2", line: "#6E7684", rail: "pipe", hut: "cube", table: "block", acc, acc2: "#F4F1EA", text: id.toUpperCase() };
   // Zweite Schanzen eines Ortes: Bauweise des Ortes, eigener Name an der Seitenwand
   Object.assign(ARCH, {
     "oberstdorf-fh": Object.assign({}, ARCH.oberstdorf, { sup: "pylon", hut: "cube", text: "HEINI-KLOPFER" }),
@@ -11168,8 +11348,17 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       if (this.theme === n) return;
       this.theme = n;
       Scene.setTheme(n);
-      Object.assign(C, TOD[n]);
+      Object.assign(C, TOD[n]); this.world = null;
       this.pano = null; this.grain = null; this.strips = null;
+    }
+
+    // Planetenspringen: Druckfarben der Welt über der Tageszeit; beim Verlassen wieder die der Tageszeit. Zwischenspeicher, die Farben tragen, fallen weg.
+    setWorld(id) {
+      if ((this.world || null) === id) return;
+      this.world = id;
+      Object.assign(C, id ? root.TMPlanets.palette(id, TOD[this.theme || "evening"]) : TOD[this.theme || "evening"]);
+      this.strips = null; this.hangCols = null; this.still = null; this.gKey = null; if (this.gCache) this.gCache.key = null;
+      if (this.bgRoot) this.bgRoot.style.visibility = id ? "hidden" : "";
     }
 
     // ---------------------------------------------------------------- Statische Weltgeometrie
@@ -11247,7 +11436,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       // in ihrer Höhe. Früher stand der Fuß 2,6 m über dem Profil: im Flugbild endete der Mast dann frei in der Luft.
       const edgeY = (x) => edgeAt({ edgeX: ex, edgeY: ey }, x) - 1.2;
       const mast = (x, top, tx) => { const y = edgeY(x); masts.push({ x, y, h: Math.max(6, top - y), tx }); };
-      if (!H.era) {   // 1928: kein Flutlicht
+      if (!H.era && !H.world) {   // 1928 und Planeten: kein Flutlicht
         for (const f of [0.18, 0.53, 0.87, 1.22]) {
           const d = Math.round(f * H.K), p = Hill.landAtD(H, d);
           mast(p.x + 3, p.y + 15.6, Hill.landAtD(H, d + 16));
@@ -11269,7 +11458,8 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     // ---------------------------------------------------------------- Zeichnen
     draw(v) {
       const ctx = this.ctx, W = this.W, H = this.H;
-      const G = this.prepare(v.hill);
+      const G = this.prepare(v.hill), planet = v.hill.world ? v.hill.world.id : null;
+      this.setWorld(planet);
       this.G = G;
       ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
       const cam = v.cam;
@@ -11286,18 +11476,18 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       const SI = v.sights && root.TMSights ? { W, H, k, t: v.t || 0, S, cam, C, hor: this.hor, top: 118 * k, jx: v.jumper ? S(v.jumper.x, v.jumper.y)[0] : W * 0.35, jy: v.jumper ? S(v.jumper.x, v.jumper.y)[1] : H * 0.45 } : null;
       if (SI) root.TMSights.draw(ctx, v.sights, SI, "sky");
       // Wetter über Himmel und Bergen (die Ebenen liegen hinter der Leinwand: hier nur Tönung, Nebel, Wolken, Sonne darüber)
-      if (WX && this.wx) WX.himmel(ctx, { lage: this.wx, W, unten: this.hor + 8 * k, t: v.t || 0, nacht: this.theme === "evening", tageszeit: this.theme, x: this.wxX, k });
+      if (WX && this.wx && !planet) WX.himmel(ctx, { lage: this.wx, W, unten: this.hor + 8 * k, t: v.t || 0, nacht: this.theme === "evening", tageszeit: this.theme, x: this.wxX, k });
       // Bäume hinter der Kante: bei ruhender Kamera (Menü, Übersicht: tausende Punkte) einmal zeichnen, dann nur kopieren
       const q = (x) => Math.round(x * 512), camKey = q(cam.cx) + "," + q(cam.cy) + "," + q(cam.ppm) + "," + q(cam.ax) + "," + q(cam.ay) + "|" + W + "x" + H + "@" + this.dpr + "|" + this.theme + "|" + G.H.key;
-      this.stillLayer("back", camKey, () => this.backTrees(G, cam, k, xMin, xMax));
+      if (!planet) this.stillLayer("back", camKey, () => this.backTrees(G, cam, k, xMin, xMax));
       this.lights(G, S, cam, k, vis, v.t);
       // Zuschauer, Banden und Objekte hinter der Schneeoberfläche (bewegt, darum immer live)
-      Scene.drawWorld(ctx, v.hill, G.world, cam, { W, H, t: v.t, focus: v.focus, screen: v.screen }, G.rightY);
+      if (!planet) Scene.drawWorld(ctx, v.hill, G.world, cam, { W, H, t: v.t, focus: v.focus, screen: v.screen }, G.rightY);
       this.groundLayer(G, v.hill, S, xMin, xMax, cam, k, v);
       this.grainLayer();
       // Wetter-Schleier über Hang und Kulisse, unter dem Springer: im Sturm neblig, der Springer bleibt klar zu sehen
-      if (WX && this.wx) WX.ueber(ctx, { lage: this.wx, W, H, t: v.t || 0, flocken: false, nacht: this.theme === "evening", x: this.wxX, k, dicht: 0.75 });
-      if (v.flags) this.windFlags(v.hill, S, cam, k, v);
+      if (WX && this.wx && !planet) WX.ueber(ctx, { lage: this.wx, W, H, t: v.t || 0, flocken: false, nacht: this.theme === "evening", x: this.wxX, k, dicht: 0.75 });
+      if (v.flags && !(planet && !v.hill.world.wind.k)) this.windFlags(v.hill, S, cam, k, v);
       if (SI) root.TMSights.draw(ctx, v.sights, SI, "back");
       if (v.best && v.best.d > 40) this.beam(v.hill, S, cam, k, v.best);
       if (v.ideal) this.idealLine(S, cam, k, v.ideal);
@@ -11312,9 +11502,9 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       if (v.particles) this.particles(S, cam, k, v.particles);
       if (SI) root.TMSights.draw(ctx, v.sights, SI, "front");
       // Vordergrund der Plakat-Orte (Bande, Zweige): vor dem Hang, hinter dem HUD
-      Scene.drawFront(ctx, this.pano, cam, this.hor, this.vs, k, W, H, G.anchor);
+      if (!planet) Scene.drawFront(ctx, this.pano, cam, this.hor, this.vs, k, W, H, G.anchor);
       if (v.fore && v.fore.length) this.foreTrees(v.fore);
-      if (v.snow) { const dens = WX ? WX.flocken(this.wx) * (0.75 + 0.25 * atmoFor(v.hill.key).snow) : atmoFor(v.hill.key).snow; if (dens > 0) v.snow.draw(ctx, k, dens); }
+      if (v.snow && !planet) { const dens = WX ? WX.flocken(this.wx) * (0.75 + 0.25 * atmoFor(v.hill.key).snow) : atmoFor(v.hill.key).snow; if (dens > 0) v.snow.draw(ctx, k, dens); }
       if (v.dim) { ctx.fillStyle = "rgba(14,20,28," + v.dim + ")"; ctx.fillRect(0, 0, W, H); }
     }
 
@@ -11351,6 +11541,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       const hor = H * 0.64 + vs;
       this.hor = hor; this.vs = vs;
       const key = G.H.key;
+      if (this.world) { root.TMPlanets.sky(ctx, this.world, { W, H, k, hor, cam, t: v.t || 0, dpr: this.dpr }); return; }
       // Neu bauen nur bei anderem Ort, anderer Tageszeit oder Bildgröße, oder wenn die Bildschärfe über die gebaute steigt. Sinkt sie
       // (Bildrate halten), wird die vorhandene Fassung verkleinert kopiert: kein Bau mitten im Sprung.
       if (!this.pano || this.pano.key !== key || this.pano.W !== W || this.pano.H !== H || this.dpr > this.pano.built + 0.01 || this.pano.theme !== Scene.themeName()) {
@@ -11553,7 +11744,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
         }
         ctx.stroke(); ctx.lineCap = "butt";
       }
-      this.podium(G, Hh, cam, k);
+      if (!Hh.world) this.podium(G, Hh, cam, k);
       // Markierungen
       this.markers(Hh, S, cam, k, v);
     }
@@ -11686,6 +11877,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       const X = (x) => cam.ax + (x - cam.cx) * pp, Y = (y) => cam.ay - (y - cam.cy) * pp;
       const xl = cam.cx - (cam.ax + 80) / pp, xr = cam.cx + (W - cam.ax + 80) / pp;
       const E = (x) => edgeAt(G, x);
+      if (this.world) { root.TMPlanets.ground(ctx, this.world, { X, Y, E, x0: xl, x1: xr, pp }); return; }
       const ss = (a, b, x) => smooth01((x - a) / (b - a));
       const off = (x) => (x < 0 ? 0.5 : 0.5 + 6.5 * ss(0, Hp.x03, x));
       const gap = (x) => { let m = 1; for (const [a, b] of Hp.gaps) m *= 1 - ss(a - 4, a + 4, x) * (1 - ss(b - 4, b + 4, x)); return m; };
@@ -11802,21 +11994,29 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       const ctx = this.ctx, W = this.W, H = this.H;
       if (cam.ppm < 5) {
         // Übersicht: nur K- und HS-Punkt
-        for (const [d, col] of [[Hh.K, C.kred], [Hh.HS, C.ice]]) {
+        for (const [d, col] of Hh.world ? [] : [[Hh.K, C.kred], [Hh.HS, C.ice]]) {
           const p = Hill.landAtD(Hh, d); const [x, y] = S(p.x, p.y);
           ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, 2.6, 0, 6.283); ctx.fill();
         }
         return;
       }
       const list = [];
-      const d0 = Math.max(50, Math.floor(Hh.K * 0.45 / 10) * 10), d1 = Math.ceil((Hh.HS + 20) / 10) * 10;
+      if (Hh.world) {   // Medaillenlinien statt K-Punkt und HS
+        Hh.world.med.forEach((d, i) => {
+          const a = Hill.landAtD(Hh, d - 0.7), b = Hill.landAtD(Hh, d + 0.7), A = S(a.x, a.y), B = S(b.x, b.y);
+          if (B[0] < 0 || A[0] > W) return;
+          ctx.strokeStyle = ["#B4713D", "#DDE3EA", "#FFCE5C"][i]; ctx.lineWidth = 6; ctx.lineCap = "round";
+          ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke();
+        });
+      }
+      const d0 = Hh.world ? 40 : Math.max(50, Math.floor(Hh.K * 0.45 / 10) * 10), d1 = Math.ceil((Hh.HS + 20) / 10) * 10;
       for (let d = d0; d <= d1; d += 10) list.push(d);
-      list.push(Hh.K, Hh.HS);
+      if (!Hh.world) list.push(Hh.K, Hh.HS);
       for (const d of list) {
         const p = Hill.landAtD(Hh, d);
         const [x, y] = S(p.x, p.y);
         if (x < 14 || x > W - 14 || y < 30 || y > H - 4) continue;
-        if (d === Hh.K || d === Hh.HS) {
+        if (!Hh.world && (d === Hh.K || d === Hh.HS)) {
           const a = Hill.landAtD(Hh, d - 0.6), b = Hill.landAtD(Hh, d + 0.6);
           const A = S(a.x, a.y), B = S(b.x, b.y);
           ctx.strokeStyle = d === Hh.K ? C.kred : C.ice; ctx.lineWidth = 4; ctx.lineCap = "round";
@@ -12520,6 +12720,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       // Tinte: 1,6 px bei 390 px Bildhöhe (wächst mit dem Bildschirm), in Posen-Einheiten; nah an der Kamera mindestens 0,9
       this.cr = Math.min(2.0, Math.max(0.9, 1.6 * k / sc));
       this.figure(J.pose, this.look);
+      if (this.world && J.pose.head) root.TMPlanets.bubble(ctx, J.pose.head);
       this.cr = null;
       ctx.restore();
       if (rc) this.landRing(rc, sc, J.ring, true);
@@ -13055,6 +13256,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     },
     // Menge reagiert auf die Landung: Jubel nach Weite und Telemark, bei Sturz ein Aufstöhnen, danach Applaus
     crowdReact(kind, q) {
+      if (this.empty) return;
       const c = this.ctx, t = c.currentTime, N = this.nodes;
       const g = N.roar.g.gain, a = N.clap.g.gain;
       g.cancelScheduledValues(t); a.cancelScheduledValues(t);
@@ -13343,6 +13545,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       if (!this.ok()) return;
       const N = this.nodes, cs = this.cs, ph = s.phase;
       this.slow = s.slow;
+      const ak = this.empty ? this.airK : 1;
       const vis = (v) => v * s.slow;          // Tempo, wie es im Bild aussieht
       // Spur im Anlauf
       if (ph === "inrun") {
@@ -13351,7 +13554,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
         this.to(N.track.fl.frequency, (1500 + 2000 * L) * this.sk(), 0.05);
         this.to(N.chatter.g.gain, s.v > 0.3 ? 0.06 + 0.3 * Math.pow(L, 1.2) : 0, 0.04);
         N.chatter.src.playbackRate.setTargetAtTime(0.18 + 1.5 * vis(s.v) / 26, this.ctx.currentTime, 0.04);
-        this.to(N.air.g.gain, 0.12 * L * L, 0.06); this.to(N.air.fl.frequency, 600 + 500 * L, 0.08);
+        this.to(N.air.g.gain, 0.12 * L * L * ak, 0.06); this.to(N.air.fl.frequency, 600 + 500 * L, 0.08);
         this.to(N.whistle.g.gain, 0, 0.1); this.to(N.sing1.g.gain, 0, 0.1); this.to(N.sing2.g.gain, 0, 0.1);
         // Spannung steigt in der Anfahrt leicht
         cs.excite = Math.max(cs.excite, 0.05 * L);
@@ -13361,9 +13564,9 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       if (ph === "flight") {
         const L = clamp(s.air / 27, 0, 1.2), e = s.p - s.pOpt;
         const up = Math.max(0, -e), fw = Math.max(0, e);
-        this.to(N.air.g.gain, 0.24 * L * L * (1 + 2 * up), 0.05);
+        this.to(N.air.g.gain, 0.24 * L * L * (1 + 2 * up) * ak, 0.05);
         this.to(N.air.fl.frequency, (520 + 420 * L - 320 * up + 220 * fw) * this.sk(), 0.06);
-        this.to(N.whistle.g.gain, (0.3 + 0.3 * L) * (1 + 2.5 * fw) * (1 - Math.min(0.9, 1.6 * up)), 0.06);
+        this.to(N.whistle.g.gain, ak * (0.3 + 0.3 * L) * (1 + 2.5 * fw) * (1 - Math.min(0.9, 1.6 * up)), 0.06);
         this.to(N.whistle.fl.frequency, (1500 + 900 * L + 400 * fw) * this.sk(), 0.08);
         const unrest = clamp((Math.abs(e) - 0.16) * 1.8 + (Math.abs(s.r) - 0.2) * 1.4, 0, 1) + (s.danger ? 0.6 : 0);
         this.to(N.flutter.depth.gain, clamp(unrest, 0, 1) * 0.7, 0.05);
@@ -13375,7 +13578,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
         // Menge: je näher der K-Punkt, desto lauter das "Ooh"
         const x = clamp((s.d - 0.55 * s.K) / (0.5 * s.K), 0, 1.3);
         cs.excite = Math.max(cs.excite, smooth(x) + (s.d > s.HS - 4 ? 0.25 : 0));
-        if (!cs.bellsAt && s.d > s.K) { cs.bellsAt = true; this.bells(0.5); }
+        if (!this.empty && !cs.bellsAt && s.d > s.K) { cs.bellsAt = true; this.bells(0.5); }
       } else if (ph === "outrun" || ph === "crash" || ph === "done") {
         this.to(N.air.g.gain, 0.05 * clamp(s.outV / 26, 0, 1), 0.08); this.to(N.whistle.g.gain, 0, 0.06);
         this.to(N.sing1.g.gain, 0, 0.08); this.to(N.sing2.g.gain, 0, 0.08);
@@ -13400,6 +13603,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     // Publikum je Bild: Nähe der Kamera, Gemurmel, "Ooh" nach Spannung
     crowdTick(s, near) {
       const N = this.nodes, cs = this.cs, t = this.ctx.currentTime;
+      if (this.empty) { cs.excite = 0; this.to(N.crowd.g.gain, 0, 0.2); this.to(N.amb.g.gain, 0, 0.2); this.to(N.ooh.g.gain, 0, 0.2); return; }
       cs.near += (near - cs.near) * 0.08;
       const far = this.introLvl || 0;   // Eröffnungsfahrt: die Menge klingt ferner, der Wind oben am Turm deutlicher
       this.to(this.bus.crowdF.frequency, (1300 + 5200 * cs.near) * (1 - 0.4 * far), 0.15);
@@ -13426,9 +13630,12 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       this.to(this.nodes.storm.g.gain, st ? 0.11 : 0, 1.2);
       this.to(this.nodes.stormLfo.gain, st ? 0.05 : 0, 1.2);
     },
+    // Planetenspringen: keine Menge, keine Glocken; Luftgeräusche nur, soweit dort Luft ist (rho in kg/m³, null = Erde)
+    world(rho) { this.empty = rho != null; this.airK = rho == null ? 1 : Math.min(1.3, Math.sqrt(rho / 1.25)); },
     // Ruhe am Start: Umgebung, entferntes Gemurmel
     ambience(level) {
       if (!this.ok()) return;
+      if (this.empty) level = 0;
       this.to(this.nodes.amb.g.gain, 0.06 * level, 0.6);
       this.to(this.nodes.crowd.g.gain, 0.1 * level, 0.6);
       if (this.wx) this.weather(this.wx);   // nach silence() heult der Sturm wieder
@@ -13548,7 +13755,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
 (function () {
   "use strict";
   const Hill = window.TMHill, Ph = window.TMPhys, RM = window.TMRender, CP = window.TMComp, FIG = window.CMFigur, PASS = window.CMPass, Bk = window.TMBook, St = window.TMStats;
-  const VERSION = "0.77";
+  const VERSION = "0.79";
   // Seiten-Einstellungen aus dem Build (eigenes Hosting: Adresse, Impressum); im claude.ai-Artefakt leer
   const SITE = Object.assign({ web: false, url: "", impressum: null }, {"web": true, "url": "https://matpeins-debug.github.io/TELEMARK/", "hoster": "GitHub Pages (GitHub Inc., USA)", "drittland": "GitHub ist nach dem EU-US Data Privacy Framework zertifiziert; die Übermittlung in die USA stützt sich auf den Angemessenheitsbeschluss der EU-Kommission dazu.", "impressum": {"name": "", "adresse": "", "mail": ""}, "sb": {"url": "https://pqpvgkslozsekjywpdrf.supabase.co", "key": "sb_publishable_KkKe9jchmXYp_-OEmB8WLQ_gZLXrRhF"}} || {});
   // Online (Supabase): Gruppen mit Live-Rangliste und Spielstand per Code. Nur auf der eigenen Seite eingerichtet, im Artefakt aus.
@@ -13711,7 +13918,9 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     const d = (pts) => "M" + pts.map(P).join(" L");
     return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" fill="none" stroke="#B8C4D6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d(a)}"/><path d="${d(b)}"/></svg>`;
   }
-  const hillSub = (Hh) => `${Hh.flying ? "Flugschanze" : Hh.cls} · K${Hh.K} · HS${Hh.HS}`;
+  // Größe hinter dem Namen einer Schanze; Welten des Planetenspringens haben keine
+  const hsTxt = (Hh, pre) => (Hh.world ? "" : `${pre}HS${Hh.HS}`);
+  const hillSub = (Hh) => Hh.world ? Hh.world.fact : `${Hh.flying ? "Flugschanze" : Hh.cls} · K${Hh.K} · HS${Hh.HS}`;
 
   // ------------------------------------------------------------------ Speicher (nur in diesem Browser)
   const KEY = "telemark.v1";
@@ -14277,6 +14486,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   function jumpMood(L) {
     if (L.kind === "fall") return "fall";
     const d = L.dist, tele = L.kind === "telemark";
+    if (H.world) { const m = worldMedal(H, d); return m === 3 ? "great" : m ? "good" : "ok"; }
     const big = d >= H.K + 0.45 * (H.HS - H.K);
     const best = ctxMode === "training" && jc.prevBest != null && d > jc.prevBest;
     const lead = ctxMode !== "training" && jc.toLead != null && d >= jc.toLead;
@@ -14414,7 +14624,8 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     }
   }
   function stepParticles(dt) {
-    for (const p of particles) { p.vy -= 6 * dt; p.vx *= 1 - 1.2 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; p.a = Math.min(0.95, p.life * 1.4); }
+    const g = H.world ? clamp(H.g / 9.81, 0.1, 3) : 1;
+    for (const p of particles) { p.vy -= 6 * g * dt; p.vx *= 1 - 1.2 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; p.a = Math.min(0.95, p.life * 1.4); }
     particles = particles.filter((p) => p.life > 0);
   }
 
@@ -14590,9 +14801,9 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       gate = dc.gate; refGate = H.refGate; wind = arcadeWind(dc.wind, dc.seed); jseed = dc.seed * 7 + dc.tries.length + 1;
     } else if (ctxMode === "chal") {
       // gleiche Bedingungen wie beim Gegner: Luke, Windfolge und Zufallswert aus dem Link
-      gate = chal.g; refGate = H.refGate; wind = H.open ? Ph.makeWind("open", chal.s, Hill.landAtD(H, H.K).x) : Ph.makeWind(chal.w, chal.s); jseed = chal.s;   /* Offene Klasse: Luft mit Zonen, für alle gleich */
+      gate = chal.g; refGate = H.refGate; wind = H.world ? Ph.worldWind(H, chal.s) : H.open ? Ph.makeWind("open", chal.s, Hill.landAtD(H, H.K).x) : Ph.makeWind(chal.w, chal.s); jseed = chal.s;   /* Offene Klasse: Luft mit Zonen, für alle gleich */
     } else {
-      gate = ctxMode === "open" ? H.refGate : gateFor(H); refGate = H.refGate; wind = ctxMode === "open" ? Ph.makeWind("open", seed, Hill.landAtD(H, H.K).x) : Ph.makeWind(ctxMode === "drill" ? drill.wind : practice ? "off" : grpNew ? "var" : S.wind, seed);
+      gate = ctxMode === "open" ? H.refGate : gateFor(H); refGate = H.refGate; wind = H.world ? Ph.worldWind(H, seed) : ctxMode === "open" ? Ph.makeWind("open", seed, Hill.landAtD(H, H.K).x) : Ph.makeWind(ctxMode === "drill" ? drill.wind : practice ? "off" : grpNew ? "var" : S.wind, seed);
       // dritter Übungssprung: nur Seitenwind, damit die Balance einmal geübt ist
       if (practice && practiceLeft === 1) wind = Object.assign(wind, { mode: "side", side: (seed & 1 ? 1 : -1) * 0.42, gustR: 0.06 });
     }
@@ -14608,7 +14819,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     const wx = ctxMode === "chal" ? chal.x || wxFor(H, wm, "c" + chal.s) : wxFor(H, wm, ctxMode === "daily" ? "d" + dc.seed : grpNew ? "c" + seed : todayStr());
     const gear = gearFor(fair || ctxMode === "hot" || !!H.era || practice, snowCond(H, tod, todayStr(), wx));
     J = new Ph.Jump(H, Object.assign({ gate, refGate, wind, seed: jseed, inrunCtl: expert, upright: ctxMode === "mission" && !!ms.m.n28 && ms.res.length === 1 && !!ms.upright,
-      muK: gear.muK, aero: gear.aero, rollK: gear.rollK }, ctxMode === "open" || H.open ? Object.assign({ glide: true }, wsFx()) : null));
+      muK: gear.muK, aero: gear.aero, rollK: gear.rollK }, ctxMode === "open" || H.open ? openFx() : null));
     jc = { seed: jseed, practice, light: "red", tLight: 0.9 + Math.random() * 1.2, rec: [], recT: -1, slow: practice ? [0.5, 0.7, 1][clamp(3 - practiceLeft, 0, 2)] : (ctxMode === "training" ? trainSpeed() : 1),
       drag: null, timing: null, toastT: 0, doneT: 0, dragged: false, finished: false, who, colors,
       countdown: ctxMode === "comp" || ctxMode === "hot" ? 10 : null, ghostRec: [], ghostT: -1, toLead: null, speedT: 0,
@@ -14617,11 +14828,12 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     vis($("ppMode"), expert || beginner); txt($("ppMode"), expert ? "EXPERTENMODUS" : beginner ? "ANFÄNGERMODUS" : "");
     $("ppMode").classList.toggle("beg", beginner);
     jc.sights = []; jc.sightHad = {}; jc.sightAt = Math.random() < (window.__tmSightP != null ? window.__tmSightP : SIGHT_P) ? 300 + Math.random() * 420 : null;
-    if (ctxMode === "open" || H.open) { vis($("ppMode"), true); txt($("ppMode"), "OFFENE KLASSE"); $("ppMode").classList.remove("beg"); }
+    if (ctxMode === "open" || H.open) { vis($("ppMode"), true); txt($("ppMode"), H.world ? H.name.toUpperCase() : "OFFENE KLASSE"); $("ppMode").classList.remove("beg"); }
     if (ctxMode === "drill") { jc.tLight = 0.45; vis($("ppMode"), true); txt($("ppMode"), `${Bk.DRILLS[drill.kind].name.toUpperCase()} ${drill.res.length + 1}/${drill.n}`); }
     jc.toLead = toLeadDist();
     jc.duel = ctxMode === "comp" && comp.ko && comp.round === 1 && comp.duelOf("me") && comp.res[comp.duelOf("me")].r1 ? comp.byId[comp.duelOf("me")].name : null;
-    renderer.setTheme(tod); setWx(wx, wind.mean || 0);
+    renderer.setTheme(tod); setWx(H.world ? "klar" : wx, wind.mean || 0);
+    Snd.world(H.world ? H.rho : null);
     fillGoalBox(); fillWaxBox();
     jc.ghost = ctxMode === "training" && !practice && S.ghosts[H.key] ? S.ghosts[H.key] : null;
     if (ctxMode === "chal" && chal.path) jc.ghost = { d: chal.d, path: chal.path };
@@ -14654,7 +14866,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   function startInrun() {
     if (!J || J.phase !== "gate" || jc.light !== "green") return;
     J.start(); vib(15);
-    jc.simBase = { wind: CP.shiftWind(J.wind, J.t), gate: J.gate, refGate: J.refGate, seed: jc.seed, gear: jc.gear, fx: ctxMode === "open" || H.open ? Object.assign({ glide: true }, wsFx()) : null };
+    jc.simBase = { wind: CP.shiftWind(J.wind, J.t), gate: J.gate, refGate: J.refGate, seed: jc.seed, gear: jc.gear, fx: ctxMode === "open" || H.open ? openFx() : null };
     if (jc.beginner && !J.glide) jc.ideal = idealFlight();
   }
   // Ideale Flugkurve für Anfänger: derselbe Sprung, aber perfekt gesprungen (wie die KI-Spitze ohne Fehler)
@@ -14664,7 +14876,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       j.start();
       const path = [], dt = 1 / 120;
       for (let i = 0; i < 120 * 40 && !j.landing; i++) {
-        if (j.phase === "inrun" && j.tapTime == null && j.s / Math.max(1, j.v) <= Ph.P.tauIdeal) j.tap();
+        if (j.phase === "inrun" && j.tapTime == null && j.s / Math.max(1, j.v) <= Ph.P.tauIdeal * j.tapK) j.tap();
         if (j.phase === "flight") {
           j.u = (j.pOpt || 0) - (j.dist == null ? -0.45 : j.dist); j.ur = -(j.distR || 0);
           if (j.prepTime == null && j.tau != null && j.tau <= Ph.P.teleBest) j.tap();
@@ -14687,7 +14899,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     const j = new Ph.Jump(H, Object.assign({ gate: base.gate, refGate: base.refGate, wind: o.calm ? Ph.makeWind("off", 1) : base.wind, seed: base.seed, muK: g.muK, aero: g.aero, rollK: g.rollK }, !o.std && base.fx ? base.fx : null));
     j.start();
     const path = [];
-    for (let i = 0; i < 240 * 30 && !j.landing; i++) {
+    for (let i = 0; i < 240 * (H.world ? 150 : 30) && !j.landing; i++) {
       if (j.phase === "inrun" && j.tapTime == null && o.tau != null && j.s / Math.max(1, j.v) <= o.tau) j.tap();
       if (j.phase === "flight") {
         if (o.airTap && j.tapTime == null && j.tf >= 0.06) j.tap();
@@ -14705,11 +14917,11 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   function analyseJump(r) {
     const b = jc.simBase;
     if (!b || r.practice) return null;
-    const ideal = simJump(b, { tau: Ph.P.tauIdeal });
+    const ideal = simJump(b, { tau: Ph.P.tauIdeal * J.tapK });
     if (!ideal) return null;
     const take = r.zone === "perfect" ? ideal : simJump(b, J.tauTap != null ? { tau: J.tauTap } : { tau: null, airTap: !!J.lateAirTap });
-    const calm = J.wind.mode === "off" ? ideal : simJump(b, { tau: Ph.P.tauIdeal, calm: true });
-    const std = b.gear && !b.gear.std && (b.gear.muK !== 1 || b.gear.aero !== 1) ? simJump(b, { tau: Ph.P.tauIdeal, std: true }) : null;
+    const calm = J.wind.mode === "off" ? ideal : simJump(b, { tau: Ph.P.tauIdeal * J.tapK, calm: true });
+    const std = b.gear && !b.gear.std && (b.gear.muK !== 1 || b.gear.aero !== 1) ? simJump(b, { tau: Ph.P.tauIdeal * J.tapK, std: true }) : null;
     // Flugbahn als Höhe über dem Hang, je Punkt die Abweichung der Fluglage (Vorlage, Balance)
     const fl = r.rec.filter((s) => s.phase === "flight").map((s) => {
       const g = Hill.groundAt(H, Math.max(0, s.x));
@@ -14990,7 +15202,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   const r2 = (v) => (typeof v === "number" && isFinite(v) ? Math.round(v * 100) / 100 : null);
   function statEntry(sc, entry, open) {
     const a = jumpKey(sc), L = J.landing, b = jc.simBase, wm = J.wind.mode;
-    const ideal = b ? simJump(b, { tau: Ph.P.tauIdeal }) : null;
+    const ideal = b ? simJump(b, { tau: Ph.P.tauIdeal * J.tapK }) : null;
     const take = ideal ? simJump(b, J.tauTap != null ? { tau: J.tauTap } : { tau: null, airTap: !!J.lateAirTap }) : null;
     const e = { t: Math.round(Date.now() / 60000), h: H.key, m: statMode(open), g: J.gate, d: sc.dist, dm: r2(Hill.groundAt(H, L.x).d), p: sc.total, k: a.k, z: a.z, e: a.e,
       v: r2(entry.v), vf: r2(entry.vFl), ft: r2(J.tf), mh: r2(J.stats.maxH), f: sc.inField, l: sc.inLean, r: sc.inRoll, tl: L.dtL != null ? r2(L.dtL) : null,
@@ -15136,6 +15348,17 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   const OPEN_HILL = "gigant";
   let wsSlot = "suit", openBack = null;
   const wsOwn = (id) => S.ws.own.includes(id);
+  // Bedingungen eines offenen Sprungs: Werkstatt, beim Planetenspringen statt dessen für alle derselbe Raumanzug
+  const openFx = () => (H.world ? { glide: H.world.glide, landK: H.world.landK, power: H.world.power, muK: 1, aero: 1, rollK: 1 } : Object.assign({ glide: true }, wsFx()));
+  // ---- Planetenspringen (seit 0.78): dieselbe Schanze auf fünf Himmelskörpern (hill.js WORLDS), Start im Arcade-Fenster. Läuft als offener
+  // Sprung: nur die Weite zählt, Rekorde in S.openB["pl-…"], Medaillen nach festen Weiten.
+  const worldMedal = (Hw, d) => (d == null ? 0 : Hw.world.med.filter((m) => d >= m).length);
+  const worldBest = (key) => (S.openB[key] ? S.openB[key].d : null);
+  // Tempo des Bildes: die Anfahrt vom Start bis zur Kante gleichmäßig (Mat 27.12.2026: kein Wechsel vor der Kante), der Flug im eigenen Tempo
+  function worldTempo() {
+    const T = H.world.tempo;
+    return J.phase === "gate" || J.phase === "inrun" ? T.in : T.fl;
+  }
   // Wirkung des montierten Setups (Produkt je Wert); all = jedes Teil frei (Runde „alle Teile frei“, später online)
   function wsFx() {
     const f = { aero: 1, muK: 1, rollK: 1, gustP: 1, landK: 1, push: 0, jet: null };
@@ -15183,18 +15406,23 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     H = Hill.getHill(key);
     ctxMode = "open"; practiceLeft = 0; session = [];
     newJump();
+    if (H.world) { showToast(H.name.toUpperCase(), H.world.fact, "cyan", 3, false); return; }
     showToast("OFFENE KLASSE", wsNames().length ? wsNames().slice(0, 3).join(" · ") + (wsNames().length > 3 ? " …" : "") : "Serienmaterial · Teile gibt es in der Werkstatt", "cyan", 2.8, false);
   }
   // Ergebnis eines offenen Sprungs: eigener Rekord je Schanze, Prämien für Rekord und neue 100-Meter-Marken am Giganten
   function openRecord(entry, sc) {
     const key = H.key, b = S.openB[key], ok = sc.kind !== "fall";
-    entry.open = { best: b ? b.d : null, rec: false, parts: wsNames() };
+    entry.open = { best: b ? b.d : null, rec: false, parts: H.world ? [] : wsNames() };
+    if (H.world) entry.open.medal = ok ? worldMedal(H, sc.dist) : 0;
     if (!ok) return;
     if (!b || sc.dist > b.d) {
       const marks = key === OPEN_HILL ? Math.floor(sc.dist / 100) - Math.max(2, Math.floor((b ? b.d : 0) / 100)) : 0;
-      S.openB[key] = { d: sc.dist, parts: wsNames().slice(0, 6), date: todayStr() };
+      S.openB[key] = { d: sc.dist, parts: H.world ? [] : wsNames().slice(0, 6), date: todayStr() };
       entry.open.rec = true;
-      credit(100, `Offener Rekord ${hillShort(key)}`, entry);
+      if (H.world) {   // Planetenspringen: Taler nur für neue Medaillen, sonst brächte jeder halbe Meter Geld
+        const up = entry.open.medal - worldMedal(H, b ? b.d : null);
+        if (up > 0) credit(200 * up, `${MEDAL_NAME[entry.open.medal]} ${H.name}`, entry);
+      } else credit(100, `Offener Rekord ${hillShort(key)}`, entry);
       if (marks > 0) credit(500 * marks, `${Math.floor(sc.dist / 100) * 100}-Meter-Marke am Giganten`, entry);
       save();
     }
@@ -15258,11 +15486,11 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     const simT = J.t + acc + inputLag(ev) * jc.slow;
     if (simT > J.t + 1e-6) { jc.pendTap = simT; return; }
     takeoffTap();
-    if (J.tapTime != null) J.tapTime = Math.max(J.tapTime - (J.t - simT), J.t - 0.1);
+    if (J.tapTime != null) J.tapTime = Math.max(J.tapTime - (J.t - simT), J.t - 0.1 * J.tapK);
   }
   function takeoffTap() {
     J.tap();
-    const tau = J.s / Math.max(1, J.v);
+    const tau = J.s / Math.max(1, J.v) / J.tapK;
     const q = Ph.takeoffQuality(tau);
     jc.timing = { pos: clamp((0.5 - tau) / 0.5, 0, 1), zone: q.zone };
     vib(15);
@@ -15270,7 +15498,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   // Experte: Loslassen in der Anfahrt. Kurz vor der Kante ist das der Absprung (auf die Millisekunde), vorher richtet sich der Springer auf.
   function releaseInrun(ev) {
     if (!J || !jc || !jc.expert || J.phase !== "inrun" || J.tapTime != null || jc.pendTap != null) return;
-    const lag = inputLag(ev), tauEdge = J.s / Math.max(1, J.v) - lag * jc.slow;
+    const lag = inputLag(ev), tauEdge = (J.s / Math.max(1, J.v) - lag * jc.slow) / J.tapK;
     if (tauEdge > 0.55) return;   // noch weit weg: nur aufrichten (hold = false folgt im nächsten Schritt)
     timedTap(ev);
   }
@@ -15388,6 +15616,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   function stepJump(dtReal) {
     sightStep();
     // Anfänger im Flug in Zeitlupe (mit Finger 70 %, ohne 35 %); das Tempo gleitet über, statt zu springen (sonst stockt der Springer)
+    if (H.world) { jc.slow = worldTempo(); if (J.phase === "flight" && J.stats.pT < 0.05) jc.ts = Math.min(jc.ts || 1, jc.slow); }
     const tsGoal = ctxMode === "drill" && drillFast() ? 1.8 : jc.beginner && J.phase === "flight" ? Math.min(jc.slow, (drag && drag.flight) || keys.up || keys.down || keys.left || keys.right ? 0.7 : 0.35) : jc.slow;
     jc.ts = jc.ts == null ? tsGoal : jc.ts + (tsGoal - jc.ts) * (1 - Math.exp(-dtReal / 0.18));
     const dt = dtReal * jc.ts;
@@ -15454,7 +15683,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     // Ergebnis nicht erst nach dem ganzen Auslauf: der Springer bremst im Hintergrund weiter
     // nach einem großen Sprung etwas länger: der Jubel gehört dazu
     const hold = ctxMode === "drill" ? 1.2 : H.era && jc.mood === "fall" ? 6.4 : jc.mood === "great" ? 4.2 : jc.mood === "good" ? 3.8 : 3.4;
-    if ((J.phase === "outrun" || J.phase === "crash") && J.touchT != null && J.t - J.touchT > hold && !jc.finished) finishJump();
+    if ((J.phase === "outrun" || J.phase === "crash") && J.touchT != null && J.t - J.touchT > hold * (H.world ? jc.ts : 1) && !jc.finished) finishJump();
     // Ton folgt der Physik: Spur im Anlauf, Luft im Flug (Tempo, Haltung, Seitenlage), Schnee und Bremsen im Auslauf, Publikum nach Weite
     const fly = J.phase === "flight";
     Snd.jump({ phase: J.phase, v: J.v || 0, air: fly ? Math.hypot(J.vx, J.vy) : 0, p: J.p, pOpt: J.pOpt || 0, r: J.r || 0, q: fly ? jc.airQ || 0 : 0,
@@ -15580,7 +15809,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       txt(el.speedVal, ph === "inrun" ? String(Math.round(kmh)) : fmt1(kmh));
       el.tachoFill.style.width = clamp(kmh, 0, 100).toFixed(1) + "%";
     }
-    const tauEdge = ph === "inrun" ? J.s / Math.max(1, J.v) : 0;
+    const tauEdge = ph === "inrun" ? J.s / Math.max(1, J.v) / J.tapK : 0;
     const showTiming = assist && !flyStop && ((ph === "inrun" && tauEdge < 1.6) || (ph === "flight" && st.tf < 0.7 && jc.timing));
     vis(el.timingBox, live && showTiming);
     if (showTiming) {
@@ -15682,7 +15911,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       hint = ["pad", "Fluglage einstellen", "Daumen im goldenen Kreis halten, dann rastet der Gleitflug ein", drag && drag.x < W / 2 ? "right" : "left"];
     if (!hint && live && assist) {
       if (ph === "gate" && jc.light === "green" && jc.practice) hint = ["tap", "Tippen zum Start", "", "center"];
-      else if (inFlight && !lz && st.tf > 0.15 && st.tf < 2.8 && !jc.dragged) hint = ["pad", "Daumen halten & nach oben schieben", "hoch = Vorlage · runter = aufrecht · seitlich = Balance", "center"];
+      else if (inFlight && !lz && st.tf > 0.15 && st.tf < 2.8 && !jc.dragged && !(H.world && H.world.tempo.fl < 1)) hint = ["pad", "Daumen halten & nach oben schieben", "hoch = Vorlage · runter = aufrecht · seitlich = Balance", "center"];
       else if (inFlight && !lz && jc.practice && J.wind.mode === "side" && st.tf > 0.5 && st.tf < 2.6) hint = ["lr", "Seitenwind!", `Daumen nach ${J.wind.side > 0 ? "links" : "rechts"} dagegen halten, bis die Ski parallel sind`, "center"];
     }
     // Trainer im Training: liegt die Fluglage länger daneben, sagt ein Satz, wohin der Daumen muss (der Springer zeigt das Warum)
@@ -15719,6 +15948,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     const z = sc.zone, st = J.stats;
     const meanP = st.pT > 0 ? st.pSum / st.pT : 0;
     const inF = sc.inField != null ? sc.inField : 100;
+    if (H.world) return worldTip(sc);
     if (sc.kind === "fall") {
       if (J.crashWhy === "roll") return J.wind.mode !== "off" && Math.abs(J.wind.side || 0) >= 0.05 ? "Sturz: Der Seitenwind hat dich gekippt. Kreuzen sich die Ski, schieb den Daumen dagegen, bis sie wieder parallel liegen."
         : "Sturz: Du bist seitlich gekippt. Seitlich ist die Balance: Kreuzen sich die Ski, schieb den Daumen zurück zur Mitte.";
@@ -15754,6 +15984,14 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     return "Sauber! Mehr Weite gibt es mit einem perfekten Absprung und mehr Zeit auf dem Luftpolster.";
   }
 
+  // Tipp beim Planetenspringen: erst der größte Fehler, sonst was diese Welt verlangt
+  function worldTip(sc) {
+    const nx = H.world.med.find((m) => sc.kind === "fall" || sc.dist < m);
+    if (sc.kind === "fall") return J.crashWhy ? "Sturz: Die Balance war weg. Halte den Punkt mit dem Daumen im Feld." : "Sturz: Die Landung war zu hart.";
+    if (sc.zone !== "perfect" && sc.zone !== "good") return sc.zone === "none" ? "Kein Absprung: Tippe kurz vor der Kante." : sc.zone === "early" ? "Absprung zu früh: Tippe etwas später." : "Absprung zu spät: Tippe etwas früher.";
+    return nx ? `${H.tip} Zur nächsten Medaille fehlen ${fmt1(nx - sc.dist)} m.` : "Gold! Weiter geht es hier kaum.";
+  }
+
   // Umstände eines Sprungs für die Rekordliste: Luke, Wind, Tempo, Landung, Modus, Datum
   function jumpRecord(sc) {
     const d = new Date();
@@ -15772,7 +16010,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     const sc = J.score(jc.seed);
     // Offene Klasse (allein oder in einer Online-Runde am Giganten): zählt nur für die offenen Rekorde; Wertung nach Weite, online ein Punkt je 4 m
     const openJ = ctxMode === "open" || !!H.open;
-    if (openJ) sc.total = sc.kind === "fall" ? 0 : Math.round(sc.dist / 4 * 10) / 10;
+    if (openJ) sc.total = sc.kind === "fall" ? 0 : Math.round((H.world ? sc.dist / H.world.med[2] * 100 : sc.dist / 4) * 10) / 10;   // Planeten: Goldweite = 100 Punkte, so zählt in der Gesamtwertung jede Welt gleich viel
     const mine = ctxMode !== "hot" && !openJ;
     let newBest = false;
     if (openJ) { S.jumps++; fbRun++; }
@@ -15918,6 +16156,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     if (ctxMode === "mission" && ms.m.n28) return r.kind === "fall" ? "fall" : r.mission && r.mission.done ? (r.mission.n28.medal === 3 ? "win" : r.mission.n28.medal ? "good" : "lose") : (r.note >= 18 ? "good" : null);
     if (ctxMode === "mission") return r.mission && r.mission.done ? (r.mission.stars === 3 ? "win" : r.mission.stars ? "good" : "lose") : null;
     if (ctxMode === "daily") return r.dailyBest ? "good" : null;
+    if (H.world && r.open && r.open.medal) return r.open.medal === 3 ? "win" : "good";
     if (r.newBest) return "win";
     return null;
   }
@@ -16046,6 +16285,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     else if (ctxMode === "daily") { chip.className = r.dailyBest ? "chip chip-cyan" : "chip chip-dim"; chip.textContent = r.dailyBest ? "BESTER VERSUCH" : `VERSUCH ${dc.tries.length}/3`; }
     else if (ctxMode === "chal" && chal && chal.grp) grpChip(r, chip);
     else if (ctxMode === "chal") { chip.className = r.chalWin > 0 ? "chip chip-cyan" : r.chalWin < 0 ? "chip chip-warn" : "chip chip-dim"; chip.textContent = r.chalWin > 0 ? "GEWONNEN" : r.chalWin < 0 ? "VERLOREN" : "GLEICHSTAND"; }
+    else if (ctxMode === "open" && H.world) { const m = r.open ? r.open.medal : 0; chip.className = r.kind === "fall" ? "chip chip-warn" : m || (r.open && r.open.rec) ? "chip chip-cyan" : "chip chip-dim"; chip.textContent = r.kind === "fall" ? "STURZ · ZÄHLT NICHT" : m ? `${MEDAL_NAME[m].toUpperCase()}${r.open.rec ? " · REKORD" : ""}` : r.open && r.open.rec ? "REKORD" : "KEINE MEDAILLE"; }
     else if (ctxMode === "open") { chip.className = r.open && r.open.rec ? "chip chip-cyan" : r.kind === "fall" ? "chip chip-warn" : "chip chip-dim"; chip.textContent = r.open && r.open.rec ? "OFFENER REKORD" : r.kind === "fall" ? "STURZ · ZÄHLT NICHT" : "OFFENE KLASSE"; }
     else if (r.beginner && r.kind !== "fall") { chip.className = "chip chip-dim"; chip.textContent = "ANFÄNGERMODUS"; }
     else if (r.newBest) { chip.className = "chip chip-cyan"; chip.textContent = "NEUE BESTWEITE"; }
@@ -16082,6 +16322,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       const parts = (r.open && r.open.parts) || [], bestNow = Math.max(r.open && r.open.best != null ? r.open.best : 0, r.kind === "fall" ? 0 : r.dist);
       txt($("rsDistTxt"), r.kind === "fall" ? "Sturz: zählt nicht" : "gestanden, nur die Weite zählt"); txt($("rsDistPts"), "");
       txt($("rsGateLbl"), "Setup"); txt($("rsGateTxt"), parts.length ? parts.slice(0, 2).join(" · ") + (parts.length > 2 ? ` · +${parts.length - 2}` : "") : "Serienmaterial"); txt($("rsGatePts"), "");
+      if (H.world) { txt($("rsGateLbl"), "Medaillen"); txt($("rsGateTxt"), H.world.med.map((m) => fmtInt(m)).join(" · ") + " m"); }
       txt($("rsTotal"), bestNow > 0 ? fmt1(bestNow) : "–");
     }
     const list = $("rsList"), head = $("rsListHead");
@@ -16140,7 +16381,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       list.innerHTML = h;
     } else {
       txt($("rsListTitle"), "Deine Sprünge");
-      txt($("rsSession"), `${ctxMode === "open" ? "Offene Klasse" : "Training"} · ${H.name}`);
+      txt($("rsSession"), `${H.world ? "Planetenspringen" : ctxMode === "open" ? "Offene Klasse" : "Training"} · ${H.name}`);
       head.innerHTML = '<span>#</span><span>LANDUNG</span><span class="ta-r">WEITE</span><span class="ta-r">PUNKTE</span>';
       head.className = "jt-head";
       const bestPts = Math.max(...session.map((s) => s.total));
@@ -16169,7 +16410,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     $("scrResult").classList.toggle("grpres", grpMode);
     vis($("rsGrpBox"), grpMode);
     if (grpMode) {
-      txt($("rsMini"), H.open ? `Offene Klasse · ${fmt1(r.total)} Punkte (ein Punkt je 4 m)` : `Weite ${fmt1(r.distPts)} · Haltung ${fmt1(r.style)} · Wind ${fmtS(r.windPts)}${Math.abs(r.gatePts || 0) >= 0.05 ? ` · Luke ${fmtS(r.gatePts)}` : ""}`);
+      txt($("rsMini"), H.world ? `${H.name} · ${fmt1(r.total)} Punkte (Gold = 100)` : H.open ? `Offene Klasse · ${fmt1(r.total)} Punkte (ein Punkt je 4 m)` : `Weite ${fmt1(r.distPts)} · Haltung ${fmt1(r.style)} · Wind ${fmtS(r.windPts)}${Math.abs(r.gatePts || 0) >= 0.05 ? ` · Luke ${fmtS(r.gatePts)}` : ""}`);
       $("rsAna2").innerHTML = $("rsAna").innerHTML;
       grpCountLine(r);
     }
@@ -16628,7 +16869,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   }
   function leaveArcadeJump() {
     if (H && H.era) applyColor(null);
-    ms = null; dc = null;
+    ms = null; dc = null; Snd.world(null);
     if (H && (H.round || H.key) !== S.hill) H = Hill.getHill(S.hill);
     menuScene();
   }
@@ -16779,8 +17020,12 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   // Geist v2 für kurze Links: 5 Bilder je Sekunde, Differenzen als Int8 (x, y auf 10 cm, Vorlage und Landevorbereitung auf 1/50).
   // Passt eine Differenz nicht in ein Byte, bleibt es beim alten Format (gh).
   const CH_HZ2 = 5;
-  function ghostPack2(path) {
-    if (!path || path.length < 2) return "";
+  // key: Schanze des Sprungs. Auf den Planeten läuft die Zeit im Tempo des Bildes, sonst wären 5 Bilder je Sekunde auf der Sonne zu wenig
+  // und der Flug am Titan zu lang.
+  const ghostTempo = (key) => { const d = Hill.HILLS.find((h) => h.key === key); return d && d.world ? d.world.tempo.fl : 1; };
+  function ghostPack2(path0, key) {
+    if (!path0 || path0.length < 2) return "";
+    const gT = ghostTempo(key), path = gT === 1 ? path0 : path0.map((q) => [q[0] / gT, ...q.slice(1)]);
     const tEnd = path[path.length - 1][0];
     const n = Math.min(160, Math.floor(tEnd * CH_HZ2) + 1);
     const out = new Int8Array(n * 4), prev = [0, 0, 0, 0];
@@ -16794,14 +17039,14 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     }
     return b64uEnc(new Uint8Array(out.buffer));
   }
-  function ghostUnpack2(str) {
+  function ghostUnpack2(str, key) {
     if (!str) return null;
     const by = b64uDec(str);
     if (by.length < 8 || by.length % 4) return null;
-    const a = new Int8Array(by.buffer, 0, by.length), cur = [0, 0, 0, 0], path = [];
+    const a = new Int8Array(by.buffer, 0, by.length), cur = [0, 0, 0, 0], path = [], gT = ghostTempo(key);
     for (let k = 0; k < a.length / 4; k++) {
       for (let j = 0; j < 4; j++) cur[j] += a[k * 4 + j];
-      path.push([k / CH_HZ2, cur[0] / 10, cur[1] / 10, cur[2] / 50, cur[3] / 50]);
+      path.push([k / CH_HZ2 * gT, cur[0] / 10, cur[1] / 10, cur[2] / 50, cur[3] / 50]);
     }
     return path;
   }
@@ -16825,7 +17070,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     return { v: 1, h: H.key, g: J.gate, w: J.wind.mode, s: jc.seed, t: ctxMode === "chal" ? chal.t : todFor(H), x: jc.wx || wxNow,
       n, c: (jc.who && jc.who.nation) || S.nation,
       d: sc.dist, p: chalPts(sc.total), k: sc.kind, ...(r.length ? { r: r.slice(0, CH_BOARD) } : {}),
-      ...(() => { const g2 = ghostPack2(jc.ghostRec); return g2 != null ? { g2 } : { gh: ghostPack(jc.ghostRec) }; })() };
+      ...(() => { const g2 = ghostPack2(jc.ghostRec, H.key); return g2 != null ? { g2 } : { gh: ghostPack(jc.ghostRec) }; })() };
   }
   function chalEncode(c) { return b64uEnc(new TextEncoder().encode(JSON.stringify(c))); }
   function chalDecode(str) {
@@ -16839,7 +17084,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
         w: WIND_NAME[c.w] ? c.w : "var", s: Number.isFinite(+c.s) ? Math.abs(Math.round(+c.s)) % 2147483647 : 1,
         t: TOD_NAME[c.t] ? c.t : "evening", x: WX.NAME[c.x] ? c.x : null, n: name || "SPRINGER", c: NATIONS.some((x) => x[0] === c.c) ? c.c : "",
         d: clamp(+c.d || 0, 0, 1500), p: clamp(+c.p || 0, -100, 500), k: KIND_SHORT[c.k] ? c.k : "twofoot",
-        path: c.g2 ? ghostUnpack2(c.g2) : ghostUnpack(c.gh), tries: 0, best: null,
+        path: c.g2 ? ghostUnpack2(c.g2, c.h) : ghostUnpack(c.gh), tries: 0, best: null,
         r: (Array.isArray(c.r) ? c.r : []).filter((x) => Array.isArray(x) && x.length >= 4).slice(0, CH_BOARD).map((x) => ({
           n: String(x[0] || "").replace(/[^\p{L}\p{N} .'-]/gu, "").trim().slice(0, 12).toUpperCase() || "SPRINGER",
           c: NATIONS.some((y) => y[0] === x[1]) ? x[1] : "", d: clamp(+x[2] || 0, 0, 1500), p: clamp(+x[3] || 0, -100, 500), k: KIND_SHORT[x[4]] ? x[4] : "twofoot" }))
@@ -16854,7 +17099,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     const Hh = Hill.getHill(c.h);
     const b = c.r && c.r.length ? chalBoard({ n: c.n, c: c.c, d: c.d, p: c.p, k: c.k, r: c.r.map((x) => ({ n: x[0], c: x[1], d: x[2], p: x[3], k: x[4] })) }) : null;
     const board = b ? ` Rangliste: ${b.slice(0, 4).map((x, i) => `${i + 1}. ${x.n} ${fmt1(x.p)}`).join(" · ")}.` : "";
-    return `${c.n} fordert dich zum Skispringen heraus (Cold Medal): ${fmt1(c.d)} m und ${fmt1(c.p)} Punkte in ${Hh.short || Hh.name} (HS${Hh.HS}).${board} Schaffst du mehr?\n${url}`;
+    return `${c.n} fordert dich zum Skispringen heraus (Cold Medal): ${fmt1(c.d)} m und ${fmt1(c.p)} Punkte in ${Hh.short || Hh.name}${Hh.world ? "" : ` (HS${Hh.HS})`}.${board} Schaffst du mehr?\n${url}`;
   }
   const chalCode = (text) => { const m = /(?:^|[#&?\s])c=([A-Za-z0-9_-]{16,})/.exec(String(text || "")); return m ? m[1] : null; };
   function chalFromLocation() {
@@ -16979,7 +17224,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   const groupUrl = (g) => (gameUrl() || location.href.split("#")[0]) + "#g=" + g;
   function groupText(c) {
     const Hh = Hill.getHill(c.h), top = c.board.slice(0, 3).map((x) => `${x.r}. ${x.n} ${fmt1(x.p)}`).join(" · ");
-    return `${meName()} lädt dich zum Skispringen ein (Cold Medal): ${Hh.short || Hh.name} (HS${Hh.HS}), gleicher Wind für alle, Rangliste live.${top ? ` Stand: ${top}.` : ""} Spring mit:\n${groupUrl(c.grp)}`;
+    return `${meName()} lädt dich zum Skispringen ein (Cold Medal): ${Hh.short || Hh.name}${Hh.world ? "" : ` (HS${Hh.HS})`}, gleicher Wind für alle, Rangliste live.${top ? ` Stand: ${top}.` : ""} Spring mit:\n${groupUrl(c.grp)}`;
   }
   // Teilen-Menü, sonst Zwischenablage, sonst Text zum Kopieren. false: der Browser lässt das Teilen ohne frisches Tippen nicht zu.
   async function shareLink(text) {
@@ -17005,7 +17250,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       n: String(x.n || "SPRINGER").slice(0, 12), c: nat(x.c), l: lookDecode(x.l), me: x.me === true, u: isRid(x.u) ? x.u : null, f: Math.max(1, cnt(x.f)), lt: tms(x.lt) }));
     const lead = board[0] || { n: "SPRINGER", c: "", d: 0, p: 0, k: "twofoot" };
     let path = null;
-    try { path = b.gh ? ghostUnpack2(String(b.gh)) : null; } catch (e) { path = null; }
+    try { path = b.gh ? ghostUnpack2(String(b.gh), b.h) : null; } catch (e) { path = null; }
     const c = {
       grp: b.g, h: b.h, g: clamp(Math.round(+b.gate) || Hh.refGate, 1, Hh.gates), w: WIND_NAME[b.w] ? b.w : "var",
       s: Number.isFinite(+b.s) ? Math.abs(Math.round(+b.s)) % 2147483647 : 1, t: TOD_NAME[b.t] ? b.t : "evening",
@@ -17062,7 +17307,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   function clubText(k) {
     const c = k.legs[k.legs.length - 1], Hh = Hill.getHill(c.h), many = k.legs.length > 1;
     const top = (many ? k.tot : c.board).slice(0, 3).map((x) => `${x.r}. ${x.n} ${fmt1(x.p)}`).join(" · ");
-    return `${meName()} lädt dich in die Gruppe „${clubName(k)}“ ein (Cold Medal Skispringen): ${many ? `Runde ${k.legs.length} in ` : ""}${Hh.short || Hh.name} (HS${Hh.HS}), ` +
+    return `${meName()} lädt dich in die Gruppe „${clubName(k)}“ ein (Cold Medal Skispringen): ${many ? `Runde ${k.legs.length} in ` : ""}${Hh.short || Hh.name}${Hh.world ? "" : ` (HS${Hh.HS})`}, ` +
       `gleicher Wind für alle, Rangliste live.${top ? ` Stand${many ? " gesamt" : ""}: ${top}.` : ""} Spring mit:\n${groupUrl(k.c)}`;
   }
   // Antwort des Servers prüfen: Runden wie eine Gruppe (groupChal), dazu Mitglieder und Gesamtwertung.
@@ -17196,6 +17441,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     txt($("clRoundN"), `Runde ${k.sel + 1} von ${n}`);
     $("clPrev").disabled = k.sel <= 0; $("clNext").disabled = k.sel >= n - 1;
     txt($("clSub"), view === "stat" ? statSub(k) : tot ? `${n} Runden · es zählt je Runde dein bester Sprung`
+      : Hh.world ? `${Hh.name} · ${Hh.world.fact}${c.nx > 1 ? ` · ${c.nx} Sprünge` : ""}${S.tutorialDone ? "" : " · zuerst drei kurze Übungssprünge"}`
       : `${Hh.short || Hh.name} HS${Hh.HS} · Luke ${c.g} · ${Hh.open ? "Offene Klasse" : `Wind ${WIND_NAME[c.w]}`} · ${TOD_NAME[c.t]}${c.nx > 1 ? ` · ${c.nx} Sprünge` : ""}${S.tutorialDone ? "" : " · zuerst drei kurze Übungssprünge"}`);
     clubLists();
     vis($("btnClRound"), onlineReady() && n < 24);
@@ -17261,7 +17507,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   }
   function statSub(k) {
     const c = k.legs[k.sel], Hh = Hill.getHill(c.h), L = statRows(c), nf = L.reduce((a, m) => a + m.f, 0);
-    return `${Hh.short || Hh.name} HS${Hh.HS}` + (L.length ? ` · ${c.nx} ${c.nx === 1 ? "Sprung" : "Sprünge"}${nf ? ` · ${nf} ${nf === 1 ? "Sturz" : "Stürze"}` : ""} · ${L.length} Springer` : "");
+    return `${Hh.short || Hh.name}${hsTxt(Hh, " ")}` + (L.length ? ` · ${c.nx} ${c.nx === 1 ? "Sprung" : "Sprünge"}${nf ? ` · ${nf} ${nf === 1 ? "Sturz" : "Stürze"}` : ""} · ${L.length} Springer` : "");
   }
   // Auszeichnungen (ab zwei Springern, die es betrifft; bei Gleichstand alle): meiste Sprünge, bester Schnitt, weitester Sprung,
   // am konstantesten (kleinste Streuung ab fünf Sprüngen), Telemark-Ass (größter Anteil ab fünf Sprüngen, mindestens die Hälfte)
@@ -17316,7 +17562,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     const n = k.legs.length, ev = [];
     k.legs.forEach((c, i) => {
       const Hh = Hill.getHill(c.h), rn = n > 1 ? `Runde ${i + 1} · ` : "";
-      if (i > 0 && c.at) ev.push({ t: c.at, h: `<div class="ev-sys"><span><b>${esc(c.on || "Jemand")}</b> startet Runde ${i + 1}: ${esc(Hh.short || Hh.name)} HS${Hh.HS}</span><i>${ago(c.at)}</i></div>` });
+      if (i > 0 && c.at) ev.push({ t: c.at, h: `<div class="ev-sys"><span><b>${esc(c.on || "Jemand")}</b> startet Runde ${i + 1}: ${esc(Hh.short || Hh.name)}${hsTxt(Hh, " ")}</span><i>${ago(c.at)}</i></div>` });
       for (const x of c.board) if (x.at && x.id) {
         ev.push({ t: x.at, h: `<button type="button" class="tlk-row ev-j${x.me ? " me" : ""}" data-g="${c.grp}" data-card="${x.id}">` +
           `<span class="tlk-h">${helm(x.me ? lookFor(S.look) : x.l ? lookFor(x.l) : natLook(x.c), x.r)}<b>${esc(x.me ? "DU" : x.n)}</b><span class="tlk-to">${esc(nb(` ${fmt1(x.d)} m · ${fmt1(x.p)} P.`))}</span><i>${ago(x.at)}</i></span>` +
@@ -17442,21 +17688,29 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     txt($("adKick"), k === "new" ? "MEHRSPIELER" : club ? clubName(club).toUpperCase() : "GRUPPE");
     txt($("adTitle"), k === "new" ? "Neue Gruppe" : k === "round" ? `Runde ${club ? club.legs.length + 1 : 2}` : "Gruppe umbenennen");
     vis($("adName"), k !== "round"); vis($("adHillRow"), k !== "name");
-    const op = !!Hh && k !== "name" && (Hh.open || addCtx.open);
-    if (Hh) txt($("adHill"), Hh.open ? "Gigant" : `${Hh.short || Hh.name} · HS${Hh.HS}`);
-    vis($("adOpen"), k !== "name"); $("adOpen").classList.toggle("on", op); $("adOpen").setAttribute("aria-pressed", op ? "true" : "false"); $("adOpen").disabled = !!(Hh && Hh.open);
+    const wd = !!(Hh && Hh.world), op = !!Hh && !wd && k !== "name" && (Hh.open || addCtx.open);
+    if (Hh) txt($("adHill"), wd ? Hh.name : Hh.open ? "Gigant" : `${Hh.short || Hh.name} · HS${Hh.HS}`);
+    vis($("adPills"), k !== "name"); $("adWorld").classList.toggle("on", wd); $("adWorld").setAttribute("aria-pressed", wd ? "true" : "false"); txt($("adWorldTxt"), wd ? "Planeten: an" : "Planeten: aus");
+    vis($("adOpen"), k !== "name" && !wd); $("adOpen").classList.toggle("on", op); $("adOpen").setAttribute("aria-pressed", op ? "true" : "false"); $("adOpen").disabled = !!(Hh && Hh.open);
     txt($("adOpenTxt"), op ? "Offene Klasse: an" : "Offene Klasse: aus");
-    txt($("adTxt"), op ? "Offene Klasse: Jeder springt mit seinem Setup aus der Werkstatt, so weit es geht. Nur die Weite zählt (ein Punkt je 4 m), ein Sturz zählt nicht. Die Luft ist für alle gleich."
+    txt($("adTxt"), wd ? `${Hh.world.fact}. Alle springen mit demselben Raumanzug und derselben Luft. Nur die Weite zählt: Gold (${fmtInt(Hh.world.med[2])} m) sind 100 Punkte, ein Sturz zählt nicht.` : op ? "Offene Klasse: Jeder springt mit seinem Setup aus der Werkstatt, so weit es geht. Nur die Weite zählt (ein Punkt je 4 m), ein Sturz zählt nicht. Die Luft ist für alle gleich."
       : k === "new" ? "Danach schickst du den Link, zum Beispiel in eure WhatsApp-Gruppe. Wer ihn antippt, ist dabei. Alle springen mit demselben Wind, später kann jeder eine neue Runde auf einer anderen Schanze starten."
       : k === "round" ? "Alle in der Gruppe sehen die neue Runde sofort. Frühere Runden bleiben mit ihrer Rangliste, die Gesamtwertung zählt alle Runden."
         : "Den Namen sehen alle in der Gruppe. Ohne Namen heißt sie nach ihrer ersten Schanze.");
     txt($("adGoTxt"), addBusy ? (k === "name" ? "Wird gespeichert …" : "Wird angelegt …") : k === "new" ? "Anlegen und teilen" : k === "round" ? "Runde starten" : "Speichern");
   }
+  // Umschalten zwischen Schanzen und Planeten; die gewählte Schanze bleibt gemerkt
+  function toggleWorlds() {
+    if (!addCtx || !addCtx.list) return;
+    const o = addCtx.other || { list: Hill.WORLDS.map((id) => "pl-" + id), i: 0 };
+    addCtx.other = { list: addCtx.list, i: addCtx.i }; addCtx.list = o.list; addCtx.i = o.i;
+    fillAdd();
+  }
   function cycleAdd(d) { if (!addCtx || !addCtx.list) return; addCtx.i = (addCtx.i + d + addCtx.list.length) % addCtx.list.length; fillAdd(); }
   async function addGo() {
     if (!addCtx || addBusy) return;
     if (!S.name) { const a = addCtx; askName(() => { addCtx = a; setOverlay("add"); addGo(); }); return; }
-    const kind = addCtx.kind, key0 = addCtx.list ? addCtx.list[addCtx.i] : null, key = key0 && addCtx.open && key0 !== OPEN_HILL ? key0 + "-frei" : key0, Hh = key ? Hill.getHill(key) : null, title = $("adName").value;
+    const kind = addCtx.kind, key0 = addCtx.list ? addCtx.list[addCtx.i] : null, key = key0 && addCtx.open && !Hill.getHill(key0).open ? key0 + "-frei" : key0, Hh = key ? Hill.getHill(key) : null, title = $("adName").value;
     const seed = 1 + Math.floor(Math.random() * 2147483000);
     addBusy = true; fillAdd();
     try {
@@ -17487,7 +17741,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       if (!Array.isArray(L) || !T.length) return;
       const gs = L.filter((x) => x && typeof x.gh === "string").map((x) => {
         let path = null;
-        try { path = ghostUnpack2(x.gh); } catch (e) { path = null; }
+        try { path = ghostUnpack2(x.gh, T[0].h); } catch (e) { path = null; }
         const nat = NATIONS.some((y) => y[0] === x.c) ? x.c : "", n = String(x.n || "SPRINGER").slice(0, 12), lk = lookDecode(x.l);
         return path && path.length > 4 ? { r: Math.round(+x.r) || 0, n, c: nat, name: x.me === true ? "DU" : n, d: clamp(+x.d || 0, 0, 1500), k: x.k === "telemark" ? "telemark" : "twofoot",
           path, me: x.me === true, look: x.me === true ? lookFor(S.look) : lk ? lookFor(lk) : natLook(nat), id: isRid(x.id) ? x.id : null } : null;
@@ -17779,7 +18033,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     if (!ON || !g || !entry) return;
     if (entry.kind === "fall") { postFall(entry, g); return; }
     let gh = null;
-    try { gh = ghostPack2(entry.path); } catch (e) { gh = null; }
+    try { gh = ghostPack2(entry.path, entry.hillKey); } catch (e) { gh = null; }
     const p = { g, d: entry.dist, p: chalPts(entry.total), k: entry.kind, gh: typeof gh === "string" && gh.length <= 4000 ? gh : null };
     const was = chal.board.find((x) => x.me);
     entry.grpPrev = was ? +was.p : null;   // bisher bester: zeigt danach „neue Bestleistung“ oder „zählt nicht“
@@ -17976,7 +18230,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       c.fillStyle = col; c.beginPath(); c.arc(x, y, 6, 0, 7); c.fill();
       c.font = `700 20px ${FD}`; c.textAlign = right ? "left" : "right"; c.fillText(lbl, right ? x + 6 : x - 8, y + 30);
     };
-    mark(Hh.K, "#E5484D", `K ${Hh.K}`, false); mark(Hh.HS, "#36D6E7", `HS ${Hh.HS}`, true);
+    if (!Hh.world) mark(Hh.K, "#E5484D", `K ${Hh.K}`, false); if (!Hh.world) mark(Hh.HS, "#36D6E7", `HS ${Hh.HS}`, true);
     // Flugkurve in Gold, Landepunkt rot
     if (path.length > 1) {
       c.beginPath(); path.forEach((p, i) => (i ? c.lineTo(X(p[1]), Y(p[2])) : c.moveTo(X(p[1]), Y(p[2]))));
@@ -18005,7 +18259,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     c.font = `italic 600 27px ${FB}`; c.fillStyle = GOLD; c.fillText(cardContext(r), 62, 486);
     const wi = windInfo(r.wind || 0);
     c.font = `400 23px ${FB}`; c.fillStyle = MUTED;
-    c.fillText(`${Hh.name} · HS${Hh.HS} · Luke ${r.gate}${r.windOff ? "" : ` · ${wi.lbl}${wi.lbl === "Windstill" ? "" : " " + wi.val}`}`, 62, 524);
+    c.fillText(`${Hh.name}${hsTxt(Hh, " · ")} · ${Hh.world ? "Planetenspringen" : `Luke ${r.gate}`}${r.windOff ? "" : ` · ${wi.lbl}${wi.lbl === "Windstill" ? "" : " " + wi.val}`}`, 62, 524);
     const d = new Date(); c.fillText(`${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`, 62, 558);
     c.font = `700 19px ${FD}`; c.fillStyle = CREAM;
     const foot = SITE.url ? `Spring mit: ${SITE.url.replace(/^https?:\/\//, "").replace(/\/$/, "")}` : "Skispringen im Browser · gleiche Schanze, gleicher Wind";
@@ -18068,7 +18322,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     $("chFlag").innerHTML = chal.c ? flag(chal.c) : ""; vis($("chFlag"), !!chal.c);
     txt($("chName"), chal.n);
     txt($("chHill"), `fordert dich heraus: ${Hh.name} · ${hillSub(Hh)}`);
-    txt($("chCond"), `Luke ${chal.g} · ${H.open ? "Offene Klasse" : `Wind ${WIND_NAME[chal.w]}`} · ${TOD_NAME[chal.t]}`);
+    txt($("chCond"), H.world ? H.world.fact : `Luke ${chal.g} · ${H.open ? "Offene Klasse" : `Wind ${WIND_NAME[chal.w]}`} · ${TOD_NAME[chal.t]}`);
     txt($("chDist"), fmt1(chal.d) + " m");
     txt($("chPts"), `${fmt1(chal.p)} Punkte · ${KIND_SHORT[chal.k]}`);
     // Gruppenwertung aus dem Link (wenn schon mehrere gesprungen sind)
@@ -18140,7 +18394,13 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     const tot = starTotal(), max = MISSIONS.length * 3, mc = medalCounts();
     txt($("msStars"), `${tot} / ${max} ★`);
     const nb = S.n28;
-    let h = `<div class="ms-tier"><span>NOSTALGIE</span><small>St. Moritz, 18. Februar 1928</small></div>` +
+    let h = `<div class="ms-tier"><span>PLANETENSPRINGEN</span><small>eine Schanze, fünf Welten</small></div>`;
+    for (const id of Hill.WORLDS) {
+      const Hw = Hill.getHill("pl-" + id), b = worldBest(Hw.key);
+      h += `<button type="button" class="ms-row" data-world="${Hw.key}"><span class="ms-n">${medalHtml(worldMedal(Hw, b))}</span><span class="ms-t"><b>${esc(Hw.name)}</b>` +
+        `<small>${glue(esc(Hw.world.fact))}</small></span><span class="ms-s">${b != null ? `${fmt1(b)} m` : "neu"}</span></button>`;
+    }
+    h += `<div class="ms-tier"><span>NOSTALGIE</span><small>St. Moritz, 18. Februar 1928</small></div>` +
       `<button type="button" class="ms-row n28-pick" data-n28="1"><span class="ms-n">${medalHtml(nb ? nb.medal : 0)}</span><span class="ms-t"><b>Winterspiele 1928</b>` +
       `<small>Olympiaschanze\u00a0K66\u00a0· zwei Durchgänge wie damals</small></span><span class="ms-s">${nb ? `Note ${fmtNote(nb.best)}` : "neu"}</span></button>`;
     h += `<div class="ms-tier"><span>SCHANZEN-CHALLENGE</span><small class="cup-count">${medalHtml(3)} ${mc[3]} ${medalHtml(2)} ${mc[2]} ${medalHtml(1)} ${mc[1]}</small></div>`;
@@ -18174,8 +18434,8 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     const rec = r.rec;
     const iT = rec.findIndex((s) => s.phase === "flight");
     const iL = rec.findIndex((s) => s.phase === "outrun" || s.phase === "crash");
-    const t0 = rec[Math.max(0, iT < 0 ? 0 : iT - 70)].t;
-    const t1 = iL < 0 ? rec[rec.length - 1].t : Math.min(rec[rec.length - 1].t, rec[iL].t + 3.3);
+    const wF = H.world ? H.world.tempo.fl : 1, t0 = rec[Math.max(0, iT < 0 ? 0 : iT - Math.round(70 * Math.min(1, wF * 1.5)))].t;
+    const t1 = iL < 0 ? rec[rec.length - 1].t : Math.min(rec[rec.length - 1].t, rec[iL].t + 3.3 * wF);
     rp = { rec, t: t0, t1, i: 0, tL: iL < 0 ? 1e9 : rec[iL].t, mood: r.mood };
     txt($("rpTxt"), "WIEDERHOLUNG");
     mode = "replay"; showScreen(null); vis(hud, true);
@@ -18238,9 +18498,10 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       rec.push(t <= tT ? { t, phase: "flight", x, y: Math.max(y, gr.y), tf: t, tau: tT - t, p, prepF: pf, crashF: 0, r: 0, tookTap: true, vx, vy, v: Math.hypot(vx, vy) }
         : { t, phase: "outrun", kind: g.k, tLand: t - tT, x, y: gr.y, beta: gr.beta, vx, vy: 0, v: Math.hypot(vx, vy) });
     }
-    let { t, x } = rec[rec.length - 1], v = clamp(rec[rec.length - 1].vx, 8, 32);
-    while (t < tT + 3.3) {
-      t += 0.1; v = Math.max(3, v - 2.8 * 0.1); x += v * 0.1;
+    const wT = H.world ? H.world.tempo.fl : 1, dT = 0.1 * wT;   // Planeten: Auslauf im Tempo des Bildes
+    let { t, x } = rec[rec.length - 1], v = clamp(rec[rec.length - 1].vx, 8 / wT, 32 / wT);
+    while (t < tT + 3.3 * wT) {
+      t += dT; v = Math.max(3 / wT, v - 2.8 * 0.1 / wT); x += v * dT;
       const gr = Hill.groundAt(H, x);
       rec.push({ t, phase: "outrun", kind: g.k, tLand: t - tT, x, y: gr.y, beta: gr.beta, vx: v, vy: 0, v });
     }
@@ -18250,7 +18511,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     const w = g && g.path && g.path.length > 4 ? watchRec(g) : null;
     if (!w) { showToastSafeText("SPRUNG NICHT VERFÜGBAR", "Für diesen Sprung gibt es keine Flugbahn"); return; }
     const big = g.d >= H.K + 0.45 * (H.HS - H.K), tele = g.k === "telemark";
-    const mood = big ? (tele ? "great" : "good") : g.d >= H.K - 4 ? (tele ? "good" : "ok") : g.d >= H.K - 16 ? "ok" : "bad";
+    const mood = H.world ? ["ok", "good", "good", "great"][worldMedal(H, g.d)] : big ? (tele ? "great" : "good") : g.d >= H.K - 4 ? (tele ? "good" : "ok") : g.d >= H.K - 16 ? "ok" : "bad";
     rp = { rec: w.rec, t: 0, t1: w.rec[w.rec.length - 1].t, i: 0, tL: w.tT, mood, watch: { name: g.me ? "DEIN SPRUNG" : g.n, d: g.d, back, g: grp || null, id: isRid(g.id) ? g.id : null } };
     txt($("rpTxt"), `${rp.watch.name} · ${fmt1(g.d)} m`);
     clearTimeout(clubT);
@@ -18274,6 +18535,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
 
   // ------------------------------------------------------------------ Demo-Sprung im Startbildschirm
   function stepDemo(dt) {
+    if (H.world) { demo = null; return; }   // Gruppe mit einer Planetenrunde im Hintergrund: kein Probesprung
     if (!demo) {
       demoWait -= dt;
       if (demoWait > 0) return;
@@ -19218,7 +19480,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     j.wind.gust = 0; j.start();
     const pts = []; const dt = 1 / 120;
     for (let i = 0; i < 4000 && !j.landing; i++) {
-      if (j.phase === "inrun" && j.tapTime == null && j.s / Math.max(1, j.v) <= Ph.P.tauIdeal) j.tap();
+      if (j.phase === "inrun" && j.tapTime == null && j.s / Math.max(1, j.v) <= Ph.P.tauIdeal * j.tapK) j.tap();
       if (j.phase === "flight") {
         j.u = -(j.dist != null ? j.dist : Ph.P.bias + Ph.P.startDist);
         if (j.prepTime == null && j.tau != null && j.tau <= 0.35) j.tap();
@@ -19373,6 +19635,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   on("btnDyGo", () => startDaily());
   on("btnDyShare", () => shareDaily());
   $("msList").addEventListener("click", (e) => {
+    const w = e.target.closest("button[data-world]"); if (w) { startOpen(w.dataset.world); return; }
     if (e.target.closest("button[data-n28]")) { startN28(); return; }
     const c = e.target.closest("button[data-cup]"); if (c) { startCup(c.dataset.cup); return; }
     const b = e.target.closest("button[data-id]"); if (b && !b.disabled) startMission(b.dataset.id);
@@ -19428,6 +19691,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     const w = e.target.closest("[data-watch]"); if (w) { const c = chal; watchGhost(c, +w.dataset.watch, () => backToResult()); return; }
     const c = e.target.closest("[data-card]"); if (c) openJcard(chal.grp, c.dataset.card);
   });
+  on("adWorld", () => toggleWorlds());
   on("adOpen", () => { if (addCtx && addCtx.list) { addCtx.open = !addCtx.open; fillAdd(); } });
   on("adPrev", () => cycleAdd(-1));
   on("adNext", () => cycleAdd(1));
@@ -19524,11 +19788,12 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     else showToastSafe();
   });
   on("btnPauseSettings", () => openSettings("pause"));
-  on("btnQuit", () => { if (ctxMode === "mission" || ctxMode === "daily") { setOverlay(null); openArcade(); } else if (ctxMode === "chal" && chal && chal.grp) { setOverlay(null); openChal(chal); } else goTitle(); });
+  on("btnQuit", () => { if (ctxMode === "mission" || ctxMode === "daily" || (ctxMode === "open" && H.world)) { setOverlay(null); openArcade(); } else if (ctxMode === "chal" && chal && chal.grp) { setOverlay(null); openChal(chal); } else goTitle(); });
   on("btnNext", () => resultNext());
   on("btnReplay", () => startReplay());
   on("btnMenu", () => {
     if (ctxMode === "chal" && chal && chal.grp) { openChal(chal); return; }   // zurück in die Gruppe
+    if (ctxMode === "open" && H.world) { openArcade(); return; }
     if (ctxMode === "open") { goTitle(); openShop("ws"); return; }   /* zurück in die Werkstatt: Setup ändern, wieder springen */
     if (ctxMode === "training" || ctxMode === "chal") { goTitle(); return; }
     if (ctxMode === "mission" || ctxMode === "daily") { openArcade(); return; }
@@ -19826,12 +20091,12 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       if (!overlay) stepJump(dtReal);
       st = snapLive(J, overlay ? 0 : acc); lastSt = st;
       good = J.landing && J.landing.kind !== "fall" && J.landing.dist >= H.K - 5;
-      if (jc.intro) introCam(st); else updateCam(camTarget(st), dtReal, false);
+      if (jc.intro) introCam(st); else { const ct = camTarget(st); if (H.world) { ct.vx = (ct.vx || 0) * jc.ts; ct.vy = (ct.vy || 0) * jc.ts; } updateCam(ct, dtReal, false); }   // Vorhalt der Kamera im Tempo des Bildes (Zeitraffer, Zeitlupe)
       updateHud(st, true);
       jv = jumperVisual(bodySpring(st, dtReal * jc.slow), good, { mood: jc.mood, gt: jc.gt || 0, gg: jc.light === "green" ? jc.gg || 0 : -1, from: jc.gatePose });
       if (st.phase === "gate") jc.gatePose = jv.pose;
       if (jc.intro) jv.minScale = 0.05;   // Eröffnungsfahrt: in der Totale maßstäblich winzig, wächst beim Anflug (Mat 15.11.2026)
-      if (jc.expert) jv.air = null;
+      if (jc.expert || (H.world && H.rho < 0.001)) jv.air = null;   // ohne Luft keine Luftlinien
       // Landering am Springer (Hilfe): schließt sich bis zum Aufsetzen, nach dem Tipp kurz in der Farbe des Treffers
       if ((S.assist || jc.practice) && !jc.noAssist && J.phase === "flight" && !J.noseDive && !overlay) {
         if (J.prepTime == null && J.tau != null && J.tau <= Ph.P.tauZone) jv.ring = { P: Ph.P, tau: J.tau, a: smooth((Ph.P.tauZone - J.tau) / 0.25) };
@@ -19853,8 +20118,9 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
         return v;
       }).filter(Boolean);
     } else if (mode === "replay" && rp) {
-      const rs = rp.watch ? (rp.t > rp.tL + 0.4 ? 1 : 0.75) : rp.t > rp.tL + 0.5 ? 0.8 : 0.5;   // nach der Landung etwas schneller: der Jubel muss nicht in Zeitlupe
+      let rs = rp.watch ? (rp.t > rp.tL + 0.4 ? 1 : 0.75) : rp.t > rp.tL + 0.5 ? 0.8 : 0.5;   // nach der Landung etwas schneller: der Jubel muss nicht in Zeitlupe
       const t0 = rp.t;
+      if (H.world) rs = H.world.tempo.fl * (rp.watch ? rs : 1);   // Planeten: Wiederholung im Tempo der Welt
       if (!rp.pause) rp.t += dtReal * rs;   // beim Schreiben eines Kommentars steht das Bild
       st = replaySnap();
       if (rp.watch) wtStep(t0, rp.t);
@@ -20152,7 +20418,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
 
   // für Tests
   window.__tm = { get J() { return J; }, WS, wsFx, startOpen, sightAdd, get book() { return book; }, get stats() { return stats; }, statsSet(l, lo) { const o = St.blank(); (l || []).forEach((e) => St.add(o.n, e)); (lo || []).forEach((e) => St.add(o.o, e, St.MAX_OPEN)); Object.assign(stats, o); statsSave(); }, St, get drill() { return drill; }, startDrill, bookSet(l) { book.j = Bk.clean(l); book.seen = 0; bookSave(); refreshTitle(); }, get mode() { return mode; }, get comp() { return comp; }, get hot() { return hot; }, get bd() { return bd; },
-    onAction, newJump, get H() { return H; }, S, finishJump, setWx, wxFor, get wx() { return wxNow; }, get drag() { return drag; }, padScale: () => padK() * uiS, get chal() { return chal; }, get club() { return club; }, openClub, openGroup: openClub, get lastResult() { return lastResult; }, chalUrl, chalDecode, Hap, setHill, get online() { return { on: !!ON, oc: S.oc, osave: S.osave, clubs: S.clubs, cseen: S.cseen, opend: S.opend }; }, cloudNow, get cam() { return cam; }, get st() { return lastSt; }, get Q() { return Q; }, get jc() { return jc; }, renderer, Snd, startWatch, ghostPack2, ghostUnpack2, get rp() { return rp; }, talkPost, openFb, fbCheck: (n) => { fbRun = n; fbMaybe(); }, get overlay() { return overlay; }, INTRO, INTRO_T };
+    onAction, newJump, get H() { return H; }, get cam() { return cam; }, S, finishJump, setWx, wxFor, get wx() { return wxNow; }, get drag() { return drag; }, padScale: () => padK() * uiS, get chal() { return chal; }, get club() { return club; }, openClub, openGroup: openClub, get lastResult() { return lastResult; }, chalUrl, chalDecode, Hap, setHill, get online() { return { on: !!ON, oc: S.oc, osave: S.osave, clubs: S.clubs, cseen: S.cseen, opend: S.opend }; }, cloudNow, get cam() { return cam; }, get st() { return lastSt; }, get Q() { return Q; }, get jc() { return jc; }, renderer, Snd, startWatch, ghostPack2, ghostUnpack2, get rp() { return rp; }, talkPost, openFb, fbCheck: (n) => { fbRun = n; fbMaybe(); }, get overlay() { return overlay; }, INTRO, INTRO_T };
 })();
 
 </script>
