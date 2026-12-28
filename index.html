@@ -1714,6 +1714,12 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
 .lad-chart { display: flex; flex-direction: column; gap: 2px; padding: 0 4px; font-size: 12px; } .lad-chart svg { display: block; width: 100%; height: auto; max-height: 104px; font-family: inherit; }
 .lad-chart span { display: flex; gap: 6px; align-items: center; color: var(--muted); } .lad-chart i { width: 10px; height: 10px; border-radius: 2px; } .lad-chart i + i, .lad-chart i:not(:first-child) { margin-left: 8px; }
 .rv-own.ld { grid-template-columns: 22px minmax(0, 1fr) auto 76px 34px; } .rv-own.ld.me { background: var(--hi-soft); } .rv-own.ld > b:first-child { text-align: center; color: var(--muted); }
+/* Startbild (0.85): Seitenwind-Zeile macht die Windtafel höher, die Startampel rückt darunter; Material eckig wie die anderen Tafeln; Zieltafel deckt den Schanzentisch ab und bleibt niedrig */
+.hud-tr:has(#windSide:not([hidden])) ~ .start-wrap { top: 98px; }
+.wax-box { border-radius: 4px; }
+.wax-btn { border-radius: 3px; }
+#hud .goal-box { background: rgba(20, 37, 58, 0.97); }
+#hud:has(#gateBox[hidden]) .goal-box { max-width: 620px; }
 
 /* Cold Medal Games · Fenster „Deine Figur“ (pass/pass.css)
    Aussehen wie die Menüs des Skispringens: Papier mit Doppelrahmen, Knöpfe wie Druckmarken, Futura für Titel und Knöpfe,
@@ -2867,8 +2873,8 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   //   tempo: Zeitraffer (> 1) oder Zeitlupe (< 1) in der ganzen Anfahrt (in) und im Flug (fl); med: Meter für Bronze, Silber, Gold.
   const WORLDS = ["mond", "mars", "titan", "jupiter", "sonne"];
   const WORLD_DEF = {
-    mond: { name: "Mond", g: 1.62, rho: 0, driftTau: 2.4, gustK: { p: 1, r: 1 }, w: { power: 1.37, landK: 9, glide: false, wind: { k: 0, gust: 0.55, gustR: 0.75 }, tempo: { in: 2, fl: 1.5 }, med: [140, 158, 168], fact: "Schwerkraft 1/6 · keine Luft", tip: "Nur der Absprung zählt. Lage ruhig halten." } },
-    mars: { name: "Mars", g: 3.71, rho: 0.02, driftTau: 1.3, gustK: { p: 1, r: 1 }, w: { power: 1.28, landK: 4, glide: false, wind: { k: 0.6, side: 0.8, gust: 0.45, gustR: 0.6 }, tempo: { in: 1.4, fl: 1.1 }, med: [100, 115, 125], fact: "Schwerkraft 38 % · hauchdünne Luft", tip: "Staubböen: Balance halten." } },
+    mond: { name: "Mond", g: 1.62, rho: 0, driftTau: 2.4, gustK: { p: 1, r: 1 }, w: { power: 1.37, landK: 9, glide: false, wind: { k: 0, gust: 0.38, gustR: 0.46 }, tempo: { in: 2, fl: 1.5 }, med: [140, 158, 168], fact: "Schwerkraft 1/6 · keine Luft", tip: "Nur der Absprung zählt. Lage ruhig halten." } },
+    mars: { name: "Mars", g: 3.71, rho: 0.02, driftTau: 1.3, gustK: { p: 1, r: 1 }, w: { power: 1.28, landK: 4, glide: false, wind: { k: 0.6, side: 0.8, gust: 0.36, gustR: 0.46 }, tempo: { in: 1.4, fl: 1.1 }, med: [100, 115, 125], fact: "Schwerkraft 38 % · hauchdünne Luft", tip: "Staubböen: Balance halten." } },
     titan: { name: "Titan", g: 1.352, rho: 5.4, airK: 0.93, gustK: { p: 1, r: 1 }, w: { power: 1.38, landK: 7, glide: true, wind: { k: 0.12, side: 0.4, gust: 0.2, gustR: 0.17 }, tempo: { in: 2.4, fl: 2.4 }, med: [140, 195, 230], fact: "Schwerkraft 1/7 · dichte Luft", tip: "Gleiten: Punkt früh ins Feld, dann ruhig." } },
     jupiter: { name: "Jupiter", g: 24.79, rho: 0.16, gustK: { p: 1, r: 1 }, w: { power: 2, landK: 2, glide: false, wind: { k: 1.5, side: 1, gust: 0.4, gustR: 0.4 }, tempo: { in: 0.75, fl: 0.6 }, med: [80, 92, 99], fact: "2,5-fache Schwerkraft · Sturm", tip: "Kurzer Flug: sofort landen." } },
     sonne: { name: "Sonne", g: 274, rho: 0.0002, gustK: { p: 1, r: 1 }, w: { power: 6, landK: 2.2, glide: false, wind: { k: 0, gust: 0.1, gustR: 0.1 }, tempo: { in: 0.3, fl: 0.16 }, med: [70, 81, 86], fact: "28-fache Schwerkraft · 5.500 °C", tip: "Alles in Zeitlupe. Blinzeln verboten." } },
@@ -2876,8 +2882,8 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   // Wetter je Welt (seit 0.81): r = ruhig, n = normal (Werte oben), x = extrem. Eigene Medaillen, wo das Wetter die Weite ändert.
   // Schlüssel „pl-<welt>“ (normal), „pl-<welt>-r“, „pl-<welt>-x“; abgestimmt mit einem nachgeahmten Menschen (verzögert, tippt daneben).
   const WORLD_WX = {
-    mond: { n: ["Mondtag", "Der Körper dreht langsam weiter"], r: ["Mondnacht", "Kaum Unruhe, ideal zum Üben", { wind: { k: 0, gust: 0.3, gustR: 0.35 } }], x: ["Meteorschauer", "Viel unruhiger: früh gegenlenken", { wind: { k: 0, gust: 0.59, gustR: 0.81 } }] },
-    mars: { n: ["Staubböen", "Kurze Böen kippen dich zur Seite"], r: ["Klarer Tag", "Windstill, nur der Absprung zählt", { wind: { k: 0, side: 0, gust: 0.2, gustR: 0.25 } }], x: ["Staubsturm", "Starker Wind, der dich dauernd kippt", { wind: { k: 6, side: 1, gust: 0.5, gustR: 0.7 } }] },
+    mond: { n: ["Mondtag", "Der Körper dreht langsam weiter"], r: ["Mondnacht", "Kaum Unruhe, ideal zum Üben", { wind: { k: 0, gust: 0.2, gustR: 0.22 } }], x: ["Meteorschauer", "Viel unruhiger: früh gegenlenken", { wind: { k: 0, gust: 0.44, gustR: 0.57 } }] },
+    mars: { n: ["Staubböen", "Kurze Böen kippen dich zur Seite"], r: ["Klarer Tag", "Windstill, nur der Absprung zählt", { wind: { k: 0, side: 0, gust: 0.2, gustR: 0.25 } }], x: ["Staubsturm", "Starker Wind, der dich dauernd kippt", { wind: { k: 6, side: 1, gust: 0.42, gustR: 0.54 } }] },
     titan: { n: ["Dunst", "Leichte Auf- und Abwinde"], r: ["Kältetief", "Dichte Luft trägt rund 40 m weiter", { med: [185, 245, 270], airK: 0.949 }], x: ["Methanregen", "Der Regen kostet dich rund 40 m", { med: [105, 160, 190], airK: 0.916 }] },
     jupiter: { n: ["Sturmband", "Der Wind wechselt schnell"], r: ["Ruhige Zone", "Wenig Wind, gleichmäßiger Flug", { wind: { k: 0.4, side: 0.4, gust: 0.2, gustR: 0.2 } }], x: ["Roter Fleck", "Der Wind entscheidet über bis zu 10 m", { wind: { k: 7.5, side: 1.2, gust: 0.5, gustR: 0.5 }, med: [80, 91, 98] }] },
     sonne: { n: ["Sonnenwind", "Der gewöhnliche Tag bei 5.500 °C"], r: ["Ruhige Sonne", "Glatte Spur: rund 4 m weiter", { muK: 0.5, med: [74, 85, 90] }], x: ["Eruption", "Klebrige Spur: rund 5 m kürzer", { muK: 1.5, med: [66, 77, 82] }] },
@@ -2981,7 +2987,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   // Schwereleiter (seit 0.82): 30 Stufen auf der Planetenschanze, luftleer, Schwerkraft wächst je Stufe um 19 % (Mond bis Sonne). Werte zwischen
   // den Welten logarithmisch gemischt; LAD_PERF ist der perfekte Sprung je Stufe, daraus die Zielweiten für +1, +2, +3 (test/unit.js rechnet nach).
   const LAD_N = 30, LAD_J = 12, LAD_PERF = [172.5, 161, 150.5, 141, 132, 125, 121.5, 118, 114.5, 111.5, 108, 105, 102.5, 99.5, 97, 94.5, 93, 92.5, 92.5, 92, 91.5, 91, 90.5, 90.5, 90, 89.5, 89, 89.5, 88, 88.5];
-  const LAD_K = [[1.62, 1.37, 9, 2, 1.5, 2.4, 0.45, 0.55], [3.71, 1.28, 4, 1.4, 1.1, 1.3, 0.5, 0.65], [24.79, 2, 2.4, 0.75, 0.6, 0.5, 0.6, 0.7], [274, 6, 2.4, 0.3, 0.16, 0.15, 0.7, 0.8]];
+  const LAD_K = [[1.62, 1.37, 9, 2, 1.5, 2.4, 0.36, 0.44], [3.71, 1.28, 4, 1.4, 1.1, 1.3, 0.38, 0.48], [24.79, 2, 2.4, 0.75, 0.6, 0.5, 0.36, 0.42], [274, 6, 2.4, 0.3, 0.16, 0.15, 0.25, 0.28]];
   function ladder(n) {
     const u = (n - 1) / (LAD_N - 1), g = 1.62 * Math.pow(274 / 1.62, u), k = g > 24.79 ? 2 : g > 3.71 ? 1 : 0, A = LAD_K[k], B = LAD_K[k + 1], q = Math.min(1, Math.log(g / A[0]) / Math.log(B[0] / A[0]));
     const v = (i) => A[i] * Math.pow(B[i] / A[i], q), p = LAD_PERF[n - 1], G = Math.round(g / 9.81 * (g < 9 ? 100 : 10)) / (g < 9 ? 100 : 10), fact = `${String(G).replace(".", ",")}-fache Erdschwere · keine Luft`;
@@ -4965,12 +4971,12 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   const G = {
     mond: { v: 46, air: "keine", d: [162.5, 168, 171.5, 172.5, 170, 163.5, 151.5], motto: "Ein guter Absprung, dann 7 Sekunden ruhig bleiben.",
       take: ["Nichts trägt dich: Nach der Kante fliegst du wie ein geworfener Ball. Der Absprung entscheidet die ganze Weite.", "Lieber einen Hauch zu früh: 60 ms zu spät kosten 21 m, 60 ms zu früh nur 10 m."],
-      fly: ["Finger nach dem Absprung gleich auflegen und liegen lassen.", "Ohne Luft bremst nichts die Drehung. Du kippst langsam, aber immer weiter.", "Früh und in kleinen Wegen gegensteuern: Kippt der Punkt nach rechts, schieb den Daumen nach links.", "Haltung bringt hier keinen Meter. Kippst du zu weit, stürzt du: ohne Lenken zwei von drei Springern."],
+      fly: ["Finger nach dem Absprung gleich auflegen und liegen lassen.", "Ohne Luft bremst nichts die Drehung. Du kippst langsam, aber immer weiter.", "Der goldene Kreis zeigt, wohin der Daumen muss. Früh und in kleinen Wegen folgen.", "Haltung bringt hier keinen Meter. Kippst du zu weit, stürzt du: ohne Lenken jeder vierte Springer."],
       land: ["Die Landung ist weich, auch aus großer Höhe.", "Tippe, sobald der Ring erscheint: Danach bringt dich längeres Schrägliegen nicht mehr zu Sturz."],
       hint: { fly: "Ohne Luft kippst du immer weiter", hold: ["Kleine Wege, früh lenken", "Der Kreis wandert langsam, der Daumen geht mit"], good: ["Ruhig, so bleiben", "Haltung bringt hier nichts, nur nicht kippen"], land: "Am Mond landest du weich" } },
     mars: { v: 70, air: "1/60 der Erde", d: [121, 125, 127, 128, 126, 121, 113], motto: "Fast perfekt abspringen und die Böen abfangen.",
       take: ["Die Luft ist zu dünn zum Fliegen. Auch hier macht der Absprung fast die ganze Weite.", "60 ms zu spät kosten 15 m, 60 ms zu früh 7 m. Für Gold (125 m) darfst du höchstens rund 20 ms zu spät oder 40 ms zu früh sein."],
-      fly: ["Finger nach dem Absprung gleich auflegen und liegen lassen.", "Staubböen und Seitenwind kippen dich schneller als am Mond. Oben rechts siehst du, woher der Seitenwind kommt.", "Kippt der Punkt nach rechts, schieb den Daumen nach links, sonst umgekehrt.", "Haltung bringt höchstens einen Meter. Zu viel Vorlage ist aber ein Sturz."],
+      fly: ["Finger nach dem Absprung gleich auflegen und liegen lassen.", "Staubböen und Seitenwind kippen dich schneller als am Mond. Oben rechts siehst du, woher der Seitenwind kommt.", "Der goldene Kreis zeigt, wohin der Daumen muss: einfach folgen.", "Haltung bringt höchstens einen Meter. Zu viel Vorlage ist aber ein Sturz."],
       land: ["Der Flug dauert nur 5 Sekunden, der Ring kommt schnell.", "Setz gerade auf: Zu schräg gelandet ist ein Sturz, und der zählt nicht."],
       hint: { fly: "Staubböen kippen dich zur Seite", hold: ["Böe! Dem Kreis folgen", "Gegen die Kipprichtung schieben"], good: ["Gut so, halten!", "Die nächste Böe kommt bestimmt"], land: "Gerade aufsetzen" } },
     titan: { v: 28, air: "4-mal so dicht wie auf der Erde", d: [223, 242, 249, 255.5, 256, 248, 237], motto: "Hier fliegst du wirklich: Lage finden, einrasten, gleiten.",
@@ -14095,7 +14101,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
 (function () {
   "use strict";
   const Hill = window.TMHill, Ph = window.TMPhys, RM = window.TMRender, CP = window.TMComp, FIG = window.CMFigur, PASS = window.CMPass, Bk = window.TMBook, St = window.TMStats;
-  const VERSION = "0.84";
+  const VERSION = "0.85";
   // Seiten-Einstellungen aus dem Build (eigenes Hosting: Adresse, Impressum); im claude.ai-Artefakt leer
   const SITE = Object.assign({ web: false, url: "", impressum: null }, {"web": true, "url": "https://matpeins-debug.github.io/TELEMARK/", "hoster": "GitHub Pages (GitHub Inc., USA)", "drittland": "GitHub ist nach dem EU-US Data Privacy Framework zertifiziert; die Übermittlung in die USA stützt sich auf den Angemessenheitsbeschluss der EU-Kommission dazu.", "impressum": {"name": "", "adresse": "", "mail": ""}, "sb": {"url": "https://pqpvgkslozsekjywpdrf.supabase.co", "key": "sb_publishable_KkKe9jchmXYp_-OEmB8WLQ_gZLXrRhF"}} || {});
   // Online (Supabase): Gruppen mit Live-Rangliste und Spielstand per Code. Nur auf der eigenen Seite eingerichtet, im Artefakt aus.
@@ -14647,9 +14653,10 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   // aus, rendert die Szene mit weniger Pixeln (2 → 1,75 → 1,5 → 1,25 → 1; ab 1,5 ohne zweites Korn auf dem Hang). Die Stufe wird
   // gemerkt (nächster Start gleich richtig). Höher geht es nur in Ruhe (nicht im Sprung), nach einer Weile ganz ohne Ausfall.
   const DPR_MAX = Math.min(2, window.devicePixelRatio || 1);
-  const Q = { max: DPR_MAX, dpr: clamp(+S.qdpr || DPR_MAX, 1, DPR_MAX), win: [], n: 0, fastT: 0, upAfter: 8, slow: 0, base: 16.7, el: null };
+  const DPR_MIN = Math.min(1.25, DPR_MAX);
+  const Q = { max: DPR_MAX, dpr: clamp(+S.qdpr || DPR_MAX, DPR_MIN, DPR_MAX), win: [], n: 0, fastT: 0, upAfter: 8, slow: 0, base: 16.7, el: null };
   function setQuality(d) {
-    d = clamp(Math.round(d * 4) / 4, 1, Q.max);
+    d = clamp(Math.round(d * 4) / 4, DPR_MIN, Q.max);
     if (d === Q.dpr) return;
     Q.dpr = d; Q.win.length = 0; Q.fastT = 0;
     renderer.lite = d <= 1.5;
@@ -14665,10 +14672,10 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     let slow = 0, sum = 0; for (const x of Q.win) { sum += x; if (x > base * 1.45) slow++; }
     Q.base = base; Q.slow = slow / Q.win.length; Q.fps = 1000 * Q.win.length / sum;
     if (Q.el) Q.el.textContent = `${Math.round(Q.fps)} fps · ${Math.round(Q.slow * 100)} % Ruckler · Schärfe ${Q.dpr.toFixed(2).replace(".", ",")}`;
-    if (Q.slow > 0.06 && Q.dpr > 1) { setQuality(Q.dpr - 0.25); Q.upAfter = Math.min(60, Q.upAfter * 2); return; }
+    if (Q.slow > 0.06 && Q.dpr > DPR_MIN) { setQuality(Q.dpr - 0.25); Q.upAfter = Math.min(60, Q.upAfter * 2); return; }
     // Reserve messen nur im Sprung (dort ist die volle Last), hochschalten erst danach, wenn wieder Ruhe ist
     const busy = mode === "jump" || mode === "replay";
-    if (busy) Q.fastT = Q.slow === 0 ? Q.fastT + 15 * base / 1000 : 0;
+    if (busy) Q.fastT = Q.slow <= 0.02 ? Q.fastT + 15 * base / 1000 : 0;   /* ein einzelner Ruckler hält die Schärfe nicht mehr unten (0.85) */
     else if (Q.fastT > Q.upAfter && Q.dpr < Q.max) setQuality(Q.dpr + 0.25);
   }
   // Leistungsanzeige (Einstellungen): Bilder je Sekunde, Anteil ausgefallener Bilder, Bildschärfe
@@ -16351,18 +16358,19 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       el.padDot.classList.toggle("edge", edge);
       // Anfänger: goldener Kreis = wohin der Daumen gerade muss (gleicht Böen und Seitenwind aus)
       const glSet = !!J.glide && !J.lock && !J.lockMiss;   // Gleitflug: bis zum Einrasten zeigt der goldene Kreis die Fluglage
-      if (jc.beginner || glSet) {
+      const wGoal = !!H.world && !J.glide && J.prepTime == null;   // Planeten: der goldene Kreis zeigt jedem, wohin der Daumen muss (0.85)
+      if (jc.beginner || glSet || wGoal) {
         const gu = clamp((J.pOpt || 0) - (J.dist || 0) - PAD_U0, -PAD_R, PAD_R), gr = clamp(-(J.distR || 0), -PAD_R, PAD_R), cg = half - 1 - 17;
         el.padGoal.style.transform = `translate(${(cg + gr * k).toFixed(1)}px, ${(cg - gu * k).toFixed(1)}px)`;
         jc.goalOff = Math.hypot(du - gu, dr - gr);
         el.padGoal.classList.toggle("in", jc.goalOff < 0.17);
       }
-      vis(el.padGoal, (!!jc.beginner && !J.lock) || glSet);
+      vis(el.padGoal, (!!jc.beginner && !J.lock) || glSet || wGoal);
       el.pad.classList.toggle("lock", !!J.lock);
       el.pad.classList.toggle("call", jc.freeze === "fly");
       // nach dem Mitgehen tritt der Ring zurück; am Rand leuchtet er auf
       el.pad.classList.toggle("edge", edge);
-      el.pad.classList.toggle("quiet", !jc.beginner && !glSet && !edge && st.tf > 1.1 && Math.hypot(du, dr) < PAD_R * 0.7);
+      el.pad.classList.toggle("quiet", !jc.beginner && !glSet && !wGoal && !edge && st.tf > 1.1 && Math.hypot(du, dr) < PAD_R * 0.7);
     }
     const showDist = inFlight || ph === "outrun" || ph === "crash" || ph === "done";
     vis(el.distBox, showDist);
@@ -16405,7 +16413,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
       hint = ["pad", "Fluglage einstellen", "Daumen im goldenen Kreis halten, dann rastet der Gleitflug ein", drag && drag.x < W / 2 ? "right" : "left"];
     if (!hint && live && assist) {
       if (ph === "gate" && jc.light === "green" && jc.practice) hint = ["tap", "Tippen zum Start", "", "center"];
-      else if (inFlight && !lz && st.tf > 0.15 && st.tf < 2.8 && !jc.dragged && !(H.world && H.world.tempo.fl < 1)) hint = ["pad", "Daumen halten & nach oben schieben", "hoch = Vorlage · runter = aufrecht · seitlich = Balance", "center"];
+      else if (inFlight && !lz && st.tf > 0.15 && st.tf < 2.8 && !jc.dragged && !(H.world && H.world.tempo.fl < 1)) hint = H.world && !J.glide ? ["pad", "Daumen in den goldenen Kreis", "der Kreis wandert, der Daumen geht mit", "center"] : ["pad", "Daumen halten & nach oben schieben", "hoch = Vorlage · runter = aufrecht · seitlich = Balance", "center"];
       else if (inFlight && !lz && jc.practice && J.wind.mode === "side" && st.tf > 0.5 && st.tf < 2.6) hint = ["lr", "Seitenwind!", `Daumen nach ${J.wind.side > 0 ? "links" : "rechts"} dagegen halten, bis die Ski parallel sind`, "center"];
     }
     // Trainer im Training: liegt die Fluglage länger daneben, sagt ein Satz, wohin der Daumen muss (der Springer zeigt das Warum)
