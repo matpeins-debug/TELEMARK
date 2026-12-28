@@ -1720,6 +1720,14 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
 .wax-btn { border-radius: 3px; }
 #hud .goal-box { background: rgba(20, 37, 58, 0.97); }
 #hud:has(#gateBox[hidden]) .goal-box { max-width: 620px; }
+/* Einblendung am Start (Planet, Offene Klasse): links unter dem Namensschild statt über dem Springer und der Startampel (0.87) */
+.toast.atgate { left: 24px; top: 134px; transform: none; }
+/* „NEU“ am Shop-Knopf hängt an der Ecke und verdeckt das Wort SHOP nicht mehr (0.87) */
+#shopNew { top: -15px; right: 0; }
+/* Info: Überschrift nach den Knöpfen bekommt Luft (0.87) */
+.if-btns ~ .hi-k { margin-top: 12px; }
+/* Startbild mit Code-Knopf: er rückt in die zweite Reihe neben das Sprungbuch, sonst läuft die obere Reihe über den Schriftzug (0.87) */
+.title-top #btnCode { position: absolute; top: 54px; right: 184px; white-space: nowrap; }
 
 /* Cold Medal Games · Fenster „Deine Figur“ (pass/pass.css)
    Aussehen wie die Menüs des Skispringens: Papier mit Doppelrahmen, Knöpfe wie Druckmarken, Futura für Titel und Knöpfe,
@@ -14108,7 +14116,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
 (function () {
   "use strict";
   const Hill = window.TMHill, Ph = window.TMPhys, RM = window.TMRender, CP = window.TMComp, FIG = window.CMFigur, PASS = window.CMPass, Bk = window.TMBook, St = window.TMStats;
-  const VERSION = "0.86";
+  const VERSION = "0.87";
   // Seiten-Einstellungen aus dem Build (eigenes Hosting: Adresse, Impressum); im claude.ai-Artefakt leer
   const SITE = Object.assign({ web: false, url: "", impressum: null }, {"web": true, "url": "https://matpeins-debug.github.io/TELEMARK/", "hoster": "GitHub Pages (GitHub Inc., USA)", "drittland": "GitHub ist nach dem EU-US Data Privacy Framework zertifiziert; die Übermittlung in die USA stützt sich auf den Angemessenheitsbeschluss der EU-Kommission dazu.", "impressum": {"name": "", "adresse": "", "mail": ""}, "sb": {"url": "https://pqpvgkslozsekjywpdrf.supabase.co", "key": "sb_publishable_KkKe9jchmXYp_-OEmB8WLQ_gZLXrRhF"}} || {});
   // Online (Supabase): Gruppen mit Live-Rangliste und Spielstand per Code. Nur auf der eigenen Seite eingerichtet, im Artefakt aus.
@@ -15909,8 +15917,8 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     H = Hill.getHill(key);
     ctxMode = "open"; practiceLeft = 0; session = [];
     newJump();
-    if (H.world) { showToast(jc.guide ? "ÜBUNGSSPRUNG" : H.name.toUpperCase(), jc.guide ? "zählt nicht, das Spiel hält für dich an" : jc.wp ? `mit ${WS[jc.wp].n}, ohne Medaillen` : H.world.fact, "cyan", 3, false); return; }
-    showToast("OFFENE KLASSE", wsNames().length ? wsNames().slice(0, 3).join(" · ") + (wsNames().length > 3 ? " …" : "") : "Serienmaterial · Teile gibt es in der Werkstatt", "cyan", 2.8, false);
+    if (H.world) { showToast(jc.guide ? "ÜBUNGSSPRUNG" : H.name.toUpperCase(), jc.guide ? "zählt nicht, das Spiel hält für dich an" : jc.wp ? `mit ${WS[jc.wp].n}, ohne Medaillen` : H.world.fact, "cyan", 3, "gate"); return; }
+    showToast("OFFENE KLASSE", wsNames().length ? wsNames().slice(0, 3).join(" · ") + (wsNames().length > 3 ? " …" : "") : "Serienmaterial · Teile gibt es in der Werkstatt", "cyan", 2.8, "gate");
   }
   // Ergebnis eines offenen Sprungs: eigener Rekord je Schanze, Prämien für Rekord und neue 100-Meter-Marken am Giganten
   function openRecord(entry, sc) {
@@ -16091,7 +16099,7 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
   function showToast(title, sub, cls, dur, side) {
     txt(el.toastTitle, title); txt(el.toastSub, dsk(sub || ""));
     el.toastTitle.className = "toast-title" + (cls ? " " + cls : "");
-    el.toast.classList.toggle("side", !!side);
+    el.toast.classList.toggle("side", side === true); el.toast.classList.toggle("atgate", side === "gate");   // "gate": links unter dem Namensschild, damit der Springer am Start frei bleibt (0.87)
     vis(el.toast, true); jc.toastT = dur || 1.6;
   }
 
@@ -16452,11 +16460,14 @@ body.era28 #windFlag, body.era28 #ppFlag, body.era28 #hud .ico { filter: sepia(0
     }
     if (jc && jc.quiet) hint = null;
     vis(el.hint, !!hint);
-    el.hint.classList.toggle("raised", !!(live && (showSpeed || showTiming)));   // nicht über Tempo und Absprung-Leiste legen
+    const hintUp = !!(live && (showSpeed || showTiming));   // nicht über Tempo und Absprung-Leiste legen: Unterkante knapp über der höheren der beiden Tafeln (0.87, vorher fest 104 px und damit über dem Tempo)
+    el.hint.classList.toggle("raised", hintUp);
+    el.hint.style.bottom = hintUp ? Math.max(104, 20 + Math.max(showSpeed ? el.speedBox.offsetHeight : 0, showTiming ? el.timingBox.offsetHeight : 0) + 8) + "px" : "";
     if (hint) {
       if (el.hintIcon.dataset.icon !== hint[0]) { el.hintIcon.dataset.icon = hint[0]; el.hintIcon.innerHTML = icon(hint[0], 22); }
       txt(el.hintText, dsk(hint[1])); txt(el.hintSub, dsk(hint[2]));
-      el.hint.classList.toggle("right", hint[3] === "right"); el.hint.classList.toggle("left", hint[3] === "left");
+      const hs = hintUp && showFl && hint[3] === "center" ? (gaugeOnLeft() ? "right" : "left") : hint[3];   // angehoben neben dem Fluglage-Kasten: zur anderen Seite ausweichen (0.87)
+      el.hint.classList.toggle("right", hs === "right"); el.hint.classList.toggle("left", hs === "left");
     }
   }
 
